@@ -148,7 +148,10 @@ export default async function DriftPage(props: PageProps<"/[repo]/drift">) {
         </p>
       ) : (
         <Suspense fallback={<p className="text-[13px] text-muted-foreground">Loading the graph</p>}>
-          <DiffGraph repo={repo} pair={pair.label} scope={state.scope} scopeParam="graph" withLight />
+          {/* DiffGraph is also drawn in answers, so the page names the box, not the graph. */}
+          <div data-checky-box="" data-checky-title="Changed part of the module graph" className="min-w-0">
+            <DiffGraph repo={repo} pair={pair.label} scope={state.scope} scopeParam="graph" withLight />
+          </div>
         </Suspense>
       ),
     },

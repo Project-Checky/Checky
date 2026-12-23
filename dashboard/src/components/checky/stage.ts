@@ -1,5 +1,6 @@
 /** The stage of Checky: where he stands, how he walks, talks and presses. No React in here. */
 
+import { boxTitle } from "@/lib/checkyBoxes";
 import { MARK_BOARD, greetingMoment, pickLine, type LineFacts, type LineMoment } from "@/lib/checkyLines";
 import type { CheckyInfo } from "@/lib/checkyTypes";
 import { DEFAULT_MASCOT_VARIANT, MASCOT_MOODS, mascotSrc, restingMood, type MascotMood } from "@/lib/mascot";
@@ -41,6 +42,12 @@ export const AWAY_MS = 300;
 export const GLIDE_MS = 420;
 /** His glide into the seat of his desk and back: about as long as the desk slides. */
 export const DESK_MS = 520;
+/** Duration of the glide after a drop. */
+export const LAND_MS = 280;
+/** Polling interval for the end of a drag. */
+const HELD_MS = 80;
+/** Maximum size while dragged. In the hero he is up to 200 px wide and would hide the target. */
+const HAND_SIZE = 72;
 /** Frames without a change before he stops following the element he stands at. */
 const STABLE_FRAMES = 6;
 /** How long the control he presses stays marked, and how long he waits before its click. */
@@ -91,6 +98,8 @@ export interface StageLink {
   info: CheckyInfo | null;
   /** A question runs. */
   asking: boolean;
+  /** He looks at a box he was dropped on, and its answer is on its way. */
+  checking: boolean;
   /** His desk is open: he sits in its header, and nothing of the page moves him (docs/adr/0320). */
   desk: boolean;
   facts: LineFacts;
@@ -128,6 +137,21 @@ export function textOf(element: Element): Range {
   const range = document.createRange();
   range.selectNodeContents(element);
   return range;
+}
+
+/** The part of an element that is visible inside its scroll containers, such as the side panel of the map. Ignores the window. */
+export function visiblePart(element: HTMLElement): { left: number; top: number; right: number; bottom: number } {
+  const box = element.getBoundingClientRect();
+  const part = { left: box.left, top: box.top, right: box.right, bottom: box.bottom };
+  for (let at = element.parentElement; at && at !== document.body; at = at.parentElement) {
+    if (!/auto|scroll/.test(getComputedStyle(at).overflowY)) continue;
+    const clip = at.getBoundingClientRect();
+    part.left = Math.max(part.left, clip.left);
+    part.top = Math.max(part.top, clip.top);
+    part.right = Math.min(part.right, clip.right);
+    part.bottom = Math.min(part.bottom, clip.bottom);
+  }
+  return part;
 }
 
 export function overlap(a: { x: number; y: number; w: number; h: number }, b: DOMRect | null): number {
@@ -194,6 +218,7 @@ export function createStage() {
     page: START_PAGE,
     info: null,
     asking: false,
+    checking: false,
     desk: false,
     facts: {},
     showLine: () => {},
@@ -223,7 +248,11 @@ export function createStage() {
 
   let walking = false;
   let pressing = false;
+  /** The current walk is the glide after a drop, so keep his drawing. */
+  let landing = false;
   let held = false;
+  /** Where he was picked up, to go back to on Escape. */
+  let origin: Anchor = { kind: "home" };
   let frame = 0;
   let endWalk: (() => void) | null = null;
   /** The running walk, so a second walk to the same spot gets it instead of a new one. */
@@ -236,6 +265,10 @@ export function createStage() {
   let spot: HTMLElement | null = null;
   let spotTarget: HTMLElement | null = null;
   let spotAt = "";
+  /** The dashed ring around the drop target. */
+  let ring: HTMLElement | null = null;
+  let ringTarget: HTMLElement | null = null;
+  let ringAt = "";
   const dropListeners = new Set<(box: HTMLElement | null) => void>();
   let pressCount = 0;
   let returnTimer = 0;
@@ -266,6 +299,8 @@ export function createStage() {
   let turned = false;
   let touring = false;
   let quietUntil = 0;
+  /** He was dropped on a box while a question ran. Its answer stays in the chat, so the desk does not cover the box. */
+  let deskWaits = false;
 
   let fullOpen = false;
   let sayTimer = 0;
@@ -280,7 +315,7 @@ export function createStage() {
   const phone = () => window.innerWidth < PHONE_WIDTH;
   const reduced = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const still = () => phone() || reduced();
-  const thinking = () => link.asking;
+  const thinking = () => link.asking || link.checking;
 
   // ---- lines -------------------------------------------------------------------------------------
 
@@ -389,8 +424,11 @@ export function createStage() {
     if (how === "corner") {
       const edge = clamp(size, 40, 72);
       // A box wider than the window: he stands at the part of it that shows.
-      const right = Math.max(Math.min(box.right, root().clientWidth), box.left + edge + 12);
-      return { x: right - edge - 6, y: box.top + 6, size: edge };
+      const part = visiblePart(element);
+      if (part.right <= part.left || part.bottom <= part.top) return null;
+      const right = Math.max(Math.min(part.right, root().clientWidth), box.left + edge + 12);
+      // If the top of a tall box is scrolled out, stand at the top of the visible part.
+      return { x: right - edge - 6, y: Math.max(box.top + 6, Math.min(Math.max(EDGE, part.top + 6), part.bottom - edge - 6)), size: edge };
     }
     if (how === "on") {
       // His feet overlap the upper edge of the control, so he stands on it and its label stays readable.
@@ -401,14 +439,18 @@ export function createStage() {
     return { x: box.left + (box.width - edge) / 2, y: box.top + (box.height - edge) / 2, size: edge };
   }
 
-  /** The box of an anchor now. `fixed`: it does not scroll with the page (the corner seat, a free point). */
-  function target(of: Anchor, ignoreAway = false): { box: Box; fixed: boolean } {
+  /**
+   * The box of an anchor now. `fixed`: it does not scroll with the page (the corner seat, a free point).
+   * `stuck`: fixed only while the top of his box is scrolled out, so checkView still has to look at him.
+   */
+  function target(of: Anchor, ignoreAway = false): { box: Box; fixed: boolean; stuck?: boolean } {
     if (of.kind === "point") return { box: { x: of.x, y: of.y, size }, fixed: true };
     // The desk is fixed in the window. Before its seat is laid out he waits where he is.
     if (of.kind === "desk") return { box: deskBox() ?? here(), fixed: true };
     if (ignoreAway || !away) {
       const box = of.kind === "home" ? homeBox() : elementBox(of.element, of.how);
-      if (box) return { box, fixed: false };
+      const stuck = box !== null && of.kind === "element" && of.how === "corner" && box.y === EDGE && visiblePart(of.element).top + 6 < EDGE;
+      if (box) return { box, fixed: stuck, stuck };
     }
     return { box: cornerBox(), fixed: true };
   }
@@ -466,7 +508,8 @@ export function createStage() {
     const tick = () => {
       followFrame = 0;
       if (!parts) return;
-      let moved = placeSpot();
+      const ringMoved = placeRing();
+      let moved = placeSpot() || ringMoved;
       if (!walking && !held && put()) {
         moved = true;
         keepBubble();
@@ -526,7 +569,7 @@ export function createStage() {
     let mood: MascotMood;
     /** One cycle runs, and its end picks the next drawing. Else the drawing loops while he shows it. */
     let cycle = false;
-    if (walking || strolling) mood = "walk";
+    if ((walking && !landing) || strolling) mood = "walk";
     else if (thinking()) mood = "thinking";
     else if (override && !override.over) {
       mood = override.mood;
@@ -715,7 +758,7 @@ export function createStage() {
    * scroll or a layout change during the walk is harmless. Resolves on arrival, or when another
    * motion takes over.
    */
-  function walk(to: Anchor, options: { maxMs?: number; hop?: boolean } = {}): Promise<void> {
+  function walk(to: Anchor, options: { maxMs?: number; hop?: boolean; landing?: boolean } = {}): Promise<void> {
     // He is on his way there already: a new walk would start again from slow, and he would jitter.
     if (walking && walkDone && sameAnchor(to, anchor)) return walkDone;
     stopWalk();
@@ -736,19 +779,22 @@ export function createStage() {
     const distance = Math.hypot(first.x - from.x, first.y - from.y);
     if (distance < 8 && Math.abs(first.size - from.size) < 4) {
       stand();
+      if (options.landing) effect("squash");
       draw();
       settle();
       return Promise.resolve();
     }
     const ms = Math.min(options.maxMs ?? 1100, clamp(350 + distance * 0.7, 350, 1100));
     walking = true;
-    parts?.face.toggleAttribute("data-flip", first.x < from.x - 8);
+    landing = options.landing === true;
+    if (!landing) parts?.face.toggleAttribute("data-flip", first.x < from.x - 8);
     draw();
     const done = new Promise<void>((resolve) => {
       const started = performance.now();
       const stop = () => {
         cancelAnimationFrame(frame);
         walking = false;
+        landing = false;
         endWalk = null;
         walkDone = null;
         quietUntil = performance.now() + QUIET_MS;
@@ -777,7 +823,8 @@ export function createStage() {
         }
         stop();
         stand();
-        if (options.hop !== false) effect("hop");
+        if (options.landing) effect("squash");
+        else if (options.hop !== false) effect("hop");
         draw();
         settle();
         watchView();
@@ -813,19 +860,38 @@ export function createStage() {
     stopWalk();
     calmDown(false);
     strollX = 0;
-    away = false;
     anchor = toAnchor(spot, options);
+    // If his seat is scrolled out, use the corner seat right away. Otherwise he disappears and glides back in.
+    away = anchor.kind === "home" && outOfView(target(anchor, true).box);
     stand();
     draw();
     settle();
     watchView();
   }
 
+  /** Glides to a spot after a drag. */
+  function landAt(to: Anchor): Promise<void> {
+    if (link.desk) return Promise.resolve();
+    away = to.kind === "home" && outOfView(target(to, true).box);
+    return walk(to, { maxMs: LAND_MS, landing: true });
+  }
+
+  /** Goes back to where he was picked up, or home if that is gone. */
+  function putBack(): Promise<void> {
+    return landAt(origin.kind === "element" && !shown(origin.element) ? { kind: "home" } : origin);
+  }
+
+  function letGo(): void {
+    held = false;
+    delete root().dataset.checkyHeld;
+    aim(null);
+  }
+
   /** In the hand only the walk ends: the bubble, the tour and the spotlight stay. */
   function hold(point: { x: number; y: number } | null): void {
     if (point && link.desk) return;
     if (!point) {
-      held = false;
+      letGo();
       quietUntil = performance.now() + QUIET_MS;
       settle();
       return;
@@ -834,8 +900,14 @@ export function createStage() {
     stopWalk();
     if (!held) calmDown();
     strollX = 0;
-    if (!held) window.clearTimeout(returnTimer);
+    if (!held) {
+      window.clearTimeout(returnTimer);
+      origin = anchor;
+      root().dataset.checkyHeld = "";
+    }
     held = true;
+    const small = Math.min(size, HAND_SIZE);
+    size = still() || size - small < 1 ? small : size + (small - size) * 0.3;
     away = false;
     anchor = { kind: "point", x: point.x, y: point.y };
     // The bubble goes along as it hangs; placing it anew on every frame would be slow.
@@ -952,7 +1024,7 @@ export function createStage() {
     viewTimer = 0;
     if (!parts || !ready || walking || pressing || held || typing()) return;
     const place = target(anchor, true);
-    if (place.fixed) return;
+    if (place.fixed && !place.stuck) return;
     if (!outOfView(place.box)) {
       outSince = 0;
       if (!away) return;
@@ -1042,7 +1114,14 @@ export function createStage() {
     outSince = 0;
     played = null;
     findHome();
-    if (held) return;
+    if (held) {
+      // The drag goes on, but his bubble and origin belong to the previous page.
+      override = null;
+      cycleOf = "";
+      fullOpen = false;
+      origin = { kind: "home" };
+      return;
+    }
     if (link.desk) {
       anchor = { kind: "desk" };
       stand();
@@ -1187,6 +1266,10 @@ export function createStage() {
     if (!parts || !bubble) return;
     const figure = parts.figure.getBoundingClientRect();
     carryBubble(figure.left, figure.top);
+    // Clamped at a window edge, the bubble can end up on top of him. Move it to another side.
+    if (held && bubble.classList.contains("checky-full")) return;
+    const now = bubble.getBoundingClientRect();
+    if (overlap({ x: now.left, y: now.top, w: now.width, h: now.height }, figure) > 0) placeBubble();
   }
 
   /** A bubble that grows or shrinks (a chat with a new message) is placed again, so it never leaves the window. */
@@ -1248,23 +1331,90 @@ export function createStage() {
       spotlight(null);
       return false;
     }
-    const box = spotTarget.getBoundingClientRect();
-    const ring = 6;
-    // A box as wide as the window (the hero): the ring stays inside it, or the page would scroll sideways.
-    const from = Math.max(box.left - ring, 0);
-    const to = Math.min(box.right + ring, root().clientWidth);
-    const left = Math.round(from + window.scrollX);
-    const top = Math.round(box.top + window.scrollY - ring);
-    const width = Math.round(to - from);
-    const key = `${left} ${top} ${width} ${Math.round(box.height)}`;
+    const key = frameKey(spotTarget);
     if (key === spotAt) return false;
     spotAt = key;
-    const style = spot.style;
+    frameAround(spot, spotTarget);
+    return true;
+  }
+
+  /** The room between a box and the ring around it. */
+  const RING = 6;
+
+  /** Where the ring around a box is, in document coordinates. */
+  function frameBox(element: HTMLElement): { left: number; top: number; width: number; height: number } {
+    const box = visiblePart(element);
+    const high = Math.max(box.bottom - box.top, 0);
+    // A box as wide as the window (the hero): the ring stays inside it, or the page would scroll sideways.
+    const from = Math.max(box.left - RING, 0);
+    const to = Math.min(box.right + RING, root().clientWidth);
+    return { left: Math.round(from + window.scrollX), top: Math.round(box.top + window.scrollY - RING), width: Math.round(Math.max(to - from, 0)), height: Math.round(high) + RING * 2 };
+  }
+
+  function frameKey(element: HTMLElement): string {
+    const { left, top, width, height } = frameBox(element);
+    return `${left} ${top} ${width} ${height}`;
+  }
+
+  function frameAround(frameElement: HTMLElement, around: HTMLElement): void {
+    const { left, top, width, height } = frameBox(around);
+    const style = frameElement.style;
     style.left = `${left}px`;
     style.top = `${top}px`;
     style.width = `${width}px`;
-    style.height = `${Math.round(box.height) + ring * 2}px`;
-    style.borderRadius = `${(parseFloat(getComputedStyle(spotTarget).borderTopLeftRadius) || 0) + ring}px`;
+    style.height = `${height}px`;
+    style.borderRadius = `${(parseFloat(getComputedStyle(around).borderTopLeftRadius) || 0) + RING}px`;
+  }
+
+  /**
+   * Marks the drop target with a dashed ring and its name. The page is not dimmed, so the other boxes stay
+   * readable. No ring during a tour or outside a repository, where a drop does nothing.
+   */
+  function aim(next: HTMLElement | null): void {
+    const element = next && shown(next) && !touring && link.page.repo !== null ? next : null;
+    if (element === ringTarget) {
+      placeRing();
+      return;
+    }
+    const wasOn = ringTarget !== null;
+    ringTarget = element;
+    if (!element) {
+      ring?.removeAttribute("data-on");
+      return;
+    }
+    if (!ring) {
+      ring = document.createElement("div");
+      ring.className = "checky-aim";
+      ring.setAttribute("aria-hidden", "true");
+      ring.appendChild(document.createElement("span"));
+      document.body.appendChild(ring);
+    }
+    const title = boxTitle(element);
+    if (ring.firstElementChild) ring.firstElementChild.textContent = title ? `Explain "${title}"` : "Explain this";
+    if (!wasOn) ring.style.transition = "none";
+    ringAt = "";
+    placeRing();
+    if (!wasOn) {
+      void ring.offsetWidth;
+      ring.style.transition = "";
+    }
+    ring.setAttribute("data-on", "");
+    follow();
+  }
+
+  /** Moves the ring to its box. The label stays inside the window when the top edge is scrolled out. */
+  function placeRing(): boolean {
+    if (!ring || !ringTarget) return false;
+    if (!shown(ringTarget)) {
+      aim(null);
+      return false;
+    }
+    const label = Math.round(Math.max(-RING * 2, EDGE + RING - visiblePart(ringTarget).top));
+    const key = `${frameKey(ringTarget)} ${label}`;
+    if (key === ringAt) return false;
+    ringAt = key;
+    frameAround(ring, ringTarget);
+    ring.style.setProperty("--checky-aim-label", `${label}px`);
     return true;
   }
 
@@ -1333,6 +1483,10 @@ export function createStage() {
     spot?.remove();
     spot = null;
     spotTarget = null;
+    ring?.remove();
+    ring = null;
+    ringTarget = null;
+    delete root().dataset.checkyHeld;
     // Without him the places show their own drawings again.
     delete root().dataset.checky;
     parts = null;
@@ -1349,7 +1503,8 @@ export function createStage() {
     // A press on its way is off.
     pressCount += 1;
     pressing = false;
-    held = false;
+    letGo();
+    effect(null);
     outSince = 0;
     if (open) {
       away = false;
@@ -1362,14 +1517,14 @@ export function createStage() {
   }
 
   function sync(next: StageLink): void {
-    const changed = next.asking !== link.asking;
+    const changed = next.asking !== link.asking || next.checking !== link.checking;
     const desk = next.desk !== link.desk;
     link = next;
     if (desk) deskChanged(next.desk);
     if (!changed) return;
     calmDown(false);
     // A question has the drawing from its start: what a reaction showed before is over.
-    if (next.asking) override = null;
+    if (next.asking || next.checking) override = null;
     draw();
   }
 
@@ -1382,6 +1537,7 @@ export function createStage() {
     held: () => held,
     asking: thinking,
     bubbleOpen: () => fullOpen,
+    touring: () => touring,
     atDesk: () => link.desk,
     still,
     say,
@@ -1397,6 +1553,9 @@ export function createStage() {
     settled,
     hold,
     park,
+    land: (spot, options) => landAt(toAnchor(spot, options)),
+    putBack,
+    aim,
     effect,
     spotlight,
     onDrop: (listener) => {
@@ -1443,6 +1602,15 @@ export function createStage() {
     },
     /** The tour shows a stop now, for a reply that comes late. Never called while React renders. */
     toursNow: () => touring,
+    /** Whether a full answer should stay in the chat instead of opening the desk. */
+    deskWaits: () => deskWaits,
+    /** Resolves once he is no longer dragged. */
+    putDown: async () => {
+      while (held) await sleep(HELD_MS);
+    },
+    letDeskWait: (wait: boolean) => {
+      deskWaits = wait;
+    },
     /** The time of an event. Never called while React renders. */
     now: () => Date.now(),
     count: () => {

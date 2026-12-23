@@ -200,6 +200,7 @@ export default async function BonusPage(props: PageProps<"/[repo]/bonus">) {
         windowTo={windowTo}
         firstMarked={str(marked.first_change)}
         limits={caveats.length}
+        source={report.id}
       />
 
       {/* One section per question of the challenge, in its order, then how the work changed. */}
@@ -210,7 +211,7 @@ export default async function BonusPage(props: PageProps<"/[repo]/bonus">) {
           <VerdictLedger repo={repo} />
         </div>
       ) : (
-        <NoVerdict repo={repo} month={month} pairLabel={pair?.label ?? null} ledger={ledger} counts={pair ? counts : null} notComparable={comparable.ok ? "" : comparable.reason} />
+        <NoVerdict repo={repo} month={month} pairLabel={pair?.label ?? null} ledger={ledger} counts={pair ? counts : null} notComparable={comparable.ok ? "" : comparable.reason} report={report.id} />
       )}
 
       <SectionHead title="Architectural drift and emerging hotspots" />
@@ -220,6 +221,7 @@ export default async function BonusPage(props: PageProps<"/[repo]/bonus">) {
       <SectionHead title="AI-generated risk" />
       <AiMonthsPanel repo={repo} />
       <Panel
+        data-checky-sources={report.id}
         title="With and without a visible AI marker"
         description="changes after the cutoff"
         info={
@@ -257,6 +259,7 @@ export default async function BonusPage(props: PageProps<"/[repo]/bonus">) {
 
       {review && hasReviewGroups ? (
         <Panel
+          data-checky-sources={report.id}
           title="With and without thin review"
           description="after the cutoff, with a review record"
           info={
@@ -279,6 +282,7 @@ export default async function BonusPage(props: PageProps<"/[repo]/bonus">) {
       <SectionHead title="How the work changed" />
       <Panel
         data-checky-target="periods"
+        data-checky-sources={report.id}
         title="The two periods"
         description="every measure of the report, before and after the cutoff"
         info={
@@ -314,6 +318,7 @@ export default async function BonusPage(props: PageProps<"/[repo]/bonus">) {
 
       <Panel
         id="growth"
+        data-checky-sources={report.id}
         title="Growth across the cutoff"
         description={overTime ? "size of the code at every snapshot, the cutoff dashed" : `size of the code at ${labels.before} and at ${labels.after}`}
         info={

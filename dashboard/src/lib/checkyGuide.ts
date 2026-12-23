@@ -191,6 +191,34 @@ export function tourStops(navIds: readonly string[], lines: readonly { nav: stri
   return stops;
 }
 
+/** How near the top or bottom edge of the window a drag scrolls the page, and the fastest it does, in pixels per second. */
+const EDGE_ZONE = 80;
+const EDGE_SPEED = 1100;
+
+/** How fast the page scrolls while he is held at `y` of a window `height` high: negative is up, 0 away from the edges. */
+export function edgeScroll(y: number, height: number): number {
+  // Keeps the two zones from meeting in a low window.
+  const zone = Math.min(EDGE_ZONE, height / 4);
+  const depth = y < zone ? y - zone : y > height - zone ? y - (height - zone) : 0;
+  return EDGE_SPEED * Math.max(-1, Math.min(depth / zone, 1));
+}
+
+/** How much of a box should be visible after a drop, as a share of the window height, and the margins in pixels. */
+const SHOW_SHARE = 0.6;
+const SHOW_GAP = 24;
+const SHOW_TOP = 80;
+
+/**
+ * How far to scroll down so that a box dropped on near the bottom of the window can be read. 0 when enough
+ * of it is visible already, or when its top is above the window and the user is in the middle of it.
+ */
+export function scrollToShow(box: { top: number; bottom: number }, height: number): number {
+  if (box.top < 0) return 0;
+  const wanted = Math.min(box.bottom - box.top, height * SHOW_SHARE);
+  const missing = box.top + wanted + SHOW_GAP - height;
+  return Math.max(0, Math.min(Math.round(missing), Math.round(box.top - SHOW_TOP)));
+}
+
 export interface SnapPoint<T> {
   x: number;
   y: number;

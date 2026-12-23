@@ -361,7 +361,7 @@ export default async function DecisionsPage(props: PageProps<"/[repo]/adrs">) {
         heading={`Agenda: decisions in ${name}${sinceText ? ` since ${sinceText}` : ""}`}
       />
 
-      <Tiles items={tiles} />
+      <Tiles items={tiles} data-checky-box="" data-checky-title="Decisions at a glance" />
 
       <DecisionFunnel coverage={coverage} decisions={every} />
 

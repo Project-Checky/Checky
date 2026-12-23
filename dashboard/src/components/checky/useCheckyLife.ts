@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef } from "react";
 
+import { findBoxes } from "@/lib/checkyBoxes";
 import { MOOD_LEADS, pickOf } from "@/lib/checkyLines";
 import { isBriefingMood, restingMood } from "@/lib/mascot";
 import type { MascotMood } from "@/lib/mascot";
@@ -34,6 +35,25 @@ const STROLL_TO_PX = 120;
 const hasMark = () => document.querySelector(".mark-line, .mark-ring") !== null;
 
 const between = (min: number, max: number) => min + Math.random() * (max - min);
+
+const DROPPED_KEY = "checky:dropped";
+
+/** Stops the hint about dragging: the user has done it once in this browser. */
+export function rememberDrop(): void {
+  try {
+    window.localStorage.setItem(DROPPED_KEY, "1");
+  } catch {
+    // no storage: the hint keeps coming
+  }
+}
+
+function knowsDrop(): boolean {
+  try {
+    return window.localStorage.getItem(DROPPED_KEY) !== null;
+  } catch {
+    return true;
+  }
+}
 
 interface LifeState {
   asleep: boolean;
@@ -205,7 +225,7 @@ export function useCheckyLife(api: CheckyApi, page: CheckyPage): CheckyLife {
   }, [api]);
 
   // The reaction on arrival. The fields, not the page object: it must run once per route change.
-  const { visit, first, led, view } = page;
+  const { visit, first, led, view, repo } = page;
   useEffect(() => {
     const s = state.current;
     // A page change is input, and the sleep and the resting drawing belonged to the last page.
@@ -264,8 +284,8 @@ export function useCheckyLife(api: CheckyApi, page: CheckyPage): CheckyLife {
     if (!window.matchMedia("(hover: hover)").matches) return;
     s.hoverFrom = now + HOVER_GAP_MS;
     flash("attentive");
-    api.sayMoment("hover");
-  }, [api, flash]);
+    api.sayMoment(repo !== null && !knowsDrop() && findBoxes().length > 0 ? "dragMe" : "hover");
+  }, [api, flash, repo]);
 
   const onDoubleClick = useCallback(() => {
     if (api.busy() || api.asking()) return;

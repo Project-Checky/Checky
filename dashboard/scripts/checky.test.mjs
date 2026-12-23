@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 const { LINES, greetingMoment, pickLine, pickOf } = await import("../src/lib/checkyLines.ts");
-const { PAGE_LINES, TOUR_ORDER, matchView, nearestSnap, tourLine, tourStops, viewOf } = await import("../src/lib/checkyGuide.ts");
+const { PAGE_LINES, TOUR_ORDER, edgeScroll, matchView, nearestSnap, scrollToShow, tourLine, tourStops, viewOf } = await import("../src/lib/checkyGuide.ts");
 const { boxContext, boxLine, matchTitle, readingOrder } = await import("../src/lib/checkyBoxes.ts");
 const { NAV, navFor } = await import("../src/lib/nav.ts");
 const { MASCOT_MOODS, restingMood } = await import("../src/lib/mascot.ts");
@@ -555,4 +555,22 @@ test("when no answer came at all he says why in a friendly line, honest about a 
   assert.equal(sorryLine(""), SORRY_LINES.other);
   for (const line of [...Object.values(SORRY_LINES), MARK_QUICK, TRY_FULL]) assert.ok(!/[–—]/.test(line), line);
   assert.match(SORRY_LINES.rebuild, /rebuilt/);
+});
+
+test("edgeScroll scrolls only near the edges, faster the nearer", () => {
+  assert.equal(edgeScroll(450, 900), 0);
+  assert.equal(edgeScroll(80, 900), 0);
+  assert.equal(edgeScroll(820, 900), 0);
+  assert.ok(edgeScroll(40, 900) < 0);
+  assert.ok(edgeScroll(890, 900) > edgeScroll(850, 900));
+  assert.equal(edgeScroll(-500, 900), edgeScroll(0, 900), "outside the window it is not faster than at the edge");
+  assert.equal(edgeScroll(100, 200), 0, "a low window keeps a calm middle");
+});
+
+test("scrollToShow brings a box at the bottom into view and leaves the others", () => {
+  assert.equal(scrollToShow({ top: 200, bottom: 500 }, 900), 0);
+  assert.equal(scrollToShow({ top: 825, bottom: 1271 }, 900), 395, "a box that fits shows whole");
+  assert.equal(scrollToShow({ top: 850, bottom: 3000 }, 900), 514, "of a tall one a good part shows");
+  assert.equal(scrollToShow({ top: -300, bottom: 1500 }, 900), 0, "the reader is in the middle of it");
+  assert.equal(scrollToShow({ top: 200, bottom: 900 }, 250), 120, "its top never leaves the window");
 });

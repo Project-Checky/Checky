@@ -42,7 +42,7 @@ export function GoneList({ repo, findings, persona, snapshotOf, triage, earlier,
           not listed here.
         </InfoTip>
       </Caption>
-      <ResultList repo={repo} findings={findings.slice(0, GONE_OPEN)} persona={persona} snapshotOf={snapshotOf} triage={triage} />
+      <ResultList repo={repo} title={`Findings of ${earlier} that are gone`} findings={findings.slice(0, GONE_OPEN)} persona={persona} snapshotOf={snapshotOf} triage={triage} />
       {findings.length > GONE_OPEN ? (
         <Card className="gap-0 py-0">
           <Collapsible>
@@ -75,7 +75,7 @@ export function UnrankedList(props: ListProps) {
   return (
     <div className="flex flex-col gap-4">
       <Caption>Candidates that the ranking did not place</Caption>
-      <ResultList {...props} />
+      <ResultList title="Findings without rank" {...props} />
     </div>
   );
 }
@@ -89,7 +89,7 @@ export function NotAnalysedList(props: ListProps) {
           A source was missing for these entries. They are not findings about the code, and they do not mean that there is no problem.
         </AlertDescription>
       </Alert>
-      <ResultList {...props} />
+      <ResultList title="Entries that were not analysed" {...props} />
     </div>
   );
 }

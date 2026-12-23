@@ -66,9 +66,11 @@ export interface CheckyApi {
   busy(): boolean;
   /** A drag holds him. */
   held(): boolean;
-  /** A question is running. */
+  /** A question is running, or he looks at a box he was dropped on. */
   asking(): boolean;
   bubbleOpen(): boolean;
+  /** The tour is running. A drop then only moves him. */
+  touring(): boolean;
   /** His desk is open (docs/adr/0320): he sits in its header, and the chat is there. */
   atDesk(): boolean;
   /** No motion: phone width or prefers-reduced-motion. */
@@ -105,6 +107,12 @@ export interface CheckyApi {
   hold(point: { x: number; y: number } | null): void;
   /** Puts him at a spot without a walk. He stays there until the next page. */
   park(spot: CheckySpot, options?: SpotOptions): void;
+  /** Ends a drag with a short glide to a spot (no glide with reduced motion). He stays there until the next page. */
+  land(spot: CheckySpot, options?: SpotOptions): Promise<void>;
+  /** Cancels a drag: he glides back to where he was picked up. */
+  putBack(): Promise<void>;
+  /** Shows the dashed ring with the name of the drop target. null hides it. No ring where a drop does nothing. */
+  aim(target: HTMLElement | null): void;
   /** A short motion of his body ("sway": he shifts his weight). null stops "wiggle". No effect when still() is true. */
   effect(name: "wiggle" | "squash" | "hop" | "pop" | "sway" | null): void;
   /**

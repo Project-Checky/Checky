@@ -263,12 +263,16 @@ export function ChatPanel(props: ChatPanelProps) {
     first?.focus({ preventScroll: true });
   }, [focus]);
 
-  // The newest line is at the bottom, so the list follows it.
+  // Keep the newest message in view. For a reply from Checky that means its first line: in a low window,
+  // scrolling to the end would show only the sources and questions below it.
   const last = messages.at(-1)?.id;
+  const heSpoke = messages.at(-1)?.from === "checky" && thinkingLine === null;
   useLayoutEffect(() => {
     const scroll = scrollRef.current;
-    if (scroll) scroll.scrollTop = scroll.scrollHeight;
-  }, [last, thinkingLine, suggestions.length]);
+    if (!scroll) return;
+    const line = heSpoke ? scroll.querySelector(".checky-chat-log > li:last-child") : null;
+    scroll.scrollTop = line ? scroll.scrollTop + line.getBoundingClientRect().top - scroll.getBoundingClientRect().top : scroll.scrollHeight;
+  }, [last, heSpoke, thinkingLine, suggestions.length]);
 
   // A disabled field loses the focus to the page. When he is done, the user types on where he was.
   const disabled = field?.disabled === true;

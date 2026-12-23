@@ -238,7 +238,7 @@ export function ChangeTreemap({ facts, selected = "", hrefFor, className }: Chan
   // Facts written before the field existed. The tile keeps its place, so the page does not shift.
   if (sum(modules.map((entry) => entry.loc)) <= 0) {
     return (
-      <section data-checky-target="landed" className={frame}>
+      <section data-checky-target="landed" data-checky-sources={facts.note.id} className={frame}>
         {title}
         <p className="text-sm text-muted-foreground">These facts hold no module sizes.</p>
       </section>
@@ -339,7 +339,7 @@ export function ChangeTreemap({ facts, selected = "", hrefFor, className }: Chan
   ]);
 
   return (
-    <section data-checky-target="landed" data-checky-data={data} className={frame}>
+    <section data-checky-target="landed" data-checky-data={data} data-checky-sources={facts.note.id} className={frame}>
       <header className="flex min-w-0 flex-col gap-0.5">
         {title}
         <p className="text-sm text-muted-foreground">

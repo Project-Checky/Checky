@@ -56,8 +56,8 @@ export function figureSources(factsId: string, figureId: string): string | undef
 /** How many inner boxes and links of a box are read for sources. */
 const MAX_INNER = 8;
 const MAX_LINKS = 60;
-/** The page of a note or of a finding: "/artemis/notes/n_ab12", "/artemis/findings/n_ab12". */
-const NOTE_PAGE = /^\/[^/]+\/(?:notes|findings)\/(n_[0-9a-f]{8,40})(?:[/?#]|$)/;
+/** The page of a note, a finding or a decision: "/artemis/notes/n_ab12", "/artemis/findings/n_ab12", "/artemis/adrs/n_ab12". */
+const NOTE_PAGE = /^\/[^/]+\/(?:notes|findings|adrs)\/(n_[0-9a-f]{8,40})(?:[/?#]|$)/;
 
 /**
  * The sources of a box of this page: what the box names, what the boxes inside it name, the note of the

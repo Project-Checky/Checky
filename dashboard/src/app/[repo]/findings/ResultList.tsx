@@ -260,7 +260,7 @@ function Row({ repo, finding, snapshot, showFiles, label, triage, places, first 
 
   return (
     // The chart marks the row of the dot under the pointer through this attribute, and reads it back to mark the dot.
-    <li className={cn(ROW, first && "sm:py-6", dismissal && "opacity-60")} data-finding-card={finding.id}>
+    <li className={cn(ROW, first && "sm:py-6", dismissal && "opacity-60")} data-finding-card={finding.id} data-checky-box="" data-checky-title={finding.title}>
       {finding.notAnalysed || finding.rank === null ? (
         <span className="pt-1 text-right font-mono text-xs text-faint" title={finding.notAnalysed ? "Not analysed, so it has no rank" : "This finding has no rank"}>
           n/a
@@ -318,6 +318,8 @@ function Row({ repo, finding, snapshot, showFiles, label, triage, places, first 
 
 interface ResultListProps {
   repo: string;
+  /** The title Checky knows the list by. Its rows are boxes inside it, so his walk stops once at the list. */
+  title: string;
   findings: readonly Finding[];
   persona: Persona;
   /** Label of the snapshot each finding belongs to, for the links into the map. */
@@ -332,11 +334,11 @@ interface ResultListProps {
 }
 
 /** The findings as rows of one card. Everything else about a finding is on its own page. */
-export function ResultList({ repo, findings, persona, snapshotOf, label, triage, places, markFirst = false }: ResultListProps) {
+export function ResultList({ repo, title, findings, persona, snapshotOf, label, triage, places, markFirst = false }: ResultListProps) {
   // Engineers work in files, so their cards name them. The earlier roles developer and architect are engineer now (lib/persona.ts).
   const showFiles = persona === "engineer";
   return (
-    <ol className={cn(surface, "m-0 flex list-none flex-col divide-y divide-border p-0")}>
+    <ol data-checky-box="" data-checky-title={title} className={cn(surface, "m-0 flex list-none flex-col divide-y divide-border p-0")}>
       {findings.map((finding, index) => (
         <Row key={finding.id} repo={repo} finding={finding} snapshot={snapshotOf(finding)} showFiles={showFiles} label={label} triage={triage} places={places?.get(finding.id)} first={markFirst && index === 0} />
       ))}

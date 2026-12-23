@@ -24,7 +24,7 @@ process.env.CHECKY_RESULTS_DIR = path.join(here, "..", "sample-results");
 process.env.CHECKY_ASK_CMD = JSON.stringify([process.execPath, path.join(here, "fake-ask.mjs")]);
 delete process.env.CHECKY_AUTH;
 
-const { MAX_REFS, cleanRefs, figureSources, parseRef, sourcesAttr } = await import("../src/lib/checkySources.ts");
+const { MAX_REFS, boxSources, cleanRefs, figureSources, parseRef, sourcesAttr } = await import("../src/lib/checkySources.ts");
 const { MAX_CONTEXT, buildSources, describeNote, pickLinks } = await import("../src/lib/explainSources.ts");
 const { answerWithin, explainAnswer, knownAnswer } = await import("../src/lib/checkyExplainClient.ts");
 
@@ -143,6 +143,18 @@ test("a key figure names the measured fact of the same subject, then the facts",
   assert.equal(figureSources(FACTS, "something_new"), FACTS);
   assert.equal(sourcesAttr(null, "", false, undefined), undefined);
   assert.equal(sourcesAttr(`${FACTS}#structure`, null, `${BRIEFING}#structure`), `${FACTS}#structure ${BRIEFING}#structure`);
+});
+
+test("the page of a note, a finding or a decision is a source of its boxes, and so is a link to one", () => {
+  const box = (hrefs = []) => ({
+    getAttribute: () => null,
+    querySelectorAll: (selector) => (selector === "a[href]" ? hrefs.map((href) => ({ getAttribute: () => href })) : []),
+  });
+  for (const view of ["notes", "findings", "adrs"]) {
+    assert.deepEqual(boxSources(box(), `/acme/${view}/${FINDING}`), [FINDING], view);
+    assert.deepEqual(boxSources(box([`/acme/${view}/${RANKED}?since=d30`]), "/acme"), [RANKED], view);
+  }
+  assert.deepEqual(boxSources(box([`/acme/map/${RANKED}`, `https://example.org/acme/adrs/${RANKED}`, "/acme/adrs/new"]), "/acme/adrs"), []);
 });
 
 test("a measured fact gives its sentence, its usual value, its items and the notes behind them", () => {
