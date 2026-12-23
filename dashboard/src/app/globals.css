@@ -372,28 +372,20 @@
 }
 
 /*
-  The band behind the headline of the start page and the briefing, shaped like a stroke of a flat pen.
-  It starts at the left edge of the window and ends in a slant before the right one.
+  The band behind the headline of the start page and the briefing. It spans the window and fades into the
+  page. The picker and the key figures overlap its lower end, and any edge there would show only in
+  pieces between them.
 */
 .band {
-  position: relative;
-  isolation: isolate;
-}
-
-.band::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: 0 max(24px, calc(50% - 560px)) 0 0;
-  background: var(--brand);
-  clip-path: polygon(0 0, 100% 0, calc(100% - 52px) 100%, 0 100%);
-}
-
-@media (max-width: 767px) {
-  .band::before {
-    right: 28px;
-    clip-path: polygon(0 0, 100% 0, calc(100% - 26px) 100%, 0 100%);
-  }
+  /* Several stops ease the fade in and out. With two, a line shows where it starts. */
+  background: linear-gradient(
+    to bottom,
+    var(--brand) 25%,
+    color-mix(in srgb, var(--brand) 88%, var(--background)) 45%,
+    color-mix(in srgb, var(--brand) 50%, var(--background)) 68%,
+    color-mix(in srgb, var(--brand) 13%, var(--background)) 90%,
+    var(--background)
+  );
 }
 
 /* Checky's pen (components/Mark.tsx). The drawing animation runs once, to draw attention to the mark. */

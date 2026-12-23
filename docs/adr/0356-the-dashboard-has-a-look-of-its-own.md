@@ -1,7 +1,7 @@
 # 0356. The dashboard has a look of its own
 
 ## Status
-Accepted. Refines 0353.
+Accepted. Refines 0353. Refined by 0357.
 
 ## Date
 2026-12-23
@@ -21,7 +21,7 @@ identity changes. Four directions were drawn as working pages and compared.
   data. The colours with a fixed meaning (amber for a model, teal for the decision model, the urgency colours, violet for the
   bonus) are kept in slightly different tones.
 - The header is white with two rows: logo, repository, role and theme, then the views. A pale tint of Checky's blue
-  stands behind the headline of the start page and the briefing, with a slanted end.
+  stands behind the headline of the start page and the briefing and fades into the page.
 - A pink underline or ring, Checky's pen, marks what to look at first on a page. What is marked comes from the data.
   The rules are in `DESIGN.md`, "The pen", and `pnpm test:design` refuses the colour as text, fill or border.
 - The wordmark is Checky's face and his name in Instrument Sans. The font files are Instrument Sans and Geist Mono, both

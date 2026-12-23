@@ -17,7 +17,7 @@ import { ThemeToggle } from "./ThemeToggle";
 /**
  * The header. Row one: logo, Checky's seat, and the repository, the role and the theme. Row two, only
  * inside a repository: its views. There is no line between the rows, only a hairline under the header.
- * On the home routes the band of the page follows directly, so the bar draws no hairline there.
+ * On the start page the bar takes the tint of the band below it, so the two are one surface.
  * With login on, the items end with the logout button.
  */
 export async function TopBar({ repo }: { repo?: string }) {
@@ -26,7 +26,7 @@ export async function TopBar({ repo }: { repo?: string }) {
   const links = repo ? navFor(repo, manifest?.kinds ?? {}) : [];
 
   return (
-    <header className={cn("bg-background text-foreground", repo && "border-b border-border")}>
+    <header className={cn("text-foreground", repo ? "border-b border-border bg-background" : "bg-background has-[+_main_.band]:bg-brand")}>
       <div className={cn(shellContainer, "flex h-16 items-center gap-1 min-[420px]:gap-2 sm:h-[76px] sm:gap-4")}>
         <AppLink href="/" title="All repositories" className={cn("-ml-1 shrink-0 rounded-md p-1 text-foreground", headerFocus)}>
           <Logo title="Checky, all repositories" className="h-7 sm:h-[35px]" />

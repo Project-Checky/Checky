@@ -27,7 +27,7 @@ The tokens are in `dashboard/src/app/globals.css`. The shared pieces are in `das
 Each of these makes a page look generated.
 
 - No gradient as decoration, no glow, no glass or blur, no coloured soft shadow.
-  A gradient is allowed only as a data mark: a hatching in a chart, the ramp of a legend.
+  A gradient is allowed as a data mark (a hatching in a chart, the ramp of a legend) and for the fade of the band.
 - No shadow on a card and no lift, scale or shadow on hover. Hover changes a colour, nothing else.
 - No violet or other colour outside the tokens. `--bonus` marks the bonus task and nothing else.
 - No text in capitals, no `tracking-*`, no small label above a headline for decoration.
@@ -173,19 +173,18 @@ Instrument Sans for text, Geist Mono for ids, paths, code and commands. Sizes, a
 ## The band
 
 The start page and the briefing each open with one band (`.band` in `globals.css`) in `brand`: a headline, one line of
-text and one action. It starts at the left edge of the window and ends in a slant before the right one, with Checky
-standing across that edge. It is the only place where a headline is larger than
+text and one action. It spans the window and fades into the page, because the picker and the key figures overlap its
+lower end. On the start page the header has the same tint. It is the only place where a headline is larger than
 a page title.
 
 - The headline is 40/52/58px on the start page and 30/36/40px on the briefing, by breakpoint.
-- The repository picker and the key figures overlap the lower edge of the band.
 - The button on the band is the `default` button. No second colour on the band besides the pen.
 - Below the band the page follows every other rule: `sectionTitle`, `Panel`, `statValue`.
 
 ## The pen
 
 The pen is `PenLine` (an underline) and `PenRing` (a circle) from
-`components/Mark.tsx`, and nothing else is drawn in `marker`.
+`components/Mark.tsx`. Besides them only Checky's own drawing `marking` shows the pen, on a page that has a mark.
 
 - It marks what to look at first. When the same thing appears twice on a page (the figure and its bar, the
   first finding and its dot), both may carry it. Never two different things.
@@ -213,6 +212,18 @@ The pen is `PenLine` (an underline) and `PenRing` (a circle) from
 Checky, the mascot, is the only character of the app. His drawing and his movement are his own
 (`dashboard/src/components/checky`). The chat, the desk and the bubbles around him follow these
 rules: they use the tokens, the radii and the buttons above.
+
+What makes him Checky, in every size and mood (ADR 0357):
+
+- One curl, rolled to the right. A block with round corners, wider than high. Eyes in the lower half, wide apart.
+- Short round arms and two feet. No neck, no clothes, no nose. The only things he holds are the pen and what a mood needs.
+- Flat colours from `COLORS` in `dashboard/scripts/build-checky.mjs`: two blues for the body, ink for every line. No gradient.
+- On a dark page only his outline turns light. His face stays ink, because it is drawn on his body.
+- From 33px on he is the whole figure. Up to 32px he is the head of the logo with the face of the mood, never below 16px.
+- He is not stretched, recoloured, or turned upside down. He may be mirrored, so he faces where he goes.
+- A drawing shows a mood by its eyes, its mouth and its arms first. A sign beside him ("!", "?", "z") only adds to it.
+
+All his files are generated. Change the script, run `pnpm build:checky`, and look at `/checky` in both themes.
 
 ## The login page
 
