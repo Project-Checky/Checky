@@ -75,7 +75,7 @@ function payloadValue(payload: Record<string, unknown>, field: string): unknown 
 }
 
 /**
- * Value of a field of a note, as docs/views.md defines it (field_value in views.py). The base fields are
+ * Value of a field of a note, as docs/views.md defines it (FieldValue in internal/view/payload.go). The base fields are
  * summary, valid_from, status, level, confidence, id, subject and subject.ref. Every other name is a field
  * of the payload. "subject" and "subject.ref" are lists. A field the note does not have is null.
  */
@@ -118,7 +118,7 @@ export interface ViewRow {
 export type FieldFormat = "share" | "change";
 
 /**
- * The entries of a list or an object inside a payload, as rows (rows_of in views.py). An entry of a list is a
+ * The entries of a list or an object inside a payload, as rows (entriesOf in internal/view/payload.go). An entry of a list is a
  * row, a plain value becomes {value}. An object gives one row per key: {key, ...fields} or {key, value}.
  */
 export function entriesOf(note: Note, path: string): Record<string, unknown>[] {
@@ -290,7 +290,7 @@ export async function resolveFrame(repo: string, frame: string): Promise<string>
 
 /**
  * The current notes of one kind that match a query, sorted by valid_from and then by id.
- * Same steps and order as run_query in views.py: frame, where, from and to as text, sort, limit.
+ * Same steps and order as RunQuery in internal/view/query.go: frame, where, from and to as text, sort, limit.
  * Without a limit all matches are returned. A component that draws fewer says so itself.
  */
 export async function runQuery(repo: string, query: ViewQuery): Promise<QueryResult> {

@@ -1,4 +1,4 @@
-// Shapes of the JSON files written by the Python exporter into results/.
+// Shapes of the JSON files that internal/export writes into results/.
 // This file holds types only, so client components can import it too.
 
 export type Level = 0 | 1 | 2 | 3 | 4;

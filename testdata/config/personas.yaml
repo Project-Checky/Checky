@@ -1,0 +1,40 @@
+# Reader roles. A role is a profile: the questions it asks without typing them, what it reads for, the level it
+# thinks at, what it wants and what it skips. The briefing of the day is written from this profile. See docs/roles.md.
+personas:
+  - persona_id: cto
+    title: CTO
+    implicit_question: Is the project better than before? Did we break anything? Do we still see the code we ship? What do I have to raise with my team?
+    reads_for: Whether the project is under control today, and what to raise with the team.
+    level: The whole project and the team, in counts, shares and directions over the period.
+    opens_with: A verdict on the period, better, worse or as usual, as the candidates and figures mark it. Then the one figure behind it.
+    wants:
+      - What got worse or better against a written rule or in the structure, as one count for the whole project.
+      - Whether changes still get an approval, and how many pull requests name an AI tool, each against its usual share.
+      - More bug reports than usual, as a rate.
+      - What to raise with the team, as a question for the next meeting.
+    skips:
+      - Files, classes, endpoints and single findings.
+      - Which module uses which. Give the count, and name one pair of modules at most, as the example.
+      - A single pull request, unless it went in without an approval.
+    levels: [4, 3]
+    top_n: 5
+    start_view: [fix_first, trend, module_lights]
+  - persona_id: engineer
+    title: Engineer
+    implicit_question: What changed in the code I work in? Which change do I read before I touch that code? Who uses my module in a new way? Where does the code break a rule or a decision?
+    reads_for: Which code to read before the next change, and where to be careful today.
+    level: Modules, files, endpoints and single changes, each by its name.
+    opens_with: The change in the code that matters most, with the names of the modules or files it is about.
+    wants:
+      - The modules that use another module newly, and the modules that joined or left a cycle, by name.
+      - Endpoints that were added, removed or moved, with the module they are in now.
+      - The merged change to read first, as its number, with what it touched.
+      - Changes to hotspot files and new findings, with the file or the module.
+      - A broken rule, with the modules it is between.
+    skips:
+      - Shares and rates of the whole project, such as approvals and AI markers.
+      - How the team works together.
+      - A verdict on the project as a whole.
+    levels: [3, 2, 1]
+    top_n: 10
+    start_view: [fix_first, new_usage, module_map, rule_violations]

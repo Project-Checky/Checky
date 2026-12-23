@@ -1,0 +1,35 @@
+{
+ "values": [
+  {"in": "null", "canonical": "null", "hash16": "74234e98afe7498f", "hash32": "74234e98afe7498fb5daf1f36ac2d78a", "sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"},
+  {"in": "true", "canonical": "true", "hash16": "b5bea41b6c623f7c", "hash32": "b5bea41b6c623f7c09f1bf24dcae58eb", "sha256": "b5bea41b6c623f7c09f1bf24dcae58ebab3c0cdd90ad966bc43a45b44867e12b"},
+  {"in": "false", "canonical": "false", "hash16": "fcbcf165908dd18a", "hash32": "fcbcf165908dd18a9e49f7ff27810176", "sha256": "fcbcf165908dd18a9e49f7ff27810176db8e9f63b4352213741664245224f8aa"},
+  {"in": "0", "canonical": "0", "hash16": "5feceb66ffc86f38", "hash32": "5feceb66ffc86f38d952786c6d696c79", "sha256": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9"},
+  {"in": "-7", "canonical": "-7", "hash16": "a770d3270c9dcded", "hash32": "a770d3270c9dcdedf12ed9fd70444f7c", "sha256": "a770d3270c9dcdedf12ed9fd70444f7c8a95c26cae3cae9bd867499090a2f14b"},
+  {"in": "9007199254740992", "canonical": "9007199254740992", "hash16": "c681da39d7273a6a", "hash32": "c681da39d7273a6a24c15c9cac3a7552", "sha256": "c681da39d7273a6a24c15c9cac3a75526ff2ecf8ba4ee60346a0c70c8163bdb2"},
+  {"in": "0.0", "canonical": "0", "hash16": "5feceb66ffc86f38", "hash32": "5feceb66ffc86f38d952786c6d696c79", "sha256": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9"},
+  {"in": "-0.0", "canonical": "-0", "hash16": "ed79f26d03f412bd", "hash32": "ed79f26d03f412bde3db206601a698e0", "sha256": "ed79f26d03f412bde3db206601a698e0bb451bea9e3cc25289636ac17ea74b0a"},
+  {"in": "10.0", "canonical": "10", "hash16": "4a44dc15364204a8", "hash32": "4a44dc15364204a80fe80e9039455cc1", "sha256": "4a44dc15364204a80fe80e9039455cc1608281820fe2b24f1e5233ade6af1dd5"},
+  {"in": "3.5", "canonical": "3.5", "hash16": "8a199b120cf400d6", "hash32": "8a199b120cf400d69c300e1dd6eacdc8", "sha256": "8a199b120cf400d69c300e1dd6eacdc8b0002353e3044bbab21e0125b32c9fd6"},
+  {"in": "1e-06", "canonical": "0.000001", "hash16": "159fb29a827ad04b", "hash32": "159fb29a827ad04b260aa6c8ab6d8637", "sha256": "159fb29a827ad04b260aa6c8ab6d8637f8f2b38af5c4f3cb49d6a21205e040f8"},
+  {"in": "1e-07", "canonical": "1e-7", "hash16": "5b33e02f2c5103a0", "hash32": "5b33e02f2c5103a05d32f6ba9cb05829", "sha256": "5b33e02f2c5103a05d32f6ba9cb058294452bfbf393967f68bb30c1bdcbbab22"},
+  {"in": "1.25e-09", "canonical": "1.25e-9", "hash16": "fa6f61ad621e56b8", "hash32": "fa6f61ad621e56b81343da2444acc41a", "sha256": "fa6f61ad621e56b81343da2444acc41ae91b10a0d9fe1e4dae6107546b7e30e4"},
+  {"in": "1e+20", "canonical": "100000000000000000000", "hash16": "c344e9487bfbd5c4", "hash32": "c344e9487bfbd5c4e03c9fb90d62a5dd", "sha256": "c344e9487bfbd5c4e03c9fb90d62a5dde5e00b54d55c46e9f4a803aea162b80c"},
+  {"in": "1e+21", "canonical": "1e+21", "hash16": "241c4643fa70b1dc", "hash32": "241c4643fa70b1dcde1205b71be4e3be", "sha256": "241c4643fa70b1dcde1205b71be4e3bebb17e9f880c8e1a33d0ead6c27271d3c"},
+  {"in": "0.30000000000000004", "canonical": "0.30000000000000004", "hash16": "06bad31060c1212a", "hash32": "06bad31060c1212ae832de4c031f7b31", "sha256": "06bad31060c1212ae832de4c031f7b31e3b48aed57858294478cb19450cf34ca"},
+  {"in": "\"\"", "canonical": "\"\"", "hash16": "12ae32cb1ec02d01", "hash32": "12ae32cb1ec02d01eda3581b127c1fee", "sha256": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126"},
+  {"in": "\"<a href='x'>&\\\"\\\\/\"", "canonical": "\"<a href='x'>&\\\"\\\\/\"", "hash16": "a3f6eac63575c572", "hash32": "a3f6eac63575c5727dbdd362329b7e09", "sha256": "a3f6eac63575c5727dbdd362329b7e097ada5c891cbf305d10f250dfbcf9b802"},
+  {"in": "\"\\b\\f\\n\\r\\t\\u0000\\u001f\"", "canonical": "\"\\b\\f\\n\\r\\t\\u0000\\u001f\"", "hash16": "9f45a9799c133ab8", "hash32": "9f45a9799c133ab8aa0136fc633c962b", "sha256": "9f45a9799c133ab8aa0136fc633c962b8a2307f74d98556b6494cb4b334e7bad"},
+  {"in": "\"   \"", "canonical": "\"\\u2028\\u2029 \"", "hash16": "36cde7f315fda7d9", "hash32": "36cde7f315fda7d9bee2dc60b95eeb9c", "sha256": "36cde7f315fda7d9bee2dc60b95eeb9cfe9b28a42109e0c5d38fc8fa44391da7"},
+  {"in": "\"Größe 価格 🛒\"", "canonical": "\"Größe 価格 🛒\"", "hash16": "9901f112b6017bd6", "hash32": "9901f112b6017bd688a44ecc4c3b220f", "sha256": "9901f112b6017bd688a44ecc4c3b220fcb9320168cfe3dd67940b8703aef574c"},
+  {"in": "[]", "canonical": "[]", "hash16": "4f53cda18c2baa0c", "hash32": "4f53cda18c2baa0c0354bb5f9a3ecbe5", "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"},
+  {"in": "{}", "canonical": "{}", "hash16": "44136fa355b3678a", "hash32": "44136fa355b3678a1146ad16f7e8649e", "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"},
+  {"in": "[[], {}, null]", "canonical": "[[],{},null]", "hash16": "ed0dd9e21c2b7566", "hash32": "ed0dd9e21c2b75662d71fa4b219551ee", "sha256": "ed0dd9e21c2b75662d71fa4b219551eea0078f9bdea90876b29ee7dde1678ade"},
+  {"in": "{\"b\": 1, \"a\": {\"d\": [1.0, 2], \"c\": null}, \"Z\": \"\", \"é\": 1, \"漢\": 2, \"🎉\": 3, \"￿\": 4, \"\": 5, \"a.b\": 6, \"aa\": {\"y\": 1}}", "canonical": "{\"\":5,\"Z\":\"\",\"a\":{\"c\":null,\"d\":[1,2]},\"a.b\":6,\"aa\":{\"y\":1},\"b\":1,\"é\":1,\"漢\":2,\"￿\":4,\"🎉\":3}", "hash16": "9243ef5048ba817d", "hash32": "9243ef5048ba817da431aea6da6fef75", "sha256": "9243ef5048ba817da431aea6da6fef7561fbf673399e4a64564f1c6963317ecd"}
+ ],
+ "notes": [
+  {"note": {"kind": "repo.snapshot", "summary": "Größe", "status": "active", "confidence": null, "subject": [{"type": "repo", "ref": "bazaar"}], "valid_from": "2024-01-10T09:00:00Z", "valid_to": null, "payload": {"n": 1.0, "leer": [], "x": null}, "locator": null, "finding_key": null, "frame": "", "attachment": null}, "id": "n_fcb986ea7b5054af", "attachment_hash": null},
+  {"note": {"kind": "finding.candidate", "summary": "x < y & z", "status": "proposed", "confidence": 1.0, "subject": [{"type": "module", "ref": "kern"}, {"type": "file", "ref": "a/ü.go"}], "valid_from": "2024-01-10T09:00:00Z", "valid_to": "2025-01-01T00:00:00Z", "payload": {"measures": {"share": 0.25}}, "locator": null, "finding_key": "hub:kern", "frame": "snap:0123456789ab", "attachment": null}, "id": "n_cf114134995f74ae", "attachment_hash": null},
+  {"note": {"kind": "code.span", "summary": "Zeilen", "status": "active", "confidence": 0.65, "subject": [{"type": "file", "ref": "x.php"}], "valid_from": "1970-01-01T00:00:00Z", "valid_to": null, "payload": {}, "locator": {"path": "x.php", "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "start": 3, "end": 9, "url": "https://x/y?a=1&b=2#L3"}, "finding_key": null, "frame": "repo", "attachment": null}, "id": "n_dee98b89e09ccbf6", "attachment_hash": null},
+  {"note": {"kind": "history.churn", "summary": "mit Anhang", "status": "active", "confidence": null, "subject": [{"type": "repo", "ref": "r"}], "valid_from": "2024-01-10T09:00:00Z", "valid_to": null, "payload": {"rows": 2}, "locator": null, "finding_key": null, "frame": "repo", "attachment": {"rows": {"b": 2.0, "a": [1, 0.5]}}}, "id": "n_11d1676c522062d2", "attachment_hash": "decfa1f84e54ae4a75c06c7281333824"}
+ ]
+}

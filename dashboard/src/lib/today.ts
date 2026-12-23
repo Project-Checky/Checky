@@ -9,7 +9,7 @@ import type { Persona } from "./persona";
 import type { Manifest, Note } from "./types";
 
 // The briefing of the day (docs/adr/0254): the measured facts of one comparison (news.facts) and what a
-// model wrote from them for one role (briefing.today). The payload contract is in src/checky/kinds/stage5.py.
+// model wrote from them for one role (briefing.today). The payload contract is in internal/kind/news.go and briefing.go.
 
 export type RowTag = "better" | "same" | "watch";
 
@@ -330,7 +330,7 @@ export function besideTiles(candidates: readonly Candidate[], tiles: readonly Ti
 // One module of the Engineer page
 // ---------------------------------------------------------------------------
 
-/** The types of the drift items behind a structure candidate, by its direction (news_facts.py, _structure). */
+/** The types of the drift items behind a structure candidate, by its direction (structure in internal/thinkers/news/news_candidates.go). */
 const STRUCTURE_TYPES: Record<string, readonly string[]> = {
   worse: ["cycle_merged", "cycle_added", "new_usage"],
   better: ["cycle_removed", "cycle_split", "edge_removed"],
@@ -402,7 +402,7 @@ export function cutToModule(candidates: readonly Candidate[], tiles: readonly Ti
 // Words for a comparison
 // ---------------------------------------------------------------------------
 
-// The names of the months as news_facts.py writes them. Intl writes "Sept" for en-GB, so no locale is read here either.
+// The names of the months as internal/isotime writes them. Intl writes "Sept" for en-GB, so no locale is read here either.
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"] as const;
 const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"] as const;
 

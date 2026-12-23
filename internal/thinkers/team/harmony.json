@@ -1,0 +1,142 @@
+{
+  "signals": [
+    {
+      "id": "reviewers_per_pr",
+      "label": "Reviewers per pull request",
+      "noun": "reviewers per pull request",
+      "group": "collaboration",
+      "unit": "per pull request",
+      "basis": "pull_requests"
+    },
+    {
+      "id": "share_people_reviewing",
+      "label": "Share of active people who review others",
+      "noun": "the share of active people who review others",
+      "group": "collaboration",
+      "unit": "share",
+      "basis": "pull_requests"
+    },
+    {
+      "id": "effective_reviewers",
+      "label": "Effective number of reviewers",
+      "noun": "the effective number of reviewers",
+      "group": "collaboration",
+      "unit": "people",
+      "basis": "pull_requests"
+    },
+    {
+      "id": "share_changes_requested",
+      "label": "Pull requests with a change request",
+      "noun": "the share with a change request",
+      "group": "collaboration",
+      "unit": "share",
+      "basis": "pull_requests"
+    },
+    {
+      "id": "threads_per_pr",
+      "label": "Review threads per pull request",
+      "noun": "review threads per pull request",
+      "group": "collaboration",
+      "unit": "per pull request",
+      "basis": "pull_requests"
+    },
+    {
+      "id": "comments_per_100_lines",
+      "label": "Inline review comments per 100 changed lines",
+      "noun": "inline comments per 100 changed lines",
+      "group": "collaboration",
+      "unit": "per 100 lines",
+      "basis": "pull_requests"
+    },
+    {
+      "id": "share_self_merged",
+      "label": "Merged by their author",
+      "noun": "the share merged by their author",
+      "group": "collaboration",
+      "unit": "share",
+      "basis": "pull_requests"
+    },
+    {
+      "id": "share_without_approval",
+      "label": "Merged without an approval",
+      "noun": "the share merged without an approval",
+      "group": "collaboration",
+      "unit": "share",
+      "basis": "pull_requests"
+    },
+    {
+      "id": "share_thin",
+      "label": "Thinly reviewed",
+      "noun": "the share thinly reviewed",
+      "group": "collaboration",
+      "unit": "share",
+      "basis": "pull_requests"
+    },
+    {
+      "id": "median_minutes_to_merge",
+      "label": "Time from opening to merge, median",
+      "noun": "the median time to merge",
+      "group": "collaboration",
+      "unit": "minutes",
+      "basis": "pull_requests"
+    },
+    {
+      "id": "share_positive_signs",
+      "label": "Positive among reactions and emoji",
+      "noun": "the positive share of reactions and emoji",
+      "group": "tone",
+      "unit": "share",
+      "basis": "signs"
+    },
+    {
+      "id": "share_warm",
+      "label": "Comments read as warm",
+      "noun": "the share of comments read as warm",
+      "group": "tone",
+      "unit": "share",
+      "basis": "judged"
+    },
+    {
+      "id": "share_tense",
+      "label": "Comments read as tense",
+      "noun": "the share of comments read as tense",
+      "group": "tone",
+      "unit": "share",
+      "basis": "judged"
+    },
+    {
+      "id": "share_thanks",
+      "label": "Comments that thank or praise",
+      "noun": "the share of comments that thank or praise",
+      "group": "tone",
+      "unit": "share",
+      "basis": "judged"
+    }
+  ],
+  "themes": [
+    {
+      "id": "spread",
+      "label": "Review spread",
+      "question": "Is review work resting on fewer people than before?",
+      "signals": ["reviewers_per_pr", "share_people_reviewing", "effective_reviewers"]
+    },
+    {
+      "id": "depth",
+      "label": "Review depth",
+      "question": "Is review getting lighter than the team would choose, for example through more merges without an approval?",
+      "signals": ["comments_per_100_lines", "threads_per_pr", "share_thin", "share_without_approval", "share_self_merged", "share_changes_requested"]
+    },
+    {
+      "id": "flow",
+      "label": "Flow",
+      "question": "What holds pull requests up on their way to merge?",
+      "signals": ["median_minutes_to_merge"]
+    },
+    {
+      "id": "tone",
+      "label": "Tone",
+      "question": "Has something made review discussions harder lately?",
+      "signals": ["share_warm", "share_tense", "share_thanks", "share_positive_signs"]
+    }
+  ]
+}

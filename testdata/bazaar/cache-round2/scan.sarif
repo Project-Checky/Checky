@@ -1,0 +1,136 @@
+{
+ "version": "2.1.0",
+ "runs": [
+  {
+   "tool": {
+    "driver": {
+     "name": "prüfer",
+     "rules": [
+      {
+       "id": "J1",
+       "defaultConfiguration": {
+        "level": "error"
+       }
+      },
+      {
+       "id": "CVE-2025-1",
+       "properties": {
+        "security-severity": "7.0"
+       }
+      },
+      {
+       "id": "T2",
+       "properties": {
+        "severity": "critical"
+       }
+      }
+     ]
+    }
+   },
+   "originalUriBaseIds": {
+    "%SRCROOT%": {
+     "uri": "file:///scan/bazaar/"
+    }
+   },
+   "versionControlProvenance": [
+    {
+     "repositoryUri": "https://github.com/bazaar/bazaar",
+     "revisionId": "6bb274d404ecfcaac202752eadf755b19b2c04c5",
+     "mappedTo": {
+      "uriBaseId": "%SRCROOT%"
+     }
+    }
+   ],
+   "results": [
+    {
+     "ruleIndex": 0,
+     "message": {
+      "text": "Zeichenkette „größe“ mehrfach"
+     },
+     "locations": [
+      {
+       "physicalLocation": {
+        "artifactLocation": {
+         "uri": "server/src/main/java/com/bazaar/catalog/service/CatalogService.java",
+         "uriBaseId": "%SRCROOT%"
+        },
+        "region": {
+         "startLine": 10,
+         "endLine": 12
+        }
+       }
+      }
+     ]
+    },
+    {
+     "ruleId": "CVE-2025-1",
+     "message": {
+      "text": "Package 'react@19.0.0' is vulnerable to 'CVE-2025-1'."
+     },
+     "locations": [
+      {
+       "physicalLocation": {
+        "artifactLocation": {
+         "uri": "package.json",
+         "uriBaseId": "%SRCROOT%"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "ruleId": "T2",
+     "message": {
+      "text": "x < y & z"
+     },
+     "locations": [
+      {
+       "physicalLocation": {
+        "artifactLocation": {
+         "uri": "web/app/gr%C3%B6%C3%9Fen/preis.ts",
+         "uriBaseId": "%SRCROOT%"
+        },
+        "region": {
+         "startLine": 1
+        }
+       }
+      }
+     ]
+    },
+    {
+     "ruleId": "T2",
+     "message": {
+      "text": "außerhalb"
+     },
+     "locations": [
+      {
+       "physicalLocation": {
+        "artifactLocation": {
+         "uri": "services/ledger/round.go",
+         "uriBaseId": "%SRCROOT%"
+        },
+        "region": {
+         "startLine": 900
+        }
+       }
+      }
+     ]
+    },
+    {
+     "ruleId": "P1",
+     "kind": "pass",
+     "message": {
+      "text": "gut"
+     }
+    },
+    {
+     "ruleId": "P2",
+     "level": "none",
+     "message": {
+      "text": "ohne Ort"
+     }
+    }
+   ]
+  }
+ ]
+}

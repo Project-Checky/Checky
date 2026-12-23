@@ -49,7 +49,7 @@ const STEPS: readonly Block[] = [
   },
 ];
 
-// The counts are those of `uv run checky catalog`: 52 thinkers, 10 of them of the types decision_model and llm.
+// The counts are those of `checky catalog`: 52 thinkers, 10 of them of the types decision_model and llm.
 const CLAIMS: readonly Block[] = [
   {
     icon: CodeXmlIcon,

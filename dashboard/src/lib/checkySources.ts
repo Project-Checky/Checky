@@ -36,7 +36,7 @@ export function sourcesAttr(...refs: readonly (string | null | undefined | false
   return list.length > 0 ? list.join(" ") : undefined;
 }
 
-/** The candidates of the facts that a key figure counts (the ids of src/checky/thinkers/news_facts.py). */
+/** The candidates of the facts that a key figure counts (the ids of internal/kind/news.go). */
 const FIGURE_PARTS: Record<string, readonly string[]> = {
   rule_breaks: ["rule-break"],
   modules_in_cycle: ["structure"],

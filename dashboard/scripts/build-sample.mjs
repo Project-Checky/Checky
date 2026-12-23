@@ -1655,7 +1655,7 @@ const d30Drift = {
   adminExam: pairDrift(PAIR_D30, "new_usage|admin->exam", "new_usage", "New usage: admin now uses exam (4 references)", "neutral", 0.24, { src: "admin", dst: "exam", weight_after: 4 }, ["admin", "exam"], ["admin->exam"]),
 };
 
-// The shapes of the news.facts payload (src/checky/kinds/stage5.py).
+// The shapes of the news.facts payload (internal/kind/news.go).
 const BOTH = ["cto", "engineer"];
 const figure = (id, label, unit, fields) => ({ id, label, value: null, of: null, unit, usual: null, state: "none", series: [], hint: "", ...fields });
 const entry = (ref, title, fields = {}) => ({ ref, note: null, title, date: "", labels: [], modules: [], files: null, url: "", detail: "", ...fields });
@@ -1664,14 +1664,14 @@ const candidate = (type, tier, roles, title, fields = {}) => ({
 });
 const perDay = (value) => ({ value, of: null, basis: "median per day, 30 days before" });
 const before = (value, days, of = null) => ({ value, of, basis: `the ${days} days before` });
-// "19 Nov 2026": a day as news_facts.py writes it. Its sentences name days, never the labels of the snapshots.
+// "19 Nov 2026": a day as news.facts writes it. Its sentences name days, never the labels of the snapshots.
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const dayOf = (date) => {
   const time = new Date(date);
   return `${time.getUTCDate()} ${MONTHS[time.getUTCMonth()]} ${time.getUTCFullYear()}`;
 };
 const [ON_PREV, ON_D30, ON_T0] = [PREV, D30, T0].map((snapshot) => dayOf(snapshot.date));
-// "Thursday 19 Nov 2026": an end of the window, as news_facts.py writes window.from_day and window.to_day.
+// "Thursday 19 Nov 2026": an end of the window, as news.facts writes window.from_day and window.to_day.
 const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 const weekdayOf = (date) => `${WEEKDAYS[new Date(date).getUTCDay()]} ${dayOf(date)}`;
 
@@ -1994,7 +1994,7 @@ const row = (text, tag, source = null) => ({ text, note: source?.id ?? null, tag
 const tile = (candidates, title, rows, why, fields = {}) => ({ type: candidates[0], candidates, title, rows, why, ...fields });
 
 function briefingToday(pair, facts, role, fields) {
-  // As briefing_today.py sorts them: every candidate type of the role in no tile goes into "usual" when all its
+  // As the thinker briefing.today sorts them: every candidate type of the role in no tile goes into "usual" when all its
   // candidates are inside the usual range, else into "left_out". The page reads neither: it splits by the facts.
   const mine = facts.payload.candidates.filter((entry) => entry.roles.includes(role));
   const inTiles = new Set(fields.tiles.flatMap((entry) => entry.candidates));
@@ -2117,7 +2117,7 @@ briefingToday(PAIR_D30, factsD30, "engineer", {
 });
 
 // ---------------------------------------------------------------------------
-// The balance against the time before the cutoff (verdict.balance, src/checky/kinds/stage5.py)
+// The balance against the time before the cutoff (verdict.balance, internal/kind/compare.go)
 // ---------------------------------------------------------------------------
 
 // Pull request #412 says the exam hook in lecture was wanted, so the decision model reads the cycle it closed as
@@ -2139,7 +2139,7 @@ relate(cycleVerdict, hookChange, "evidence");
   const perKloc = (count, lines) => round((count * 1000) / lines, 6);
   const side = (count, value, atLeast = false) => ({ count, value, at_least: atLeast });
   const verdictOf = (item, judged, value) => ({ note: judged.id, drift_item: item.id, title: item.payload.title, verdict: value });
-  // Written as src/checky/thinkers/verdict_balance.py writes it: labels, row order, the reasons, and verdicts on a
+  // Written as internal/thinkers/facts/verdict_balance.go writes it: labels, row order, the reasons, and verdicts on a
   // worse cycle row only from cycle drift items, largest first. scripts/verdict.test.mjs holds the sample to that.
   // The thinker takes the last snapshot before the cutoff; the sample's t0 is dated on the cutoff day itself, so
   // from.date equals cutoff here, which a real export would not write.
@@ -2193,7 +2193,7 @@ relate(cycleVerdict, hookChange, "evidence");
 }
 
 // ---------------------------------------------------------------------------
-// Team harmony (team.harmony, src/checky/kinds/stage5.py)
+// Team harmony (team.harmony, internal/kind/harmony.go)
 // ---------------------------------------------------------------------------
 
 {
@@ -2268,7 +2268,7 @@ relate(cycleVerdict, hookChange, "evidence");
       n: enough ? Object.fromEntries(SIGNALS.map(([id, , , , , base]) => [id, nOf(base, index)])) : {},
     };
   });
-  // The themes by the rules of team_harmony.py, through the port that the shared cases keep in step with it.
+  // The themes by the rules of the thinker team.harmony, through the port that the shared cases keep in step with it.
   const themes = readThemes(signals);
   const headline = harmonyHeadline(themes);
   const comments = 3940;
@@ -2398,7 +2398,7 @@ const kinds = {};
 for (const item of notes) kinds[item.kind] = (kinds[item.kind] ?? 0) + 1;
 const sortKeys = (object) => Object.fromEntries(Object.entries(object).sort(([a], [b]) => a.localeCompare(b)));
 
-// The yardstick of the Runs page, as src/checky/export.py writes it: the source at head, and the catalogue.
+// The yardstick of the Runs page, as internal/export writes it: the source at head, and the catalogue.
 const headSource = (payload) => {
   const languages = Object.fromEntries(Object.entries(payload.by_language).sort(([a], [b]) => a.localeCompare(b)).map(([language, stats]) => [language, { files: stats.files, bytes: stats.bytes }]));
   const bytes = Object.values(languages).reduce((sum, stats) => sum + stats.bytes, 0);

@@ -156,7 +156,7 @@ export default async function BriefingTopicPage(props: PageProps<"/[repo]/briefi
     ];
     const modules = detail?.modules ?? [];
     const files = detail?.files ?? [];
-    // The review note counts added lines in production files, in at most 300 files of a commit (src/checky/kinds/stage3.py).
+    // The review note counts added lines in production files, in at most 300 files of a commit (internal/kind/change.go).
     const counted = look.files > 300 ? "Production code, counted in the first 300 files of the commit" : "Production code";
     const explainText = [look.title, look.why, ...figures.map((figure) => `${figure.label}: ${String(figure.value)}${figure.hint ? ` (${String(figure.hint)})` : ""}`), ...signs.map(({ candidate, entry }) => `${candidate.title}: ${entry.detail}`)].join("\n");
     const explainSources = cleanRefs([`${facts.note.id}#${look.ref}`, detail?.notes.change, detail?.notes.review, detail?.notes.pull, ...(detail?.decisions.map((decision) => decision.id) ?? [])].filter(Boolean));

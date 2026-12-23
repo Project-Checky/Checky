@@ -2,7 +2,7 @@ import "server-only";
 
 import { spawn } from "node:child_process";
 
-import { askEnvironment, checkyRoot, parseOutput } from "./ask";
+import { askEnvironment, checkyProgram, checkyRoot, parseOutput } from "./ask";
 import { REVIEW_TIMEOUT_SECONDS, reviewCommand } from "./review";
 
 // Runs "checky apply-reviews": the analysis behind the decisions follows the verdicts that wait. A verdict
@@ -27,7 +27,7 @@ export function applyingReviews(repo: string): boolean {
  */
 export function startApplyReviews(repo: string): string | null {
   if (applyingReviews(repo)) return "The analysis is already following the verdicts of this repository.";
-  const [program = "uv", ...first] = reviewCommand();
+  const [program = checkyProgram(), ...first] = reviewCommand();
   // the same program as for a verdict, with the other command name
   const args = [...first.slice(0, -1), "apply-reviews", repo, "--json"];
   runningNow().add(repo);

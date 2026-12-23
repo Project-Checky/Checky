@@ -1,7 +1,7 @@
 import { num, rec, recList, str, strList, type Dict } from "./payload";
 
 // The data of the charts on the page "Insights" that the page cannot count from the export: the insights.facts
-// note of a comparison (docs/adr/0326). The payload contract is in src/checky/kinds/stage5.py. This file reads
+// note of a comparison (docs/adr/0326). The payload contract is in internal/kind/news.go. This file reads
 // the payload and builds the sentences of the charts; it loads nothing, so a test can run it.
 
 /** The kinds of warning signs, as the thinker writes them, with the words the page uses. */
@@ -195,7 +195,7 @@ export function changesOf(by: ByModule, module: string): ModuleChange[] {
 /**
  * The area of a module in the chart of the areas: a module whose name starts with the name of its group and a
  * hyphen is the area without that start, so "client-exam" of the group "client" is the area "exam". The rule
- * of src/checky/thinkers/insights_facts.py. A module the groups do not hold is its own area.
+ * of internal/thinkers/news/insights_areas.go. A module the groups do not hold is its own area.
  */
 export function areaOf(module: string, groups: readonly ModuleGroup[]): string {
   const group = groups.find((entry) => entry.modules.includes(module))?.name ?? "";
@@ -246,7 +246,7 @@ export function rowSentence(row: WidestRow): string {
   return `${parts.join("; ")}.`;
 }
 
-// The names of the months as news_facts.py writes them. No locale is read.
+// The names of the months as internal/isotime writes them. No locale is read.
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"] as const;
 
 /** "Aug" for "2026-08", and "Aug 2026" with the year. */

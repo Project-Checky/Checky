@@ -22,7 +22,7 @@ import type {
   TraceStep,
 } from "./types";
 
-// Reads the JSON export of the Python side. Every function returns an empty
+// Reads the JSON export of `checky run` (internal/export). Every function returns an empty
 // value when a file is missing or unreadable, so pages can show an empty state.
 
 /** Directory that holds index.json and one folder per repo. */
@@ -61,7 +61,7 @@ async function exists(file: string): Promise<boolean> {
 
 /**
  * An export swaps the folder of a repo with two renames: the old folder to `.<repo>.old`, the new one in its place
- * (export.py). Between the two the folder is missing for a moment. A file of the repo that is missing then is read
+ * (internal/export/publish.go). Between the two the folder is missing for a moment. A file of the repo that is missing then is read
  * again once the new folder is there, so a page does not render empty. Waits at most about half a second.
  */
 async function waitForSwap(file: string): Promise<void> {

@@ -5,11 +5,17 @@ host := "patsvm"
 default:
     @just --list
 
-# The checks CI runs, on this machine.
-check:
-    uv run ruff check
-    uv run pytest -q
-    uv run checky catalog
+# The command line as bin/checky. The dashboard of a checkout starts it from there.
+build-cli:
+    CGO_ENABLED=0 go build -trimpath -o bin/checky ./cmd/checky
+
+# The linter runs through Go, in the version CI uses: one built with an older Go refuses this module.
+# The checks CI runs, on this machine, without the race detector (CI has a job for it).
+check: build-cli
+    go vet ./...
+    go run github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.16.0 run ./...
+    CHECKY_LLM_MODE=fake go test ./...
+    bin/checky catalog
     cd dashboard && pnpm lint && pnpm typecheck && pnpm test && pnpm build
 
 # Build the image of the commit that is checked out, for the server (linux/amd64).

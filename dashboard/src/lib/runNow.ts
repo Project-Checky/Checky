@@ -4,7 +4,7 @@ import { spawn } from "node:child_process";
 import { appendFileSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
-import { askEnvironment, checkyRoot } from "./ask";
+import { askEnvironment, checkyProgram, checkyRoot } from "./ask";
 import { busyWith, parseLiveStatus } from "./liveStatus";
 import { resultsDir, safe } from "./board";
 import { reviewCommand } from "./review";
@@ -107,7 +107,7 @@ export function roundEnvironment(env: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
 /** Starts the command and returns at once. Returns why it did not start, or null. */
 export function startRound(repo: string, command: BoardCommand = { name: "round" }): string | null {
   if (roundRunning(repo)) return "A round of this repository is already under way.";
-  const [program = "uv", ...first] = reviewCommand();
+  const [program = checkyProgram(), ...first] = reviewCommand();
   // the same program as for a verdict, with the other command name
   const words = commandWords(repo, command);
   const args = [...first.slice(0, -1), ...words];
@@ -136,8 +136,7 @@ export function startRound(repo: string, command: BoardCommand = { name: "round"
   print(`${record.started_at} started: ${program} ${args.join(" ")}\n`);
   save();
 
-  // PYTHONUNBUFFERED: a line reaches the log when it is printed, not when the command ends
-  const child = spawn(/* turbopackIgnore: true */ program, args, { cwd: checkyRoot(), env: { ...roundEnvironment(askEnvironment()), PYTHONUNBUFFERED: "1" }, shell: false, windowsHide: true, stdio: ["ignore", "pipe", "pipe"] });
+  const child = spawn(/* turbopackIgnore: true */ program, args, { cwd: checkyRoot(), env: roundEnvironment(askEnvironment()), shell: false, windowsHide: true, stdio: ["ignore", "pipe", "pipe"] });
   const timer = setTimeout(() => child.kill(), TIMEOUT_MS);
   let saving: NodeJS.Timeout | null = null;
   const onData = (chunk: Buffer) => {

@@ -1,7 +1,7 @@
-// The themes of team.harmony, ported from the rules block of src/checky/thinkers/team_harmony.py so the sample
+// The themes of team.harmony, by the same rules as internal/thinkers/team/harmony_themes.go, so the sample
 // export shows what the thinker would write. The dashboard never runs this: it reads the themes from the note.
-// tests/fixtures/harmony_themes_cases.json holds the cases both implementations must answer alike, and both the
-// pytest and harmony.test.mjs run them, so a change to a rule goes into both files.
+// internal/thinkers/team/testdata/harmony_themes_cases.json holds the cases both implementations must answer
+// alike, and both its Go test and harmony.test.mjs run them, so a change to a rule goes into both files.
 
 export const THEMES = [
   ["spread", "Review spread", ["reviewers_per_pr", "share_people_reviewing", "effective_reviewers"]],

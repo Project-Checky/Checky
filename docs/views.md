@@ -5,8 +5,8 @@ what it shows. A view never holds a number, a graph or code. It names notes and 
 and the dashboard fetches the content from the exported board. So a view cannot state a wrong
 fact. It can only choose badly.
 
-The Python side is `src/checky/views.py` (catalogue, check, query), `src/checky/retrieve.py`
-(finding notes for a question), `src/checky/thinkers/answer_agent.py` and `src/checky/commands/ask.py`.
+The Go side is `internal/view` (catalogue, check, query), `internal/retrieve` (finding notes for a
+question), `internal/thinkers/answer` (the thinker `answer.agent`) and `internal/ask`.
 The dashboard implements the same queries in TypeScript. This file is the contract between both.
 
 ## View spec
@@ -81,8 +81,8 @@ A query returns notes. Apply the steps in this order:
    (`"current": false`) that an exported note still points to, for example a stale answer.
    A query never returns those. A kind that is not exported cannot be queried (the check refuses
    it), because the dashboard would see only a part of its notes.
-   The export leaves some notes of exported kinds out, by the rules at the top of
-   `src/checky/export.py` (docs/adr/0137): detail of light snapshots and steps, the detail of
+   The export leaves some notes of exported kinds out, by the rules in
+   `internal/export/rules.go` and `internal/export/policy.go` (docs/adr/0137): detail of light snapshots and steps, the detail of
    findings further down at an earlier key snapshot, code spans of drift items, and drift items
    beyond the largest per type. A query on the export returns what the export holds, and an
    envelope (`"payload_omitted": true`) is never returned. `not_exported` in `manifest.json` counts
@@ -270,7 +270,7 @@ How `answer.agent` works, for every question without a fresh answer, newest ques
    is recorded as a rejection in the run and as an answer with `error` (see above). The other
    questions are still answered.
 
-Retrieval (`retrieve.find`) uses no model and no embeddings. The order is fixed: notes whose
+Retrieval (`retrieve.Find`) uses no model and no embeddings. The order is fixed: notes whose
 subject is a module, file, persona, decision or rule named in the question, then full-text hits
 on the summaries, then notes one or two relations away. Inside each group: relevance at `as_of`,
 then the newer note, then the id. Exact matches put ranked findings first, newest snapshot and best rank first.
@@ -278,7 +278,7 @@ then the newer note, then the id. Exact matches put ranked findings first, newes
 ## `checky ask`
 
 ```
-uv run checky ask <repo> "<text>" [--persona cto|engineer] [--scope module:exam]
+bin/checky ask <repo> "<text>" [--persona cto|engineer] [--scope module:exam]
                   [--as-of 2025-03-01] [--save] [--json] [--llm off|fake|live] [--board FILE] [--no-export]
 ```
 

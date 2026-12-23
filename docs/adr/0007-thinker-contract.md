@@ -1,7 +1,7 @@
 # 0007. Thinker contract: pure function, manifest as a class, one module per thinker
 
 ## Status
-Accepted
+Accepted. Superseded in part by 0355.
 
 ## Date
 2026-11-28

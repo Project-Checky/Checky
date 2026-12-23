@@ -22,7 +22,7 @@ export function formatConfidence(value: number | null): string {
   return value === null ? "not set" : value.toFixed(2);
 }
 
-/** Shown for the fixed start date 1970-01-01T00:00:00Z, which marks a note that holds always (ALWAYS in board/model.py). */
+/** Shown for the fixed start date 1970-01-01T00:00:00Z, which marks a note that holds always (Always in internal/note/note.go). */
 const ALWAYS_LABEL = "always";
 
 /** "2026-11-27" in UTC, or "always" for the fixed start date. Returns the input when it is not a date. */

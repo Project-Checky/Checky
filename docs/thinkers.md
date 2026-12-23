@@ -6,57 +6,143 @@ without input notes: they read an outside source.
 
 ## Files
 
-- One module per thinker: `src/checky/thinkers/<id with underscores>.py` (`detector.rules` lives in `detector_rules.py`).
-  The runner finds every `Thinker` subclass in that package. There is no list to edit.
-- One test module per thinker: `tests/thinkers/test_<same name>.py`.
-- Payload schemas: `src/checky/kinds/stage<N>.py`. Fields named there are the contract. Extra fields are allowed.
-- Extra CLI commands: a module in `src/checky/commands/` with a function `register(app)`.
+- A thinker is a type in a file of its own in the package of its topic, `internal/thinkers/<topic>/`. The topics are
+  `feeds`, `docscan`, `code`, `history`, `findings`, `drift`, `facts`, `team`, `news`, `decisions`, `judgment` and
+  `answer`. Its test stands beside it.
+- Thinkers are compiled in. The file `<topic>.go` lists the thinkers of its package in `Thinkers()`, and
+  `internal/catalog/catalog.go` lists the topics. Nothing registers itself, and nothing is loaded at run time.
+- `Sources()` in the same file names the code these thinkers are made of: the package itself, and every package under
+  `internal/thinkers/shared/` and `internal/syntax` it uses, also through another one. A test in `internal/catalog`
+  compares the list with the imports.
+- Payload schemas: one struct per kind in `internal/kind/`. The fields are the contract. The comment of the package
+  explains the struct tags.
+- What several topics use is a package in `internal/thinkers/shared/`.
+- Commands are in `internal/cli/`.
+
+To add a thinker:
+
+1. Write the type with `Manifest` and `Run` in the package of its topic.
+2. Add it to `Thinkers()`, and to `Sources()` when it uses a shared package the topic did not use before.
+3. A new kind of note gets a struct and a `Spec` in `internal/kind/`.
+4. Write a test, see [Tests](#tests).
+5. `go run ./cmd/checky catalog` shows it in run order and fails when the kinds form a cycle.
+
+A new topic is a package with `Thinkers()` and `Sources()` and one line in `internal/catalog/catalog.go`.
+
+## A complete example
+
+`internal/thinkers/history/metric_functions.go` would be:
+
+```go
+package history
+
+import (
+	"context"
+	"fmt"
+	"maps"
+	"slices"
+
+	"github.com/Project-Checky/Checky/internal/config"
+	"github.com/Project-Checky/Checky/internal/kind"
+	"github.com/Project-Checky/Checky/internal/note"
+	"github.com/Project-Checky/Checky/internal/thinker"
+)
+
+// metricFunctions counts the functions in the production files of every module at one snapshot.
+type metricFunctions struct{}
+
+func (metricFunctions) Manifest() thinker.Manifest {
+	return thinker.Manifest{
+		ID: "metric.functions", Version: "1.0.0",
+		Type:     thinker.Deterministic, // Feeder | Deterministic | DecisionModel | LLM
+		Level:    2,                     // E0 observation, E1 model, E2 signal, E3 insight, E4 topic
+		Stage:    2,                     // build stage 1 to 5
+		Frame:    note.SnapshotFrame,    // RepoFrame | SnapshotFrame | PairFrame
+		Consumes: thinker.Needs("code.symbols"),
+		Produces: []string{"metric.value"},
+	}
+}
+
+func (metricFunctions) Run(ctx context.Context, rc *thinker.Run) error {
+	symbols, err := rc.One[kind.CodeSymbols](ctx, "code.symbols")
+	if err != nil || symbols == nil {
+		return err
+	}
+	table, err := rc.Attachment[kind.SymbolTable](symbols.Note)
+	if err != nil {
+		return err
+	}
+	functions := make(map[string]float64)
+	for path, file := range table.Files {
+		if module, _ := rc.Repo.Layout.Module(path); module != "" && rc.Repo.Layout.Role(path) == config.RoleProduction {
+			functions[module] += float64(len(file.Functions))
+		}
+	}
+	for _, module := range slices.Sorted(maps.Keys(functions)) { // the order of a map must not reach a note
+		count := functions[module]
+		draft := rc.Draft("metric.value",
+			fmt.Sprintf("At %s, the module %s has %.0f functions.", rc.Frame.Label, module, count),
+			kind.MetricValue{
+				Metric: "module.functions", Scope: "module", Value: &count, Unit: "functions", Commit: rc.Frame.Commit,
+			}, note.About("module", module))
+		if _, err := rc.Emit(draft, thinker.From(symbols.ID)); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+```
+
+The type is empty on purpose. One value serves every run of a round, so what belongs to one run stays in local
+variables or in a struct that `Run` makes.
 
 ## Manifest
 
-```python
-from checky.board.model import subject
-from checky.runner.manifest import Thinker, needs, optional
+A manifest has no defaults for type, level, stage and frame: write them out. `Detail: thinker.AllFrames` runs a
+snapshot or pair thinker on the light snapshots too, without it only on the key ones. A new `Version` counts as a new
+input: the thinker runs again (see below).
 
-class DetectorStructure(Thinker):
-    id = "detector.structure"
-    version = "1.0.0"          # a new version counts as a new input: the thinker runs again (see below)
-    type = "deterministic"     # feeder | deterministic | decision_model | llm
-    level = 2                  # E0 observation, E1 model, E2 signal, E3 insight, E4 topic
-    stage = 2                  # build stage 1..5
-    frame = "snapshot"         # repo | snapshot | pair
-    consumes = needs("code.dependency_graph", "metric.value") + optional("drift.item")
-    produces = ("finding.candidate",)
+| Input | Meaning |
+|---|---|
+| `thinker.Needs("a", "b")` | the thinker does not run without a note of these kinds |
+| `thinker.Optional("c")` | read when it is there |
+| `thinker.Own("repo.snapshot")` | required, and only the notes of the commits of this run |
+| `thinker.After("d")` | never read. The thinker runs behind the writers of the kind, and again when it changed |
+| `thinker.Input{Kind: "git.commit", Optional: true, Scope: thinker.History}` | a single input with a scope |
 
-    def run(self, ctx):
-        graph = ctx.one("code.dependency_graph")
-        ...
-        note = ctx.emit(ctx.note("finding.candidate", summary, [subject("module", "billing")], payload,
-                                 finding_key="cycle.module:billing|orders"))
-        ctx.relate(note, graph, "evidence", selector="billing->orders")
-```
+Join them with `slices.Concat`. Their order is the order of the default sources.
+
+Three small interfaces are optional. A thinker has them when it has the method:
+
+| Method | Meaning |
+|---|---|
+| `Fingerprint(ctx, rc) (any, error)` | what changes the result besides the input notes: settings, or for a feeder the state of its source. Any value that encodes as JSON |
+| `TokenBudget(rc) (int, error)` | the token budget when it is a setting |
+| `EndRound()` | gives back what the thinker held across the runs of a round |
 
 A consumed kind sees every note of that kind the frame can see, unless its scope narrows it (`docs/adr/0330`).
-`own("repo.snapshot")` gives a snapshot run only the note whose `payload.commit` is its commit, and a pair run
-the notes of its two commits. `Consumes("git.commit", optional=True, scope="history")` gives a snapshot run
+`thinker.Own("repo.snapshot")` gives a snapshot run only the note whose `payload.commit` is its commit, and a pair run
+the notes of its two commits. The scope `thinker.History` on `git.commit` gives a snapshot run
 only the commits authored up to its commit date and the ancestors of its commit. The runner leaves the other
-notes out of the input set and out of `ctx.inputs` alike, so a new head commit is no new input for an older
+notes out of the input set and out of `rc.Inputs` alike, so a new head commit is no new input for an older
 snapshot. Narrow a kind only when the code shows that the notes left out cannot change what the thinker
 writes, and say why next to the manifest. The runner reads the notes of an input kind when the fingerprint or
 the run first asks for them: a run it skips for an input set it has seen reads only ids. A fingerprint that
-needs only ids takes them from `ctx.board.note_ids(kind, frames)`.
+needs only ids takes them from `rc.InputIDs(kind)` or `rc.Board.NoteIDs(ctx, kind, frames)`.
 
-A run may take `timeout_seconds` (default `CHECKY_THINKER_TIMEOUT_SECONDS`, else 30 minutes). A run past it ends
+A run may take `Timeout` (default `CHECKY_THINKER_TIMEOUT_SECONDS`, else 30 minutes). A run past it ends
 as failed with the reason "timed out after ..., the time limit of <thinker>", what it emitted is dropped, and the
 round goes on with the other thinkers. A model thinker that has output by then ends as partial and keeps it, as
 after a stop by a signal: the next round asks only for the rest (`docs/adr/0350`). A thinker that reads the
 whole history (`triage.change`, `adr.retro`) sets
-three hours. The limit is a signal: it holds where the runner runs in the main thread of a Unix process.
+three hours. The time limit and a stop reach a thinker through its `ctx`, and nothing can interrupt it otherwise. So pass `ctx`
+to everything that takes one, and look at `ctx.Err()` in a loop that computes for more than a second. A thinker that
+ignores it holds up the round.
 
-A thinker that reads no note kind names what it reads instead: `sources = ("git clone",)`. The export passes
+A thinker that reads no note kind names what it reads instead: `Sources: []string{"git clone"}`. The export passes
 these on, and the page "Runs and cost" draws them as the first inputs of the pipeline. A test fails for a
-thinker without input kinds and without `sources`. A long run may say how far it is with
-`ctx.progress(done, total)`: the page shows it while the run is under way, and it changes nothing else.
+thinker without input kinds and without `Sources`. A long run may say how far it is with
+`rc.Progress(done, total)`: the page shows it while the run is under way, and it changes nothing else.
 
 ## Frames
 
@@ -64,14 +150,14 @@ A run has a frame. `repo`: once per repository, sees every note. `snapshot`: onc
 snapshot (`t0`, `head`), sees the notes of that snapshot, of the repo frame, and of pairs that end
 at it. `pair`: once per pair of snapshots (`t0..head`), sees both snapshots, the pair and the repo frame.
 
-`ctx.frame` has `type`, `key`, `label`, `commit`, `date`, and for pairs `commit_from`, `date_from`,
-`label_from`, `label_to`. Notes of the earlier snapshot of a pair: `ctx.inputs(kind, frame=f"snap:{ctx.frame.commit_from[:12]}")`.
+`rc.Frame` has `Type`, `Key`, `Label`, `Commit`, `Date`, and for pairs `CommitFrom`, `DateFrom`,
+`LabelFrom`, `LabelTo`. Notes of the earlier snapshot of a pair: `rc.InputsIn[T](ctx, kind, note.SnapshotKey(rc.Frame.CommitFrom))`.
 A pair run starts when one of the two snapshots has the required kind. The thinker writes nothing for a part
-that only one snapshot has, and names that snapshot with `ctx.log`.
+that only one snapshot has, and names that snapshot with `rc.Logf`.
 
 `news.facts` is a pair thinker without a model (`docs/adr/0252`). It writes one note for every key pair that
-ends at the newest snapshot, and nothing for any other pair: its fingerprint is `False` there, as in
-`import_scan.py`. The note holds what happened between the two snapshots, measured: five key figures, the
+ends at the newest snapshot, and nothing for any other pair: its fingerprint is `false` there, as in
+`internal/thinkers/docscan/import_scan.go`. The note holds what happened between the two snapshots, measured: five key figures, the
 candidates for the briefing with their tier, and the lines of the last 14 days. It uses two clocks. Facts
 about the code (rule breaks, structure, findings, endpoints) compare the two commits. Issues, pull requests
 and merged changes carry their own time, and the span of these events runs from the date of the earlier commit
@@ -79,9 +165,9 @@ to the date of the later commit, never to a clock of the machine. An event after
 the next commit, so a new issue between two commits gives no new note and no new briefing. The window names
 its two days with the weekday ("Thursday 26 Nov 2026"). "Usual" is the same count before the span, and the
 limits for "unusual" are constants at the top of the module, each with its reason. Single findings are named
-as new or gone only for detectors below the cap they ran with at both snapshots (`ctx.finding_caps`), and for
+as new or gone only for detectors below the cap they ran with at both snapshots (`rc.Board.FindingCaps`), and for
 `detector.rules` per rule. The points of the lines come from the daily
-snapshots, which a pair does not see: the thinker reads them with `ctx.board.notes(kind, frames=[...])` and
+snapshots, which a pair does not see: the thinker reads them with `rc.Board.Notes` and
 puts their ids into its fingerprint. Its sources are the rule checks and the notes its entries name, fewer
 than 50, so the export keeps every link. Two more payload fields are data for two charts of the page:
 `landed` has one entry per module at the newer snapshot (lines of code, merged changes of the span, and the
@@ -94,7 +180,7 @@ span). No sentence is built from them.
 `insights.facts` is a pair thinker without a model beside it (`docs/adr/0326`): one note for every key pair
 that ends at the newest snapshot, with the chart data of the page "Insights" that a view cannot count from
 the export. The export holds a change only when another note points to it, so merges are counted here, where
-`ctx.inputs("change")` gives all of them. Its window is the one of `news.facts`, and a test holds the two
+`rc.Inputs[kind.Change](ctx, "change")` gives all of them. Its window is the one of `news.facts`, and a test holds the two
 counts of merged changes against each other. The field `by_module` lists for every module its newest 30
 merged changes of the window, for the panel of the module a reader chose on the page (`docs/adr/0334`). The field `widest` has the six merged changes of the window that
 reach the most modules of the newest snapshot. A merge changed a module when the change names it. A module
@@ -123,7 +209,7 @@ ids only, no name or login.
 
 `verdict.balance` is a pair thinker without a model too (`docs/adr/0272`). It answers "is the project better
 than before?" for one pair only: the key pair that spans the cutoff and ends at the newest snapshot. Every
-other pair gets a fingerprint of `False`. The note is a ledger of five rows, each "lower is better": rule
+other pair gets a fingerprint of `false`. The note is a ledger of five rows, each "lower is better": rule
 violations, hotspots without a test and duplicated lines per 1,000 lines of code, the share of modules inside a
 cycle, and the median files per change before and after the cutoff. Dividing by the lines of the same
 snapshot keeps growth from reading as decay. Rule violations come from `rule.check`, never from findings,
@@ -139,37 +225,44 @@ repo metrics and then one note of each row in turn up to 50, so every measured r
 
 ## Run context
 
+`Run` gets `rc *thinker.Run`. `T` is the payload struct of the kind in `internal/kind/`, and `n.Payload` has that type.
+`go doc -all ./internal/thinker` has the whole of it.
+
 | Call | Meaning |
 |---|---|
-| `ctx.inputs(kind, frame=None)` | current notes of a consumed kind, sorted by id |
-| `ctx.one(kind)` | the single note of a kind for this snapshot: from the snapshot's frame, or a repo-frame note whose `payload.commit` is the snapshot commit |
-| `ctx.attachment(note)` | the large structure of a note (dependency graph, symbol table) |
-| `ctx.note(kind, summary, subject, payload, **fields)` | build a note, `valid_from` defaults to the frame's commit date |
-| `ctx.emit(note, sources=None, pack=None)` | hand a note to the write gate, returns it with its id, or `None` when the schema check failed |
-| `ctx.relate(src, dst, type, selector="", confidence=None)` | add a relation |
-| `ctx.keep(note)` | carry one of the thinker's own earlier notes over unchanged, so it stays current without new work |
-| `ctx.reject(what, reason)` | record something the thinker refused itself |
-| `ctx.read_file(path, commit=None)` / `ctx.git` | file content and Git access without a checkout |
-| `ctx.repo` | the repo configuration (`module_of(path)`, `role_of(path)`, `limit(key, default)`) |
-| `ctx.settings["ranking"]` | `config/ranking.yaml` merged with the repo override |
-| `ctx.board` | read-only lookups: `get`, `get_many`, `notes`, `note_ids`, `search`, `outgoing`, `incoming`. `outgoing` and `incoming` give the relations of current runs. `current_only=False` adds those of replaced runs, `models=ctx.models.identity` keeps only what runs with these models stated |
-| `ctx.models.claude(...)` / `ctx.models.jev(...)` | the only way to call a model, see below |
-| `ctx.models.jev_ahead([(state, questions), ...])` | send the requests of the run to the decision model at the same time, before the loop that asks them one by one with `jev`. The loop stays as it is: each `jev` call gets its answer, or raises what its request raised |
-| `ctx.log(text)` | a progress line |
-| `ctx.progress(done, total)` | how far a long run is, for the page that follows a run under way |
+| `rc.Inputs[T](ctx, kind)` | current notes of a consumed kind, sorted by id. `InputsIn` takes the key of a frame |
+| `rc.InputIDs(kind)`, `rc.RawInputs(ctx, kind)` | only the ids, or the notes without a typed payload |
+| `rc.One[T](ctx, kind)` | the single note of a kind for this snapshot: from the snapshot's frame, or a repo-frame note whose payload names the snapshot commit. `nil` without one, an error for several |
+| `rc.Attachment[T](n.Note)` | the large structure of a note (dependency graph, symbol table). It is shared: do not change it |
+| `rc.Draft(kind, summary, payload, subjects...)` | start a note, valid from the frame's commit date. Set `ValidFrom`, `Attachment`, `Locator` or `FindingKey` in the result |
+| `rc.Emit(draft, options...)` | hand a note to the write gate. It returns the note with its id, or `nil` when the check failed: that is on record, go on. An error is a mistake in the code: return it |
+| `thinker.From(ids...)`, `thinker.WithPack(ids...)` | options of `Emit`: the sources of the note, and the evidence pack the model saw |
+| `rc.Relate(note.Relation{Src, Dst, Type, Selector, Confidence})` | add a relation |
+| `rc.Keep(n)` | carry one of the thinker's own earlier notes over unchanged, so it stays current without new work |
+| `rc.Reject(note.Rejection{What, Reason, Kind, Summary})` | record something the thinker refused itself |
+| `rc.Git` | file content (`FileText`) and Git access without a checkout |
+| `rc.Repo` | the repo configuration: `Layout.Module(path)`, `Layout.Role(path)`, `Limits`, and `Ranking`, which is `config/ranking.yaml` merged with the repo override |
+| `rc.Env(name)` | an environment variable. Do not read `os.Getenv`: tests set their own |
+| `rc.Board` | read-only lookups: `Get`, `GetMany`, `Notes`, `NoteIDs`, `Search`, `Outgoing`, `Incoming`. The last two give the relations of current runs. `History: true` in the query adds those of replaced runs |
+| `rc.Models.Claude(...)`, `rc.Models.Jev(...)` | the only way to call a model, see below |
+| `rc.Models.JevAhead(ctx, requests)` | send the requests of the run to the decision model at the same time, before the loop that asks them one by one with `Jev`. The loop stays as it is: each `Jev` call gets its answer, or the error of its request |
+| `rc.Models.Together(ctx, asks)` | run requests at the same time and read their outcomes in the order of `asks` |
+| `rc.Logf(format, ...)` | a progress line |
+| `rc.Progress(done, total)` | how far a long run is, for the page that follows a run under way |
 
 ## Rules the gate and the runner enforce
 
 - Every note needs a one-sentence `summary`, a non-empty `subject` and a payload that matches its schema.
-- From E1 on a note needs a `derived_from` relation. `emit` adds it from `sources`, or from the inputs
-  of the run when `sources` is not given (input kinds with more than 50 notes only when named).
+- From E1 on a note needs a `derived_from` relation. `Emit` adds it from `thinker.From`, or from the inputs
+  of the run without that option (input kinds with more than 50 notes only when named).
 - Only E0 notes carry a `locator` (commit, path, start, end, url).
 - A `finding.candidate` needs a `finding_key`: `<detector>:<subject refs sorted and joined with |>`.
 - Ids are content hashes. The same input must give the same notes: sort everything, no clocks, no random numbers.
-- Large structures are one note with an `attachment`, not one note per element.
+  The order in which Go walks a map must not reach a note.
+- Large structures are one note with an `Attachment`, not one note per element.
 - A view shows the current notes: the output of the selected run per thinker and frame. That is the last
   completed or partial run, or an earlier completed one whose input set came back. A thinker that works item by item re-emits or
-  keeps (`ctx.keep`) what is still valid, otherwise it drops out. Relations follow the same rule: reads see
+  keeps (`rc.Keep`) what is still valid, otherwise it drops out. Relations follow the same rule: reads see
   only relations a current run stated, so a thinker states its relations again in every run.
 - A kept note takes along the relations the last run of the same thinker that held it stated to or from it. A relation
   between notes of other thinkers is current only while the thinker that stated it states it again
@@ -177,21 +270,21 @@ repo metrics and then one note of each row in turn up to 50, so every measured r
 - A thinker reads events like every other kind: the current notes are the output of the current run of their
   feeder. It must not rely on a note of an earlier run still being there.
 - The frame is part of the note id: the same statement about two snapshots is two notes.
-- The kinds a thinker reads and writes must not form a cycle. `uv run checky catalog` checks this.
+- The kinds a thinker reads and writes must not form a cycle. `bin/checky catalog` checks this.
 
 ## A feeder for a new source
 
 A new source of events needs no change to the runner (`docs/adr/0242`):
 
-1. Whatever knows the events writes JSON lines into a file of its own in `ctx.repo.cache_path()`: the whole
+1. Whatever knows the events writes JSON lines into a file of its own in `rc.Repo.GitHubCache`: the whole
    file into a temp file, then a rename. One file per writer, so no two writers share a file.
-2. A feeder (`type = "feeder"`, `frame = "repo"`) reads the file and emits one note per line, of a kind of
-   its own with a schema in `src/checky/kinds/`.
-3. Its `fingerprint` is `hash_files([...])` over the file, as in `feed_github.py`. A changed file is a new
+2. A feeder (`Type: thinker.Feeder`, `Frame: note.RepoFrame`) reads the file and emits one note per line, of a kind of
+   its own with a struct in `internal/kind/`.
+3. Its `Fingerprint` is `config.HashFiles(...)` over the file, as in `internal/thinkers/feeds/feed_github.go`. A changed file is a new
    input set, so the next `checky run` or the next round of `checky watch` runs the feeder, and then every
    thinker that reads the kind.
 4. A missing file is no error: the feeder logs it and emits nothing.
-5. It names what it reads in `sources`, for example `("deploy log",)`: the pipeline of the page "Runs and cost"
+5. It names what it reads in `Sources`, for example `[]string{"deploy log"}`: the pipeline of the page "Runs and cost"
    starts there.
 
 `feed.pull_review` (`reviews.jsonl`, kind `github.review`) is one such feeder next to `feed.github`. It has a file of
@@ -206,8 +299,8 @@ a quarter is the comments with the smallest hash of their id, so a new comment l
 review records into one note per repository: signals per quarter at team level, no login, no row per person
 (`docs/adr/0314`). On top of the neutral signals it writes four themes (review spread, review depth, flow, tone),
 each a reading by fixed rules with a flag `look | good | none`, a sentence with the figures and, for `look`, a
-question about the practice, and a `headline` that counts the flags. The comment kinds and `comment.tone` are in `NEVER_EXPORTED` of `export.py` and in
-`EXCLUDED_KINDS` of `retrieve.py`: no relation leads the export or `checky ask` to their text. A new kind that holds
+question about the practice, and a `headline` that counts the flags. The comment kinds and `comment.tone` are in `neverExported` in `internal/export/policy.go` and in
+`Excluded` in `internal/retrieve/retrieve.go`: no relation leads the export or `checky ask` to their text. A new kind that holds
 text people wrote, or who wrote it, belongs in both lists.
 
 ## Subjects
@@ -215,7 +308,7 @@ text people wrote, or who wrote it, belongs in both lists.
 | type | ref |
 |---|---|
 | `repo` | repo name from the configuration |
-| `module` | module name as `ctx.repo.module_of(path)` returns it |
+| `module` | module name as `rc.Repo.Layout.Module(path)` returns it |
 | `file` | path relative to the repo root |
 | `symbol` | `<path>#<name>` |
 | `commit` | full sha |
@@ -226,22 +319,47 @@ text people wrote, or who wrote it, belongs in both lists.
 
 ## Models
 
-Model thinkers have `type = "decision_model"` or `"llm"` and call `ctx.models`. Every call takes a
-`fake` function that returns a valid, deterministic answer built from the input. Tests and runs without a
+Model thinkers have the type `thinker.DecisionModel` or `thinker.LLM` and call `rc.Models`. Every request takes a
+`Fake` function that returns a valid, deterministic answer built from the input. Tests and runs without a
 key use it (`CHECKY_LLM_MODE=fake`).
 
-A model thinker also sets `model_use`: one or two plain sentences, about 25 words, on what the model does there
+A model thinker also sets `ModelUse`: one or two plain sentences, about 25 words, on what the model does there
 and why a rule cannot do that job. It starts with the verb ("Drafts ...", "Answers ..."): the page shows it next
 to the thinker chip, which already says LLM or decision model. The export writes it into the thinker catalogue
 of the manifest, and the Runs page lists it next to the tokens sent (`docs/adr/0264`). A test fails for a model thinker without it, and for a feeder or a
 deterministic thinker with it.
 
-One rule for every model thinker, when a call does not give an answer:
+The loop over the items a thinker has to ask about:
 
-- `ModelRefused` (this answer is not usable) may be caught per item. Record the item with `ctx.reject` and go on.
+```go
+for _, item := range missing {
+	result, err := rc.Models.Claude(ctx, llm.ClaudeRequest{
+		System: system, User: item.request, Schema: answerSchema, MaxTokens: 1000,
+		Fake: func() any { return answer{Text: item.summary} },
+	})
+	if errors.Is(err, llm.ErrRefused) { // one unusable answer must not cost the others
+		rc.Reject(note.Rejection{What: "answer", Reason: err.Error(), Kind: "judgment", Summary: item.summary})
+		continue
+	}
+	if err != nil {
+		return err // no model, no budget, a stop: the runner keeps what was emitted so far
+	}
+	var said answer
+	if err := result.Decode(&said); err != nil {
+		return err
+	}
+	if _, err := rc.Emit(draftOf(rc, item, said), thinker.From(item.id), thinker.WithPack(item.id)); err != nil {
+		return err
+	}
+}
+```
+
+One rule for every model thinker, when a call does not give an answer. Tell the errors apart with `errors.Is`:
+
+- `llm.ErrRefused` (this answer is not usable) may be handled per item. Record the item with `rc.Reject` and go on.
   What the refused call cost is already counted in the run.
-- `ModelUnavailable` (the service cannot be used) and `BudgetExceeded` (a spending limit or the token budget of
-  the thinker is reached) must not be caught. They end the run. The runner then submits what the thinker emitted
+- `llm.ErrUnavailable` (the service cannot be used), `llm.ErrBudgetExceeded` (a spending limit or the token budget of
+  the thinker is reached) and `llm.ErrStopped` (a stop or the time limit) must be returned. They end the run. The runner then submits what the thinker emitted
   and kept up to that point, so paid answers are not lost. For this to be safe, emit a note together with its
   relations before the next model call: at every model call, what was emitted so far must be complete by itself.
 - The runner records such a run, and every run of a model thinker with a refused answer, item, note or relation
@@ -258,9 +376,9 @@ One rule for every model thinker, when a call does not give an answer:
   earlier notes still hold for the inputs of this run.
 - A run that was stopped before it emitted or kept anything is `skipped`. What an earlier run wrote stays current.
   It is tried again at the next invocation too.
-- A stop by a signal (SIGTERM, Ctrl+C) ends the run like `ModelUnavailable`: what a model thinker emitted and kept
-  is submitted and the run is `partial`. A deterministic thinker's run is `skipped`. Then the process stops
-  (docs/adr/0308).
+- A stop by a signal (SIGTERM, Ctrl+C) ends the run like `llm.ErrUnavailable`: what a model thinker emitted and kept
+  is submitted and the run is `partial`. A deterministic thinker's run is `skipped`. No new request goes out, and
+  one that is open gets 30 seconds to finish. Then the process stops (docs/adr/0308).
 
 A thinker that can write a part of its output without a model writes that part first. In mode `off` the first
 model call then ends the run, and the part without a model is on the board (status `partial`, with the reason
@@ -268,9 +386,9 @@ in `error`).
 
 A model never changes the set or the order of the findings. Its notes stand next to them.
 
-For a note with model-written text, or with a payload field that cites notes (`citation_fields` of the kind:
+For a note with model-written text, or with a payload field that cites notes (`CitationFields` of the kind:
 `judgment.evidence`, `drift.verdict.basis`, `adr.sources`, `topic.members`), pass the evidence pack:
-`ctx.emit(note, sources=[...], pack=[notes sent to the model])`.
+`rc.Emit(draft, thinker.From(...), thinker.WithPack(ids of the notes sent to the model...))`.
 The gate then checks that every cited note is in the pack, every quote appears word for word in the cited
 note, and every pull request, issue, commit hash and back-ticked name in the text is in the pack, by type:
 "PR #12" must be a pull request of the pack, "#12" a pull request or an issue, a hash a known commit, and a
@@ -278,39 +396,42 @@ back-ticked name must stand in the text of a pack note other than a pull request
 A note that cites anything without a pack is refused.
 A note that fails is refused and listed in the run record. The finding stays, with its facts.
 
-The gate checks after `run` has returned, so it cannot ask the model again. A thinker that wants a second
-answer checks first, with the functions of the gate: `model_support.gate_problem(pack, texts, cited)` returns
-the reason the gate would refuse for, and `model_support.ask_checked(ask, check, advice)` asks once more with
-that reason. Put the ids a model may name into the answer schema of the call (`model_support.id_enum(pack)`),
+The gate checks after `Run` has returned, so it cannot ask the model again. A thinker that wants a second
+answer checks first, with the functions of the gate: `modelrun.GateProblem(pack, texts, cited)` returns
+the reason the gate would refuse for, and `modelrun.AskChecked(ctx, ask, check, advice)` asks once more with
+that reason. Put the ids a model may name into the answer schema of the call (`prompt.IDEnum(pack)`),
 so structured output cannot name another note. A thinker whose answers quote from notes sends each note with
-`model_support.quote_entry`: `quotable` holds the only texts a quote may be copied from, `payload` the fields
+`prompt.QuotableEntryOf`: `quotable` holds the only texts a quote may be copied from, `payload` the fields
 as data, and `pointers` navigation data that is no text of the note (`judge.finding`).
 
-The code of a thinker is part of its input set: the runner hashes the source of its module and of every module of
-`checky.thinkers` that module uses (`manifest.source_hash`). A thinker whose code changed runs again without a new
-`version`. Two things still need one: a change outside `checky.thinkers` that alters results, and a model thinker
-that shall ask again for notes it would keep, because `input_key` holds the version and not the code.
-`tests/test_fingerprints.py` checks that every ranking setting and repo limit a thinker reads while it runs is in
-its `fingerprint`. A setting that is no input gets a line with its reason in `NO_INPUT` there.
+The code of a thinker is part of its input set: the catalogue hashes the Go files of its topic and of every package in
+`Sources()`, without the tests. A thinker whose code changed runs again without a new `Version`, and so does every other
+thinker of the same topic. Kept answers and input keys still save the paid calls. Two things still need a new version: a
+change outside these packages that alters results, and a model thinker that shall ask again for notes it would keep,
+because its input key holds the version and not the code. The hash covers `*.go` only: a thinker that embeds another file
+puts it into its `Fingerprint`, as `team.harmony` does with `harmony.json`.
 
-A model thinker that works item by item must not pay twice for the same input. `checky.thinkers.model_support`
-has the helpers: `input_key(ctx, notes)` hashes the thinker, its version, `ctx.models.identity` (the mode and the
-models this thinker gets) and the ids of the input notes. Pass `sent=` when the request holds more than the notes,
-for example data from relations: the key then covers what was sent. `earlier(ctx, anchor, key)` finds a note the thinker already derived
-from `anchor` with that key, also in a replaced run. Keep such a note with `ctx.keep` instead of calling the model.
-A thinker that writes relations only reads its earlier answers with `models=ctx.models.identity` (`relate.adr`).
+Every ranking setting and repo limit a thinker reads while it runs belongs into its `Fingerprint`. Without it a changed
+setting leaves the old result on the board. `internal/catalog/fingerprint_test.go` checks this for every thinker. A setting that is no input, such as `adr_budget_tokens`, needs a comment with the reason.
+
+A model thinker that works item by item must not pay twice for the same input. `internal/thinkers/shared/modelrun`
+has the helpers: `InputKey(rc, ids...)` hashes the thinker, its version, `rc.Models.Identity()` (the mode and the
+models this thinker gets) and the ids of the input notes. Use `InputKeyOf` when the request holds more than the notes,
+for example data from relations: the key then covers what was sent. `Earlier(ctx, rc, anchor, key)` finds the notes the thinker already derived
+from `anchor` with that key, also in a replaced run. Keep such a note with `rc.Keep` instead of calling the model.
+A thinker that writes relations only reads its earlier answers by the models that gave them (`relate.adr`).
 
 An answer that gives no note must be remembered too, or the same input is paid again in the next run. `adr.retro`
-writes a marker note per asked occasion (`adr.occasion`) with the `input_key`, after the notes of the answer.
+writes a marker note per asked occasion (`adr.occasion`) with the input key, after the notes of the answer.
 
-The tokens one run may use are `budget_tokens` of the thinker. A thinker whose budget is a setting overrides
-`token_budget(ctx)` (`adr.retro`: the limit `adr_budget_tokens`). When the budget ends the run is partial and the next
+The tokens one run may use are `TokenBudget` of the manifest. A thinker whose budget is a setting has the method
+`TokenBudget(rc)` (`adr.retro`: the limit `adr_budget_tokens`). When the budget ends the run is partial and the next
 run goes on, so a budget is no part of the fingerprint.
 
 `news.facts` also reads `team.harmony`: the themes that carry a flag are one standing candidate of the type `team`,
 for the `cto` alone, in the fixed words of that note (`docs/adr/0329`). No entry names the note, because it
 changes with every merged pull request and the facts must not. `briefing.today` lets the model choose whether
-the team gets a tile and builds that tile itself (`team_tile`): no model words a sentence about how people work
+the team gets a tile and builds that tile itself (`teamTile`): no model words a sentence about how people work
 together.
 
 `briefing.today` reads the `news.facts` note of a comparison and writes the briefing of one role (`cto`,
@@ -331,6 +452,47 @@ by the model: a type in no tile is usual only when the facts call its candidates
 
 ## Tests
 
-`tests/conftest.py` builds the example repository `shop` (see `tests/fixtures/build_fixture.py` for what
-is planted in it). `shop_board` gives one full run of all thinkers with the fake model gateway.
-`run_pipeline(cfg, board_file, only={...})` runs a part.
+`internal/thinker/thinkertest` builds a board, puts notes on it and runs thinkers through the real runner and the real
+gate, with the fake models. `Repo` clones an example repository from `testdata/` (`shop` or `bazaar`, their README files
+say what is planted in them). The test of the example above:
+
+```go
+package history
+
+import (
+	"testing"
+
+	"github.com/Project-Checky/Checky/internal/kind"
+	"github.com/Project-Checky/Checky/internal/note"
+	"github.com/Project-Checky/Checky/internal/thinker/thinkertest"
+)
+
+func TestFunctionsPerModule(t *testing.T) {
+	t.Parallel()
+	bench := thinkertest.NewBench(t, thinkertest.Repo(t, "shop"))
+	bench.Give("head", note.Draft{
+		Kind: "code.symbols", Summary: "One file.", Subjects: []note.Subject{note.About("repo", "shop")},
+		Payload: kind.New[kind.CodeSymbols](),
+		Attachment: kind.SymbolTable{Files: map[string]kind.FileSymbols{
+			"server/src/main/java/com/example/shop/billing/Invoice.java": {Language: "java", Functions: make([]kind.Function, 3)},
+		}},
+	})
+	bench.Run(t, metricFunctions{})
+	notes := thinkertest.Notes[kind.MetricValue](t, bench.Board, "metric.value")
+	if len(notes) != 1 || *notes[0].Payload.Value != 3 {
+		t.Errorf("got %+v", notes)
+	}
+}
+```
+
+`go test ./...` needs Git and no network. It takes a few minutes, most of it in `internal/cli` and `internal/recordedtest`.
+With `-race` or `-short` the recorded command lines are left out, so run it once without both.
+
+### Recorded output
+
+`testdata/` holds what the earlier Python version wrote for both example repositories: every note, relation, model
+request, export file and command output. `thinkertest.Replay` compares one thinker with it, `internal/recordedtest` whole
+rounds, `internal/cli` the commands, and `internal/catalog` the manifests.
+
+So a new thinker, a new `Version` or a changed text fails these tests until the recorded files hold it too. Look at each
+reported difference first. When it is meant, record again with `-update`: `testdata/README.md` has the commands.

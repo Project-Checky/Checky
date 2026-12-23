@@ -137,8 +137,8 @@ function cut(text: string, room: number): string {
 
 /**
  * The first words of the box section. answer.agent searches with that section, up to its first blank
- * line, as it searched with the box text when it was part of the question. Same text as BOX_MARK in
- * src/checky/thinkers/answer_agent.py.
+ * line, as it searched with the box text when it was part of the question. Same text as boxMark in
+ * internal/thinkers/answer/route.go.
  */
 const BOX_MARK = "The user asks about the box";
 
@@ -154,13 +154,13 @@ function contextLines(value: unknown, limit: number): string {
 }
 
 /**
- * The first words of the chat section. Same text as HISTORY_MARK in src/checky/thinkers/answer_agent.py,
- * whose prompt tells the model to resolve "it" or "the second one" from these turns.
+ * The first words of the chat section. Same text as historyMark in internal/thinkers/answer/route.go,
+ * and the prompt tells the model to resolve "it" or "the second one" from these turns.
  */
 const HISTORY_MARK = "Earlier in this chat";
 /**
  * The first words of the section that names the notes behind the box. answer.agent reads their ids from it and
- * takes these notes as candidates (docs/adr/0351). Same text as SOURCES_MARK in src/checky/thinkers/answer_agent.py.
+ * takes these notes as candidates (docs/adr/0351). Same text as sourcesMark in internal/thinkers/answer/route.go.
  */
 const SOURCES_MARK = "Notes behind the box";
 const MAX_HISTORY_CONTEXT = 1500;

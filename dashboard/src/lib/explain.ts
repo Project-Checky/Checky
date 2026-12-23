@@ -3,7 +3,7 @@ import "server-only";
 import { createHash } from "node:crypto";
 import { execFile } from "node:child_process";
 
-import { askEnvironment, checkyRoot, configured, parseOutput } from "./ask";
+import { askEnvironment, checkyProgram, checkyRoot, configured, parseOutput } from "./ask";
 import { cleanQuestion } from "./askLimits";
 import { authEnabled, type Viewer } from "./auth";
 import { getNoteIndex, getRelations, listRepos } from "./board";
@@ -84,13 +84,13 @@ const CACHE_LIMIT = 500;
  * Program and first arguments of a "checky" command beside "ask": "explain" here, "chat" for the quick
  * answer (lib/quickAnswer.ts). Where CHECKY_ASK_CMD names the command line ("... checky ask"), the same
  * program is used with the other command. Another CHECKY_ASK_CMD is a test script, such as
- * scripts/fake-ask.mjs: it gets the command as its first argument. Without one: uv run checky <command>.
+ * scripts/fake-ask.mjs: it gets the command as its first argument. Without one: bin/checky <command>.
  */
 export function checkyCommand(command: "explain" | "chat"): string[] {
   const custom = configured();
   if (custom && custom.at(-1) === "ask") return [...custom.slice(0, -1), command];
   if (custom) return [...custom, command];
-  return ["uv", "run", "checky", command];
+  return [checkyProgram(), command];
 }
 
 /** Program and first arguments of "checky explain". */
@@ -245,7 +245,7 @@ function cleanQuestions(value: unknown): string[] {
 
 /** Runs the command for one box. The line, or null; the reason goes to the server log. Never throws. */
 function runExplain(repo: string, box: Clean): Promise<Said | null> {
-  const [program = "uv", ...first] = explainCommand();
+  const [program = checkyProgram(), ...first] = explainCommand();
   // "--name=value": box text often starts with a dash ("-12%"), which would read as an option.
   const args = [...first, repo, `--title=${box.title}`, `--text=${box.text}`, `--page=${box.page}`, `--persona=${box.persona}`];
   if (box.mode !== "line") args.push(`--mode=${box.mode}`, `--context=${box.context}`, ...(box.said ? [`--said=${box.said}`] : []));

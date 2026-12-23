@@ -13,7 +13,7 @@ import { cn } from "@/lib/utils";
 
 // "Files to be careful with": every file of the facts as a dot, by how often it changed and how
 // large it is: its functions plus decision points, the field "complexity" (docs/adr/0322). The data is the
-// field "files" of the news.facts note (src/checky/kinds/stage5.py).
+// field "files" of the news.facts note (internal/kind/news.go).
 // The axes and the zone come from the whole list, so a dot keeps its place when a module is chosen.
 
 interface ChartFile {

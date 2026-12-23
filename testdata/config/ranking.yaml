@@ -1,0 +1,106 @@
+# Order of the findings: score = severity x reach x activity x confidence.
+# No model takes part. Change the numbers here, or per repo under "ranking:" in config/repos/<repo>.yaml.
+
+severity:            # per detector, 0..1
+  rule_violation: 1.0
+  cycle.module: 0.9
+  hotspot: 0.7
+  cycle.file: 0.6
+  hidden_coupling: 0.6
+  untested_hotspot: 0.6
+  hub: 0.5
+  unstable_dependency: 0.5
+  new_usage: 0.5
+  scanner: 0.5
+  thin_review: 0.5
+  oversized_component: 0.4
+  duplicates: 0.4
+  knowledge_island: 0.4
+  # The lowest named value: every marker is a choice somebody wrote into the code, and the score does not
+  # know how many tests a module has switched off (docs/adr/0321)
+  disabled_tests: 0.3
+default_severity: 0.3
+
+# reach: percentile (0..1) of the number of files that depend on the place, directly or indirectly
+# activity: percentile (0..1) of the commits to the affected files in the twelve months before the snapshot
+# confidence: share of the edges involved that the resolver resolved through an import
+missing_value: 0.5   # used when a factor cannot be computed. The finding then shows a hint
+min_factor: 0.05     # floor for reach and activity, so one zero does not erase a finding
+tie_break: [severity, finding_key]
+
+# Detector thresholds are percentiles within the repo, not fixed numbers.
+thresholds:
+  hub_percentile: 0.95
+  hotspot_percentile: 0.98
+  oversized_percentile: 0.97
+  unstable_share: 0.3          # share of dependencies that are less stable than the component
+  unstable_max_instability: 0.5   # only a component that is itself stable (instability below this) is flagged
+  oversized_median_factor: 3   # an oversized module is also at least this many times the median module
+  cochange_min_shared: 8
+  cochange_min_share: 0.5
+  knowledge_island_top_share: 0.8
+  knowledge_island_min_commits: 5   # commits of the top author in the window
+  duplicate_min_tokens: 120
+  duplicate_max_file_bytes: 500000  # larger files are not searched for duplicates
+
+  # drift between two snapshots (drift.diff)
+  drift_edge_weight_factor: 2          # an edge weight counts as changed when it moved by this factor ...
+  drift_edge_weight_min_refs: 5        # ... and by at least this many references
+  drift_edge_targets_max: 20           # module edges that only point to other files: the largest per pair
+  drift_module_metric_min_relative: 0.25   # a module metric counts when it moved by this much, also against the repo
+  drift_hotspot_min_rise: 0.3          # a hotspot is emerging when its value (0..1) rose by this much
+  drift_light_min_magnitude: 0.002     # steps between quarterly snapshots keep only items of this size or more
+  # changepoints (drift.changepoint)
+  changepoint_min_steps: 4             # fewer steps: no median, the key comparison is the changepoint
+  changepoint_min_factor: 2            # score of a step against the median score of all steps
+  changepoint_top: 3                   # at most this many changepoints
+  # review depth (review.depth, detector.review, cohort.ai). A pull request is thinly reviewed when it changed at
+  # least review_thin_min_lines lines, at most review_thin_max_approvals people approved it, and it drew at most
+  # review_thin_max_comments_per_100 inline review comments per 100 changed lines (docs/adr/0281)
+  review_thin_min_lines: 50
+  review_thin_max_approvals: 1
+  review_thin_max_comments_per_100: 0.25
+  # detector.review: thinly reviewed lines of the days before the snapshot, per module
+  review_thin_window_days: 365
+  review_thin_reach_percentile: 0.8    # only a module at or above this percentile of the module fan-in
+  review_thin_min_module_lines: 500    # lines added to its production files by thinly reviewed pull requests
+  review_thin_min_share: 0.5           # share of the lines added there by pull requests with a review record
+
+# Briefing: mood of the mascot, module lights and trend. Fixed functions of the notes, no model.
+briefing:
+  # "Fix first" takes the findings in the order of the ranking, but at most this many of one detector.
+  # The briefing says how many it passed over. The ranking itself is not changed. 0 switches the limit off.
+  max_per_detector: 3
+  alarm_detectors: [rule_violation, cycle.module]  # one of these among the first alarm_top findings: mood "alarmed"
+  alarm_top: 5
+  red_top_share: 0.1        # a module is red when one of its findings is in this top share of the ranking
+  red_max_module_share: 0.25  # a finding that names more of the modules than this share turns none of them red
+  trend_steady_band: 0.02   # a relative change within this band counts as steady
+  trend_relative_to:        # the metric is divided by this size before two snapshots are compared
+    repo.cross_module_refs: repo.files
+    repo.module_edges: repo.modules
+
+# The balance against the time before the cutoff (verdict.balance). Fixed functions of the notes, no model.
+verdict:
+  # Counts per 1,000 lines move a little with every commit. A row whose relative change stays within this band
+  # counts as unchanged, so noise does not turn into "better" or "worse".
+  same_band: 0.02
+  # The median files per change of a period with only a handful of merged changes swings with one large change.
+  # Below this many changes in either period the row is not measured.
+  min_changes: 20
+
+# Team harmony (feed.discussion, tone.comment, team.harmony): a ledger of team-level signals per quarter, no score
+# (docs/adr/0314). Below a threshold a value is not stated, with a reason.
+harmony:
+  # A quarter in which fewer people opened or reviewed a pull request states nothing: in a team of two or three
+  # a team figure points at a person.
+  min_people: 3
+  min_pull_requests: 20     # collaboration values need this many pull requests of people in the quarter
+  min_comments: 30          # tone shares need this many judged comments in the quarter
+  min_signs: 20             # the share of positive signs needs this many positive and negative reactions and emoji
+  tone_min_confidence: 0.6  # a tone answer below this confidence counts as not judged
+  # Comments judged per quarter, the same ones in every run (smallest hash of the comment id). One call each: on
+  # Kafka, with about 8,500 merged pull requests, judging every comment would take hours.
+  tone_sample_per_quarter: 400
+  level_band: 0.05          # a relative change within this band against the baseline counts as level; on a
+                            # baseline of zero the band is an absolute step (one tense comment in thirty is level)

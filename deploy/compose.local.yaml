@@ -56,5 +56,5 @@ services:
     environment: *env
     working_dir: /app
     command: >-
-      /app/.venv/bin/checky watch ${CHECKY_WATCH:?name the repositories to watch, for example CHECKY_WATCH=kafka}
+      checky watch ${CHECKY_WATCH:?name the repositories to watch, for example CHECKY_WATCH=kafka}
       --interval ${CHECKY_INTERVAL:-60} --fetch-interval ${CHECKY_FETCH_INTERVAL:-3600}

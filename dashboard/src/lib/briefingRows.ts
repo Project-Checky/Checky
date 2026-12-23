@@ -4,7 +4,7 @@ import type { Candidate, Facts, Tile, TileRow } from "./today";
 // on, and what happened since the reader last looked. A topic is one candidate of the facts. The model's tile
 // gives it its sentences when the model wrote one; every number and every chart comes from the facts.
 // The sentences read here ("New usage: a uses b", "3 endpoints added, 1 removed and 2 moved") are written by
-// the program in src/checky/thinkers/news_facts.py. A sentence that does not match gives no chart, never a wrong one.
+// the thinker news.facts (internal/thinkers/news). A sentence that does not match gives no chart, never a wrong one.
 
 export type Section = "wrong" | "watch" | "happened";
 

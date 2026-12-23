@@ -10,20 +10,12 @@ export CHECKY_DATA="$data" CHECKY_WATCH=/data/shop.yaml CHECKY_LLM_MODE=fake CHE
 compose=(docker compose -f deploy/compose.local.yaml)
 trap '"${compose[@]}" logs --tail 40 watch || true; "${compose[@]}" down --volumes >/dev/null 2>&1 || true; rm -rf "$data" 2>/dev/null || true' EXIT
 
-uv run python - "$data" <<'PY'
-import sys
-from pathlib import Path
-
-import yaml
-
-sys.path.insert(0, "tests")
-from fixtures.build_fixture import build_fixture, fixture_config_dict
-
-data = Path(sys.argv[1])
-build_fixture(data / "repos")
-config = fixture_config_dict(Path("/data/repos/shop"), Path("/data/repos/github-cache"))
-(data / "shop.yaml").write_text(yaml.safe_dump(config), encoding="utf-8")
-PY
+mkdir -p "$data/repos"
+cp -R testdata/shop/cache "$data/repos/github-cache"
+git clone -q -b main testdata/shop/repo.bundle "$data/repos/shop"
+git -C "$data/repos/shop" remote remove origin  # the bundle is not in the container, so a fetch would fail
+# shellcheck disable=SC2016  # these are the placeholders of the file, not variables of this script
+sed 's#${CHECKY_REPOS}#/data/repos#; s#${CHECKY_FIXTURE_CACHE}#/data/repos/github-cache#; /^github:/d' testdata/shop/config.yaml > "$data/shop.yaml"
 chmod -R a+rwX "$data"  # the container runs as another user
 
 stamp() { curl -fsS "http://127.0.0.1:$CHECKY_PORT/api/shop/stamp" | sed 's/.*"generated_at":"\{0,1\}\([^"}]*\).*/\1/'; }
@@ -52,18 +44,18 @@ wait_for 120 "a new commit gave a new export" changed
 
 # A verdict in the running stack: the command of the image records it and makes the export show it.
 decision() {  # decision <field>: the id or the origin of the first current derived or confirmed decision of the export
-  uv run python - "$data/results/shop/notes/adr.json" "$1" <<'PY'
-import json
-import sys
-
-# a replaced note stays in the export while another note still points to it: only current ones count
-notes = [n["payload"] for n in json.load(open(sys.argv[1]))["notes"] if n["current"] and n["payload"]["origin"] != "documented"]
-print(sorted(notes, key=lambda p: p["adr_id"])[0][sys.argv[2]] if notes else "")
-PY
+  node - "$data/results/shop/notes/adr.json" "$1" <<'JS'
+// a replaced note stays in the export while another note still points to it: only current ones count
+const [file, field] = process.argv.slice(2);
+const { notes } = JSON.parse(require("node:fs").readFileSync(file, "utf8"));
+const found = notes.filter((n) => n.current && n.payload.origin !== "documented").map((n) => n.payload);
+found.sort((a, b) => (a.adr_id < b.adr_id ? -1 : 1));
+console.log(found[0]?.[field] ?? "");
+JS
 }
 draft="$(decision adr_id)"
 [ -n "$draft" ] || { echo "FAILED: the export holds no derived decision to review"; exit 1; }
-"${compose[@]}" exec -T app /app/.venv/bin/checky review /data/shop.yaml "$draft" --verdict=confirmed --reviewer=smoke --json \
+"${compose[@]}" exec -T app checky review /data/shop.yaml "$draft" --verdict=confirmed --reviewer=smoke --json \
   | tail -1 | grep -q '"error": null' || { echo "FAILED: checky review reported an error"; exit 1; }
 confirmed() { [ "$(decision origin)" = confirmed ]; }
 wait_for 60 "a verdict made the decision $draft confirmed in the export" confirmed

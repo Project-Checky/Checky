@@ -183,7 +183,7 @@ test("a comparison is named by its distance in time, never by the label of its s
   assert.equal(dayLabel(HEAD.date), "Friday 27 Nov");
 });
 
-test("a day is written as the facts write it, with the months of news_facts.py", () => {
+test("a day is written as the facts write it, with the months of internal/isotime", () => {
   assert.equal(fullDay("2026-11-26T22:08:05Z"), "26 Nov 2026");
   assert.equal(longDay("2026-11-26T22:08:05Z"), "Thursday 26 Nov 2026");
   assert.equal(shortDay("2026-11-13T20:38:42Z"), "13 Nov");
@@ -228,7 +228,7 @@ test("the sample export shows three comparisons, a briefing for both roles, and 
     assert.deepEqual(today.comparisons.map(comparisonLabel), ["Since Thursday", "30 days", "Mar 2025"]);
     assert.equal(today.briefing.tiles.length, 3);
     // Every tile leads with a candidate this role has in the facts. The rest of the types of the role are
-    // split as briefing_today.py splits them: "usual" when all their candidates are, else "left_out".
+    // split as the thinker briefing.today splits them: "usual" when all their candidates are, else "left_out".
     const candidates = today.facts.candidates.filter((candidate) => candidate.roles.includes(role));
     const mine = new Set(candidates.map((candidate) => candidate.type));
     const inTiles = today.briefing.tiles.flatMap((tile) => tile.candidates);

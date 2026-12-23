@@ -12,7 +12,7 @@
 **Checky reads a Git repository and tells you what to fix first.**<br />
 Every statement it makes leads back to the lines of code behind it.
 
-[![CI](https://github.com/CheckRepublic/Checky/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/CheckRepublic/Checky/actions/workflows/ci.yml)
+[![CI](https://github.com/Project-Checky/Checky/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Project-Checky/Checky/actions/workflows/ci.yml)
 [![Live demo](https://img.shields.io/badge/live%20demo-checky.rocks-0a2a9a)](https://checky.rocks)
 ![hackaTUM 2026](https://img.shields.io/badge/hackaTUM-2026-0065bd)
 ![CHECK24 challenge](https://img.shields.io/badge/challenge-CHECK24-063773)
@@ -73,7 +73,7 @@ flowchart LR
     E4 --> D["Export<br/>results/ and the dashboard"]
 ```
 
-`uv run checky catalog` lists every thinker with its level and what it reads and writes. `docs/thinkers.md` is
+`bin/checky catalog` lists every thinker with its level and what it reads and writes. `docs/thinkers.md` is
 the contract.
 
 ## Quick start
@@ -90,10 +90,10 @@ To run an analysis yourself, follow [Set up](#set-up), [Get the data](#get-the-d
 [Run an analysis](#run-an-analysis). The short form, without any model:
 
 ```sh
-uv sync
+go build -trimpath -o bin/checky ./cmd/checky
 export CHECKY_DATA=~/checky-data
 git clone https://github.com/apache/kafka.git $CHECKY_DATA/repos/kafka
-uv run checky run kafka --llm off
+bin/checky run kafka --llm off
 ```
 
 ## Contents
@@ -109,14 +109,21 @@ uv run checky run kafka --llm off
 
 ## Set up
 
-Requirements: Python 3.13, [uv](https://docs.astral.sh/uv/), Git, and Node 22 or newer with pnpm for the dashboard.
+Requirements: [Go](https://go.dev/dl/) 1.27, Git, and Node 22 or newer with pnpm for the dashboard.
 The GitHub command line tool `gh` is optional: `checky fetch` uses its login when it has one.
 
+Checky is one program in one file. It needs no C compiler (`CGO_ENABLED=0`) and no runtime. `just build-cli` runs the
+build below.
+
 ```sh
-uv sync
-uv run checky catalog    # the 52 thinkers in run order, and a check that the note kinds form no cycle
-uv run pytest            # builds a small example repository and runs every thinker on it, no network, no model
+go build -trimpath -o bin/checky ./cmd/checky
+bin/checky catalog       # the 52 thinkers in run order, and a check that the note kinds form no cycle
+go test ./...            # runs every thinker on two small example repositories, no network, no model
 ```
+
+Commands find the checkout around the folder they run in, so call `bin/checky` from inside it, or set `CHECKY_ROOT`.
+Build it again after a change: the dashboard starts the same file. `go run ./cmd/checky` is no replacement in scripts,
+because it loses the exit code.
 
 ## Get the data
 
@@ -127,7 +134,7 @@ export CHECKY_DATA=~/checky-data
 git clone https://github.com/ls1intum/Artemis.git $CHECKY_DATA/repos/artemis
 git clone https://github.com/apache/kafka.git $CHECKY_DATA/repos/kafka
 git clone https://github.com/apache/hadoop.git $CHECKY_DATA/repos/hadoop
-uv run checky fetch kafka    # pull requests, issues, CI runs, releases, deployments, reviews, discussions -> $CHECKY_DATA/github-cache/kafka
+bin/checky fetch kafka    # pull requests, issues, CI runs, releases, deployments, reviews, discussions -> $CHECKY_DATA/github-cache/kafka
 ```
 
 `fetch` sends only the public repository name to the GitHub API. Without `gh` and without `GITHUB_TOKEN` the
@@ -142,16 +149,17 @@ what is new. The text of the discussions never reaches the export
 ## Run an analysis
 
 ```sh
-uv run checky run kafka --llm off     # no model: the model thinkers are skipped, everything else runs
-uv run checky run kafka --llm fake    # model thinkers answer with the fixed answer each of them builds itself
-uv run checky run kafka               # live when a key is set, else off
-uv run checky status kafka            # notes per kind on the board. "checky usage": the cost of the models so far
-uv run checky doctor kafka            # check that the tables of the board agree. Reads only, code 1 on a broken rule
+bin/checky run kafka --llm off     # no model: the model thinkers are skipped, everything else runs
+bin/checky run kafka --llm fake    # model thinkers answer with the fixed answer each of them builds itself
+bin/checky run kafka               # live when a key is set, else off
+bin/checky status kafka            # notes per kind on the board. "checky usage": the cost of the models so far
+bin/checky doctor kafka            # check that the tables of the board agree. Reads only, code 1 on a broken rule
 ```
 
 The same for `artemis` and `hadoop`. A run from an empty board takes about one minute per repository on the
 development machine (18 cores). A second run does only what has new input. `--only a,b` and `--max-stage N`
-run a part. A board of an older version is refused: delete `<repo>.sqlite` and its `.att` folder.
+run a part. A board of an older version is refused, and so is every board the earlier Python version wrote:
+`bin/checky rebuild kafka` sets it aside and starts a new one. That asks every model again.
 
 | Mode | Model thinkers | Use |
 |---|---|---|
@@ -170,21 +178,22 @@ a file `.env` in the repository root. It is not checked in and never printed.
 | `CHECKY_RESULTS_DIR` | export folder as an absolute path, also read by the dashboard | `./results` |
 | `CHECKY_LOG_FILE` | the log of every command: each round, each run with its full error, each refusal of the write gate, each fetch; rotated at 10 MB, five files kept | `<data dir>/logs/checky.log` |
 | `CHECKY_LOG_LEVEL` | the level of that log | `INFO` |
-| `CHECKY_THINKER_TIMEOUT_SECONDS` | seconds one run of a thinker may take; a run past it ends as failed and the round goes on. A thinker can state its own (`timeout_seconds`) | `1800` |
+| `CHECKY_ROOT`, `CHECKY_CONFIG` | the checkout, and the folder of the configuration | the checkout around the working folder, `<root>/config` |
+| `CHECKY_THINKER_TIMEOUT_SECONDS` | seconds one run of a thinker may take; a run past it ends as failed and the round goes on. A thinker can state its own (`Timeout`) | `1800` |
 | `CHECKY_LLM_MODE` | `off`, `fake` or `live` | `live` with a key, else `off` |
 
 ## Keep it up to date
 
 ```sh
-uv run checky watch kafka                        # a round every 60 s, the sources every hour
-uv run checky watch kafka hadoop                 # several repositories, one after the other
-uv run checky watch kafka --fetch-interval 120   # `git fetch` every two minutes, for a demonstration
-uv run checky watch kafka --once                 # one round with a fetch of every source, then end
-uv run checky rebuild kafka                      # set the board aside and compute everything again
-uv run checky restore kafka                      # list the boards that were set aside
-uv run checky restore kafka 20261128T201500Z     # switch back to one of them
-uv run checky demo-step artemis-demo             # a demo: the next real commit, then one round
-uv run checky demo-reset artemis-demo            # the demo ten commits back, then one round
+bin/checky watch kafka                        # a round every 60 s, the sources every hour
+bin/checky watch kafka hadoop                 # several repositories, one after the other
+bin/checky watch kafka --fetch-interval 120   # `git fetch` every two minutes, for a demonstration
+bin/checky watch kafka --once                 # one round with a fetch of every source, then end
+bin/checky rebuild kafka                      # set the board aside and compute everything again
+bin/checky restore kafka                      # list the boards that were set aside
+bin/checky restore kafka 20261128T201500Z     # switch back to one of them
+bin/checky demo-step artemis-demo             # a demo: the next real commit, then one round
+bin/checky demo-reset artemis-demo            # the demo ten commits back, then one round
 ```
 
 A rebuild keeps the clone, the GitHub cache, the verdicts of reviewers and the usage log, and it deletes
@@ -199,7 +208,7 @@ asks the model thinkers again, so set `CHECKY_BUDGET_ANTHROPIC_PER_DAY_USD` for 
 ## Ask a question
 
 ```sh
-uv run checky ask kafka "Which modules depend on each other in a cycle?" --persona engineer --llm fake
+bin/checky ask kafka "Which modules depend on each other in a cycle?" --persona engineer --llm fake
 ```
 
 The question becomes a note, `answer.agent` builds a view from notes on the board, and the export is written
@@ -230,10 +239,9 @@ In short:
 Every occasion is asked once, so the first run reads the whole history and later runs only what is new:
 
 ```sh
-uv run checky run artemis                                              # goes on where the last run stopped
-CHECKY_ADR_BUDGET_TOKENS=4000000 uv run checky run artemis --llm live  # the first run over a long history, in one go
-uv run checky review artemis derived-pr-11666 --verdict confirmed --reviewer "Ada Example"
-uv run checky apply-reviews artemis                                    # let rules, drift verdicts and topics follow the verdicts
+bin/checky run artemis                       # reads what is new, or goes on where the last run stopped
+bin/checky review artemis derived-pr-11666 --verdict confirmed --reviewer "Ada Example"
+bin/checky apply-reviews artemis             # let rules, drift verdicts and topics follow the verdicts
 ```
 
 Measured on Artemis (6,292 changes since 2023): the first sort costs 0.18 USD, the drafts 5.65 USD, and they gave
@@ -294,7 +302,7 @@ https://checky.rocks runs the dashboard for the presentation, behind a login wit
 ## Results
 
 `checky run` writes `results/<repo>/`: `manifest.json` (snapshots, pairs, runs, tokens and cost, drift totals, and what was
-left out of the export), `notes/<kind>.json`, `relations.json`, `attachments/`. `uv run checky export <repo>` writes it again
+left out of the export), `notes/<kind>.json`, `relations.json`, `attachments/`. `bin/checky export <repo>` writes it again
 from the board. It holds what a view reads, not the whole board: see the rules in `docs/adr/0137`.
 
 `results/` is demo data: one analysis per repository, each run on 2026-11-28 in mode `live`. A dashboard that is
@@ -336,22 +344,26 @@ runs the feeder in the next round after the file changed. `docs/thinkers.md` has
 
 ## Add a thinker
 
-One module in `src/checky/thinkers/` with one `Thinker` subclass, and one test module. The runner finds it.
-`docs/thinkers.md` is the contract: manifest, frames, run context, the rules of the write gate, models.
+One type in a package of `internal/thinkers/`, one line in the list `Thinkers()` of that package, and one test. It is
+compiled in. `docs/thinkers.md` is the contract, with a complete example: manifest, frames, run context, the rules of the
+write gate, models.
 
 ## Layout
 
 | Path | Content |
 |---|---|
-| `src/checky/board`, `runner` | The board (notes, relations, runs, write gate), the thinker contract and the run loop |
-| `src/checky/kinds`, `thinkers` | One schema per note kind, one module per feeder or thinker |
-| `src/checky/llm` | The one door to the models: off, fake, live, budget and usage log |
-| `src/checky/commands` | The commands with a module of their own: `fetch`, `watch`, `ask`, `chat`, `explain`, `review`, `rebuild`, `doctor`, `usage` and the demo |
-| `src/checky/export.py`, `views.py`, `retrieve.py` | The export, view specs and queries, finding notes for a question |
+| `cmd/checky`, `internal/cli` | The program, and every command with its options |
+| `internal/board`, `gate`, `runner`, `round` | The board (notes, relations, runs), the write gate, the run loop, and a round with its sources |
+| `internal/kind`, `note` | One payload struct per note kind, and what every note has |
+| `internal/thinker`, `thinkers`, `catalog` | The contract, the thinkers by topic, and the one list of all of them |
+| `internal/syntax` | The parsers for Java, TypeScript, Go and PHP |
+| `internal/llm` | The one door to the models: off, fake, live, budget and usage log |
+| `internal/ask`, `review`, `demo`, `quicktext`, `github`, `backup` | What stands behind `ask`, `review`, the demo, `chat` and `explain`, `fetch`, `rebuild` and `restore` |
+| `internal/export`, `view`, `retrieve` | The export, view specs and queries, finding notes for a question |
 | `config` | `repos/` (one file per repository), `ranking.yaml`, `personas.yaml`, `models.yaml` |
 | `dashboard`, `results` | The Next.js dashboard, and the export per repository that it reads |
 | `docs` | `thinkers.md`, `views.md`, `models.md`, `decisions.md`, `watch.md`, `results.md`, `bonus.md`, `repositories.md`, and one record per decision in `adr/` |
-| `tests` | Tests, and the example repository in `fixtures/build_fixture.py` |
+| `testdata` | Two example repositories, and what a run on them must give. The tests stand beside the code |
 
 ## License
 

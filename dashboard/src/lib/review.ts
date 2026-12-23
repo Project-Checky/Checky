@@ -2,7 +2,7 @@ import "server-only";
 
 import { spawn } from "node:child_process";
 
-import { askEnvironment, checkyRoot, configured, parseOutput } from "./ask";
+import { askEnvironment, checkyProgram, checkyRoot, configured, parseOutput } from "./ask";
 
 // Runs "checky review" for one verdict on a derived decision. The command records the verdict in the review
 // log at once, then makes the board and the export show it, then runs the thinkers that depend on decisions.
@@ -21,15 +21,15 @@ export type Verdict = (typeof VERDICTS)[number];
 export const REVIEW_TIMEOUT_SECONDS = 1800;
 
 /**
- * Program and first arguments of "checky review". Default: uv run checky review, in the repository root.
- * Where CHECKY_ASK_CMD names the command line itself ("/app/.venv/bin/checky ask", as in the deployed image),
+ * Program and first arguments of "checky review". Default: bin/checky review, in the repository root.
+ * Where CHECKY_ASK_CMD names the command line itself ("/usr/local/bin/checky ask", as in the deployed image),
  * the same program is used with "review" in place of "ask". Another CHECKY_ASK_CMD, such as a test script,
  * knows nothing about reviews and is ignored.
  */
 export function reviewCommand(): string[] {
   const custom = configured();
   if (custom && custom.at(-1) === "ask") return [...custom.slice(0, -1), "review"];
-  return ["uv", "run", "checky", "review"];
+  return [checkyProgram(), "review"];
 }
 
 export interface ReviewInput {
@@ -57,7 +57,7 @@ export interface ReviewProgress {
  * could not say anything. The promise resolves when the command has ended. Never throws.
  */
 export function runReview(repo: string, input: ReviewInput, onStep: (step: ReviewProgress) => void): Promise<void> {
-  const [program = "uv", ...first] = reviewCommand();
+  const [program = checkyProgram(), ...first] = reviewCommand();
   // "--name=value" keeps a value that starts with "--" from being read as an option
   const args = [...first, repo, input.adrId, `--verdict=${input.verdict}`, `--reviewer=${input.reviewer}`, "--json"];
   if (input.comment) args.push(`--comment=${input.comment}`);

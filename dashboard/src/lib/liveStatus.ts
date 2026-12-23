@@ -33,7 +33,7 @@ export function pace(done: number | null | undefined, total: number | null | und
   return { perSecond, secondsLeft: Math.max(0, (total - done) / perSecond) };
 }
 
-/** The status file of a repo, as the runner writes it (src/checky/runner/status.py and runner.py). */
+/** The status file of a repo, as the runner writes it (internal/status/status.go and internal/runner/live.go). */
 export interface LiveStatus {
   /** failed: the round broke. The reader sees why until the next round starts. */
   state: "running" | "idle" | "failed";

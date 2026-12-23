@@ -64,16 +64,24 @@ export function checkyRoot(): string {
 }
 
 /**
+ * The Checky command line of a checkout, built there with `just build-cli`. The path is absolute: the program is
+ * started inside checkyRoot(), where a relative one would be looked up a second time.
+ */
+export function checkyProgram(): string {
+  return path.resolve(/* turbopackIgnore: true */ checkyRoot(), "bin", "checky");
+}
+
+/**
  * Program and arguments for one question.
- * Default: uv run checky ask <repo> <text> --persona <p> --json, in the repository root.
- * CHECKY_ASK_CMD replaces "uv run checky ask": a command line, or a JSON list of strings. The words
+ * Default: bin/checky ask <repo> <text> --persona <p> --json, in the repository root.
+ * CHECKY_ASK_CMD replaces "bin/checky ask": a command line, or a JSON list of strings. The words
  * {repo}, {text} and {persona} are filled in; without {text} the default arguments are appended.
  * `context` is what the user sees on the page (docs/adr/0300), passed as --context=<text>.
  */
 export function askCommand(repo: string, text: string, persona: Persona, save = false, owner = "", context = ""): Command {
   const root = checkyRoot();
   const custom = configured();
-  const [program = "uv", ...rest] = custom ?? ["uv", "run", "checky", "ask"];
+  const [program = checkyProgram(), ...rest] = custom ?? [checkyProgram(), "ask"];
   const fill = (word: string) => word.replaceAll("{repo}", repo).replaceAll("{text}", text).replaceAll("{persona}", persona);
   const args = rest.some((word) => word.includes("{text}")) ? rest.map(fill) : [...rest, repo, text, "--persona", persona, "--json"];
   if (save) args.push("--save");
@@ -84,7 +92,7 @@ export function askCommand(repo: string, text: string, persona: Persona, save = 
   return { program, args, cwd: root };
 }
 
-/** Variables that name a folder of the Python side. A relative value is relative to the folder of the dashboard. */
+/** Variables that name a folder of the command line. A relative value is relative to the folder of the dashboard. */
 const PATH_VARIABLES = ["CHECKY_DATA", "CHECKY_BOARDS", "CHECKY_REPOS", "CHECKY_CONFIG"] as const;
 
 /**

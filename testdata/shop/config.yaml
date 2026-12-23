@@ -1,0 +1,83 @@
+# Example configuration of the golden data, see README.md. CHECKY_REPOS is the folder with the clone,
+# CHECKY_FIXTURE_CACHE the cache folder beside this file.
+name: shop
+display_name: Shop (example)
+path: ${CHECKY_REPOS}/shop
+github: example/shop
+default_ref: main
+history_since: '2024-01-01'
+cutoff: '2025-03-01'
+snapshots:
+- label: t0
+  before: '2025-03-01'
+- label: head
+  ref: main
+languages:
+- java
+- typescript
+source_roots:
+- path: server/src/main/java
+  language: java
+  role: production
+- path: server/src/test/java
+  language: java
+  role: test
+- path: client/app
+  language: typescript
+  role: production
+test_patterns:
+- '**/*.spec.ts'
+- server/src/test/**
+modules:
+- pattern: server/src/main/java/com/example/shop/{module}/**
+  group: server
+- pattern: client/app/{module}/**
+  name: client-{module}
+  group: client
+typescript:
+  tsconfig: tsconfig.json
+rules:
+- rule_id: module-api-access
+  title: Modules are used only through api, domain and dto
+  type: allowed_access
+  origin: documented
+  source_path: docs/adr/0001-modules-talk-through-api.md
+  approximation: checked on imports, not on bytecode
+  params:
+    modules_under: server/src/main/java/com/example/shop
+    allowed_subpackages:
+    - api
+    - domain
+    - dto
+    exempt_modules:
+    - shared
+    ignored: {}
+- rule_id: notifications-not-billing
+  title: notifications must not depend on billing
+  type: forbidden_dependency
+  origin: documented
+  params:
+    from: notifications
+    to: billing
+questions:
+- text: Which modules depend on each other in a cycle?
+  persona: engineer
+  saved: true
+github_cache: ${CHECKY_FIXTURE_CACHE}
+ranking:
+  thresholds:
+    cochange_min_shared: 4
+    hub_percentile: 0.8
+    hotspot_percentile: 0.9
+    oversized_percentile: 0.9
+    duplicate_min_tokens: 60
+    review_thin_min_lines: 20
+    review_thin_min_module_lines: 60
+    review_thin_reach_percentile: 0.5
+limits:
+  judge_top_n: 5
+  triage_top_n: 10
+sarif:
+- ${CHECKY_FIXTURE_CACHE}/scan.sarif
+quarterly_since: '2025-01-01'
+reviews: ${CHECKY_FIXTURE_CACHE}/review-log.jsonl
