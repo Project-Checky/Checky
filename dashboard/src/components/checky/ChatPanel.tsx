@@ -14,7 +14,7 @@ import "./chat.css";
 import type { BubbleChip } from "./types";
 import type { ChatMessage } from "./useCheckyChat";
 
-const FACE = mascotSrc(DEFAULT_MASCOT_VARIANT, "calm", true);
+const FACE = mascotSrc(DEFAULT_MASCOT_VARIANT, "calm", "small");
 
 export interface BubbleField {
   value: string;

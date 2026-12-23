@@ -170,6 +170,21 @@ html[data-checky="on"] [data-checky-perch]:not([data-checky-extra]) img {
   z-index: 1;
   opacity: 1;
   transition: opacity 140ms linear;
+  transform-origin: 50% 90%;
+  animation: checky-swap 200ms ease-out;
+}
+
+/* The two drawings hold their arms and brows differently. A small dip hides that in the fade. */
+@keyframes checky-swap {
+  from {
+    transform: scale(1.03, 0.94);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .checky-img[data-on] {
+    animation: none;
+  }
 }
 
 .checky-img[data-under] {
