@@ -75,7 +75,7 @@ export function useCheckyNotice(api: CheckyApi, page: CheckyPage, touring: boole
   const taken = useEffectEvent(() => touring || api.busy() || api.asking() || api.bubbleOpen() || boardOpen());
   // While he waits with the "!" a plain walk is no reason to end it: he glides to the corner seat and
   // back when the user scrolls his box away and back.
-  const takenWhileHint = useEffectEvent(() => touring || api.held() || api.pressing() || api.asking() || api.bubbleOpen() || boardOpen());
+  const takenWhileHint = useEffectEvent(() => touring || api.pressing() || api.asking() || api.bubbleOpen() || boardOpen());
   const { visit, first, led, pathname, repo } = page;
   /** The visit the "!" belongs to: a route change hides it in the same render. */
   const [hintOn, setHintOn] = useState<number | null>(null);
@@ -104,8 +104,9 @@ export function useCheckyNotice(api: CheckyApi, page: CheckyPage, touring: boole
       setHintOn(visit);
       const until = performance.now() + HINT_MS;
       watch = window.setInterval(() => {
-        if (state !== "hint") return;
-        // A drag, a press, a tour, a question, his bubble or his board has him now: the "!" goes, he stays.
+        // Wait for the drag to end: a drop clears the "!" (onDrop below), Escape keeps it.
+        if (state !== "hint" || api.held()) return;
+        // A press, a tour, a question, his bubble or his board has him now: the "!" goes, he stays.
         if (takenWhileHint()) {
           finish();
           return;
@@ -208,6 +209,12 @@ export function useCheckyNotice(api: CheckyApi, page: CheckyPage, touring: boole
       });
     };
 
+    // A quick drag can start and end between two ticks of the interval above. The "!" would then stay, and a
+    // click on him would jump back to this box.
+    const offDrop = api.onDrop(() => {
+      if (state === "hint") finish();
+    });
+
     const passive = { passive: true, capture: true } as const;
     window.addEventListener("pointerdown", onDown, passive);
     window.addEventListener("keydown", onInput, passive);
@@ -226,6 +233,7 @@ export function useCheckyNotice(api: CheckyApi, page: CheckyPage, touring: boole
     return () => {
       gone = true;
       finish();
+      offDrop();
       window.removeEventListener("pointerdown", onDown, passive);
       window.removeEventListener("keydown", onInput, passive);
       window.removeEventListener("wheel", onInput, passive);

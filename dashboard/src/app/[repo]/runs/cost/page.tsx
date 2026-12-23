@@ -88,6 +88,8 @@ export default async function CostPage(props: PageProps<"/[repo]/runs/cost">) {
       />
 
       <Tiles
+        data-checky-box=""
+        data-checky-title="Cost at a glance"
         items={[
           {
             label: "Analysis shown",

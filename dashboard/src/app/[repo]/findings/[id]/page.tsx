@@ -197,7 +197,7 @@ export default async function FindingPage(props: Props) {
 
       <div className={model || related.length > 0 ? "grid items-start gap-x-12 gap-y-10 lg:grid-cols-[minmax(0,1fr)_minmax(280px,360px)]" : "max-w-[960px]"}>
         <article className="flex min-w-0 flex-col gap-10">
-          <Section id="overview" number={next()} title="Overview">
+          <Section id="overview" number={next()} title="Overview" checkyTitle={finding.title}>
             <Saw
               repo={repo}
               finding={finding}

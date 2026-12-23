@@ -264,6 +264,7 @@ export async function FileScatter({ repo, facts, module = "", span = 12 }: FileS
 
   return (
     <Panel
+      data-checky-sources={facts.note.id}
       title="Files to be careful with"
       description={module && !few ? `${formatInt(mine.length)} files of ${module}` : `The ${mostActive} most active files of the repository`}
       span={span}

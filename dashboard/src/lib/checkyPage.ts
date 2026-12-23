@@ -36,8 +36,8 @@ function readBox(box: HTMLElement): { title: string; lines: string[] } {
 }
 
 /**
- * The charts of the page that sit in no box (the period ribbon and the diff graph of the drift page): no
- * drop reads them, so the page context does. Each once, only those the reader sees.
+ * The charts of the page that sit in no box: no drop reads them, so the page context does. Each once, only
+ * those the reader sees.
  */
 function looseCharts(boxes: readonly HTMLElement[]): HTMLElement[] {
   return Array.from(document.querySelectorAll<HTMLElement>(`main ${CHARTS}`)).filter(

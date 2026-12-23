@@ -72,7 +72,7 @@ export default async function DecisionPage(props: PageProps<"/[repo]/adrs/[id]">
 
       <PageGrid>
         <PageStack className="col-span-12 lg:col-span-8">
-          <Panel title="Decision">
+          <Panel title="Decision" data-checky-title={d.title}>
             <p className="m-0 max-w-[80ch] text-sm leading-relaxed [overflow-wrap:anywhere]">{d.decision || "The record states no decision."}</p>
             {broken.length > 0 ? (
               <div className="flex flex-col gap-1 text-[13px]">
