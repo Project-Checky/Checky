@@ -143,18 +143,14 @@ A derived decision never causes a rule violation. Only a documented or a confirm
 Set up the repository as `README.md` describes ("Get the data", "Add a repository"). Then:
 
 ```sh
-uv run checky fetch artemis             # pull requests and issues: the drafts rest on their texts
-uv run checky run artemis --llm off     # no model, no cost: checks the configuration
-uv run checky run artemis               # with models, when the keys are set
+bin/checky fetch artemis             # pull requests and issues: the drafts rest on their texts
+bin/checky run artemis --llm off     # no model, no cost: checks the configuration
+bin/checky run artemis               # with models, when the keys are set
 ```
 
-One run of `adr.retro` may use 400,000 tokens. When they are used up the run ends as `partial` and the next run
-goes on where it stopped. That is the normal way, not an error. For the first run over a long history, set the
-budget once instead of running many times:
-
-```sh
-CHECKY_ADR_BUDGET_TOKENS=4000000 uv run checky run artemis --llm live
-```
+One run of `adr.retro` may use 5,000,000 tokens, enough for the whole history of Artemis since 2023. When they are used
+up the run ends as `partial` and the next run goes on where it stopped. That is the normal way, not an error. For a
+longer history, set `CHECKY_ADR_BUDGET_TOKENS`, or a smaller number to spread the cost over several runs.
 
 What it cost on Artemis (6,292 changes since 2023, measured on 2026-11-28):
 
@@ -165,7 +161,7 @@ What it cost on Artemis (6,292 changes since 2023, measured on 2026-11-28):
 | `relate.adr` | 396 relations, 5 pairs that state the same decision | 0.04 USD | 3 min |
 | a run after that | asks nothing, keeps every draft | 0 | under 1 s |
 
-Later runs read only new changes and new steps. `uv run checky usage` shows what was spent and what is left.
+Later runs read only new changes and new steps. `bin/checky usage` shows what was spent and what is left.
 
 ## Review a draft
 
@@ -183,11 +179,11 @@ derived decision has one row: your name, one optional note, and the buttons.
 The same on the command line:
 
 ```sh
-uv run checky review artemis derived-pr-11666 --verdict confirmed --reviewer "Ada Example"
-uv run checky review artemis derived-pr-11666 --verdict corrected --reviewer "Ada Example" --reason "Support asked for it after an incident."
-uv run checky review artemis derived-pr-11666 --verdict rejected --reviewer "Ada Example" --comment "Only a clean-up."
-uv run checky review artemis derived-pr-11666 --verdict rejected --reviewer "Ada Example" --ground not_architecture
-uv run checky review artemis derived-pr-11666 --verdict withdrawn --reviewer "Ada Example"
+bin/checky review artemis derived-pr-11666 --verdict confirmed --reviewer "Ada Example"
+bin/checky review artemis derived-pr-11666 --verdict corrected --reviewer "Ada Example" --reason "Support asked for it after an incident."
+bin/checky review artemis derived-pr-11666 --verdict rejected --reviewer "Ada Example" --comment "Only a clean-up."
+bin/checky review artemis derived-pr-11666 --verdict rejected --reviewer "Ada Example" --ground not_architecture
+bin/checky review artemis derived-pr-11666 --verdict withdrawn --reviewer "Ada Example"
 ```
 
 ### What a verdict changes
@@ -207,8 +203,8 @@ decisions (rule checks, drift verdicts, judgments, topics) does not run with it.
 It follows in one of these ways:
 
 - the button "Apply now" in that warning,
-- `uv run checky apply-reviews artemis`,
-- the next `uv run checky run artemis`,
+- `bin/checky apply-reviews artemis`,
+- the next `bin/checky run artemis`,
 - `checky watch`, with the next commit of the repository. While verdicts wait and nothing new was committed, the
   watcher leaves these thinkers alone.
 
@@ -251,7 +247,7 @@ states what waits in `reviews` of `manifest.json`.
 
 | Setting | Meaning | Default |
 |---|---|---|
-| `CHECKY_ADR_BUDGET_TOKENS`, or the limit `adr_budget_tokens` of a repo | tokens one run of `adr.retro` may use | 400,000 |
+| `CHECKY_ADR_BUDGET_TOKENS`, or the limit `adr_budget_tokens` of a repo | tokens one run of `adr.retro` may use | 5,000,000 |
 | limit `adr_ask` | `false`: `adr.retro` keeps what it has and asks no new occasion | `true` |
 | limit `relate_max_pairs` | pairs of decisions `relate.adr` asks about | 1,000 |
 | `CHECKY_REVIEW_APPLY`, or the limit `review_apply` | when the analysis follows a verdict: `later` or `now` | `later` |
@@ -283,8 +279,9 @@ Limits go under `limits:` in `config/repos/<repo>.yaml`. Keys, budgets and all o
 
 ## Where to read on
 
-- Code: `src/checky/thinkers/adr_retro.py`, `triage_change.py`, `relate_adr.py`, `feed_docs.py`, `feed_reviews.py`,
-  `src/checky/reviews.py`, `src/checky/commands/review.py`. Each file starts with a description.
+- Code: `adr_retro.go`, `triage_change.go` and `relate_adr.go` in `internal/thinkers/decisions/`,
+  `internal/thinkers/docscan/feed_docs.go`, `internal/thinkers/feeds/feed_reviews.go`, `internal/reviews/` (the review
+  log) and `internal/review/` (the commands). Each thinker starts with a description.
 - Records: 0231 (one draft per decision), 0232 (Sonnet), 0234 (review), 0235 (removed files, same decision),
   0266 (markers and budget), 0267 (first sort), 0268 (steps, batches, kinds), 0342 (whole text, known decisions), 0269 (same decision, years),
   0270 (the analysis follows a verdict later).

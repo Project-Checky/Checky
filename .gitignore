@@ -3,15 +3,11 @@
 .env.*
 !.env.example
 
-# Python
+# The command line, built with `just build-cli`
+/bin/
+
+# What an old checkout keeps of the Python version: Git does not remove these folders with their sources
 __pycache__/
-*.py[cod]
-.venv/
-.pytest_cache/
-.ruff_cache/
-*.egg-info/
-dist/
-build/
 
 # Node
 node_modules/

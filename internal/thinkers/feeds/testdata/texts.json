@@ -1,0 +1,2002 @@
+[
+{"fn": "comment", "text": "é@x ~~~ ", "want": ["é@x", [0, 0], false]},
+{"fn": "comment", "text": "`x`@ben@amy", "want": ["@someone@amy", [0, 0], true]},
+{"fn": "comment", "text": "1 @a-http://https://a.b/c @a-", "want": ["1 @someone- @someone-", [0, 0], true]},
+{"fn": "comment", "text": "x>y é@x ", "want": ["x", [0, 0], false]},
+{"fn": "comment", "text": "@org/team!`x`é@x  > wx>y :tada::heart:", "want": ["@someone! é@x > wx", [0, 0], true]},
+{"fn": "comment", "text": "code ``` (@ben)  ", "want": ["code", [0, 0], true]},
+{"fn": "comment", "text": "code ```<!-- t -->  a `x`  http:// http:// https://a.b/c@@x", "want": ["code", [0, 0], true]},
+{"fn": "comment", "text": "@@x@a- \n `x` x>y", "want": ["@@x@a- x", [0, 0], false]},
+{"fn": "comment", "text": "❤ @a- https://a.b/c(@ben)👍 ", "want": ["❤ @someone-", [1, 0], true]},
+{"fn": "comment", "text": "\n (@ben)²³", "want": ["(@someone)²³", [0, 0], true]},
+{"fn": "comment", "text": "x>y __ a@b.c @ben@amy ", "want": ["x", [0, 0], false]},
+{"fn": "comment", "text": ":+1: http://``` ```   a@b.c   > w http:// ", "want": [":+1: http:// a@b.c > w http://", [1, 0], true]},
+{"fn": "comment", "text": "_@x\n> q :+1: ", "want": ["_@x", [0, 0], false]},
+{"fn": "comment", "text": "❤ :-1: www.x code ```", "want": ["❤ :-1: code", [1, 1], true]},
+{"fn": "comment", "text": "a:-1::+1:  > w `x` (@ben) ~~~_@x @@x1 x>y ", "want": ["a:-1::+1: > w (@someone)", [1, 1], true]},
+{"fn": "comment", "text": "https://a.b/c²³code ``` Ⅷ @ben@amy ", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "a@b.c <!-- open <!-- t --> a é@x a@b.c_@xhttp://``` a@b.c   ", "want": ["a@b.c a é@x a@b.c_@xhttp://", [0, 0], true]},
+{"fn": "comment", "text": "   é@x @-x <!-- open ", "want": ["é@x @-x", [0, 0], false]},
+{"fn": "comment", "text": "``` @-x   ", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": ":tada::heart: \n> q `x` `x` ok Ⅷ Ⅷ ", "want": [":tada::heart:", [2, 0], true]},
+{"fn": "comment", "text": "www.x <!-- t --> @a- a@b.c 1é@x a@@x", "want": ["@someone- a@b.c 1é@x a@@x", [0, 0], true]},
+{"fn": "comment", "text": "www.xwww.x code ```@ben@amy   > w \n `x`", "want": ["code", [0, 0], true]},
+{"fn": "comment", "text": ":+1:www.x1é@x", "want": [":+1:", [1, 0], false]},
+{"fn": "comment", "text": "@ben @org/team!", "want": ["@someone @someone!", [0, 0], true]},
+{"fn": "comment", "text": "\n> q Ⅷ a@org/team! https://a.b/c  Ⅷ", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "  > wok❤️   > w a @@x ", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "<!-- t --> @@x:-1:<!-- t -->²³ http:// (@ben) `x`   <!-- openwww.x:+1: ", "want": ["@@x:-1: ²³ http:// (@someone)", [0, 1], true]},
+{"fn": "comment", "text": "_@x:-1:<!-- t -->x>y``` @-x ", "want": ["_@x:-1: x", [0, 1], false]},
+{"fn": "comment", "text": "²³ <!-- open```@@x ~~~   > w :tada::heart: `x` @org/team! ", "want": ["²³", [0, 0], true]},
+{"fn": "comment", "text": ":tada::heart:    ", "want": [":tada::heart:", [2, 0], true]},
+{"fn": "comment", "text": "<!-- open http://ok ~~~ ❤️@ben@amy @-x :tada::heart:²³ ", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "x>y ", "want": ["x", [0, 0], false]},
+{"fn": "comment", "text": "ok ", "want": ["ok", [0, 0], true]},
+{"fn": "comment", "text": "<!-- t -->Ⅷ:tada::heart: ❤ \n ", "want": ["Ⅷ:tada::heart: ❤", [3, 0], true]},
+{"fn": "comment", "text": "❤  x>y <!-- open👍https://a.b/c @ben@amy\nok @ben ", "want": ["❤ x", [1, 0], false]},
+{"fn": "comment", "text": "  👍 ``` ``` www.x ", "want": ["👍", [1, 0], false]},
+{"fn": "comment", "text": "@org/team!👍 x>y    :-1: @a- code ``` :tada::heart: é@x a@b.c ", "want": ["@someone!👍 x :-1: @someone- code", [1, 1], true]},
+{"fn": "comment", "text": "<!-- t -->www.x   @@x:tada::heart: :+1: _@x(@ben)  > w", "want": ["@@x:tada::heart: :+1: _@x(@someone) > w", [3, 0], true]},
+{"fn": "comment", "text": "@ben@amya@b.c", "want": ["@someone@amya@b.c", [0, 0], true]},
+{"fn": "comment", "text": "__", "want": ["__", [0, 0], false]},
+{"fn": "comment", "text": "http:// é@x<!-- open ```❤ :tada::heart:", "want": ["http:// é@x", [0, 0], true]},
+{"fn": "comment", "text": "https://a.b/c__ <!-- open ❤️ (@ben) :tada::heart: 1@ben@amya@b.c1 ❤️ :tada::heart:", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "www.x   x>y @a- a (@ben)", "want": ["x", [0, 0], false]},
+{"fn": "comment", "text": "~~~ ", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "👍 <!-- open :-1:code ```@@x ok__   <!-- t --> Ⅷ", "want": ["👍", [1, 0], false]},
+{"fn": "comment", "text": "@a-<!-- t -->", "want": ["@someone-", [0, 0], true]},
+{"fn": "comment", "text": "ok", "want": ["ok", [0, 0], true]},
+{"fn": "comment", "text": "<!-- open ", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": ":tada::heart:~~~", "want": [":tada::heart:", [2, 0], true]},
+{"fn": "comment", "text": "@ben@amy __  é@x code ``` :+1: :-1: @-x \n:-1:", "want": ["@someone@amy __ é@x code", [0, 0], true]},
+{"fn": "comment", "text": "@benhttp:// http:// x>y :-1::+1: @@x @org/team!x>y@@x ", "want": ["@someone:// http:// x", [0, 0], true]},
+{"fn": "comment", "text": "__@ben@amy www.x _@x www.xx>y é@x a x>y ", "want": ["__@ben@amy _@x", [0, 0], true]},
+{"fn": "comment", "text": "https://a.b/c @ben@amy  a@b.cok 👍x>ya@b.c a@b.c@-x  > w@org/team! ", "want": ["@someone@amy a@b.cok 👍x", [1, 0], true]},
+{"fn": "comment", "text": "@-x é@x :+1: ", "want": ["@-x é@x :+1:", [1, 0], false]},
+{"fn": "comment", "text": "@@x👍 http:// @@x __ ²³ \n> q   > w@a- Ⅷ:+1: ", "want": ["@@x👍 http:// @@x __ ²³", [1, 0], true]},
+{"fn": "comment", "text": "❤️ :-1: x>y _@xwww.x :-1:(@ben)   > w ", "want": ["❤️ :-1: x", [1, 1], false]},
+{"fn": "comment", "text": "__ \n https://a.b/c\n❤ (@ben) @-x  > w²³ @-x", "want": ["__ ❤ (@someone) @-x > w²³ @-x", [1, 0], true]},
+{"fn": "comment", "text": "@org/team! \ncode ``` ", "want": ["@someone! code", [0, 0], true]},
+{"fn": "comment", "text": ":-1: ❤ ", "want": [":-1: ❤", [1, 1], false]},
+{"fn": "comment", "text": "\n❤ @-x  :+1:\nhttps://a.b/c<!-- open²³@a-:+1: ", "want": ["❤ @-x :+1:", [2, 0], false]},
+{"fn": "comment", "text": "__é@x \n :+1: http://https://a.b/c  www.x \n> q``` ", "want": ["__é@x :+1:", [1, 0], false]},
+{"fn": "comment", "text": "a@b.c", "want": ["a@b.c", [0, 0], false]},
+{"fn": "comment", "text": "__❤️~~~ <!-- open \n   > w  www.x ", "want": ["__❤️", [1, 0], false]},
+{"fn": "comment", "text": "\nwww.x @a-❤:tada::heart: ok  __ ", "want": ["@someone-❤:tada::heart: ok __", [3, 0], true]},
+{"fn": "comment", "text": ":tada::heart:  👍  ", "want": [":tada::heart: 👍", [3, 0], true]},
+{"fn": "comment", "text": "__`x`(@ben)a1 ", "want": ["__ (@someone)a1", [0, 0], true]},
+{"fn": "comment", "text": "(@ben):+1: ❤ ", "want": ["(@someone):+1: ❤", [2, 0], true]},
+{"fn": "comment", "text": "```<!-- open http://  _@x  > w <!-- open (@ben) ", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "@a-  (@ben) `x``x` @ben@amy \n> q@@x ", "want": ["@someone- (@someone) @someone@amy", [0, 0], true]},
+{"fn": "comment", "text": "@ben@amy a@b.c<!-- open_@x__www.x ", "want": ["@someone@amy a@b.c", [0, 0], true]},
+{"fn": "comment", "text": ":tada::heart: <!-- opené@x__ :+1:@org/team! ❤️ \n  > w `x`a ", "want": [":tada::heart:", [2, 0], true]},
+{"fn": "comment", "text": "x>y ", "want": ["x", [0, 0], false]},
+{"fn": "comment", "text": "```", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "a@b.c  > w \nhttp:// ", "want": ["a@b.c > w http://", [0, 0], true]},
+{"fn": "comment", "text": "(@ben) ", "want": ["(@someone)", [0, 0], true]},
+{"fn": "comment", "text": "www.x@a- x>y`x`  > w", "want": ["x", [0, 0], false]},
+{"fn": "comment", "text": ":-1:\n ", "want": [":-1:", [0, 1], false]},
+{"fn": "comment", "text": "  1 @ben ``` http://ok@@x @org/team! ", "want": ["1 @someone", [0, 0], true]},
+{"fn": "comment", "text": "❤️²³ :-1:a@b.c http://Ⅷ <!-- open @@x \n x>y \n> q ", "want": ["❤️²³ :-1:a@b.c", [1, 1], true]},
+{"fn": "comment", "text": ":+1: @-x ", "want": [":+1: @-x", [1, 0], false]},
+{"fn": "comment", "text": "x>y @ben:+1:<!-- open a@b.c@a- @a-   ❤️ @@x ", "want": ["x", [0, 0], false]},
+{"fn": "comment", "text": "`x` Ⅷ", "want": ["Ⅷ", [0, 0], false]},
+{"fn": "comment", "text": "@ben@amy @bencode ```", "want": ["@someone@amy @someone", [0, 0], true]},
+{"fn": "comment", "text": "  @a-https://a.b/c@a-https://a.b/c", "want": ["@someone-", [0, 0], true]},
+{"fn": "comment", "text": "<!-- open _@xwww.x   @-x", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "`x` x>y<!-- t -->❤ @a- ax>y @ben@amy", "want": ["x", [0, 0], false]},
+{"fn": "comment", "text": "\n> q(@ben) http://@org/team!", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "https://a.b/c 👍@org/team! @@x (@ben) a   \n> q  (@ben) ", "want": ["👍@someone! @@x (@someone) a (@someone)", [1, 0], true]},
+{"fn": "comment", "text": " ``` @org/team! \n ", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "www.x Ⅷ", "want": ["Ⅷ", [0, 0], false]},
+{"fn": "comment", "text": ":-1:\n> qa \n> q_@x ```👍 ", "want": [":-1:", [0, 1], false]},
+{"fn": "comment", "text": "1 \n> q :tada::heart:  ❤️ ", "want": ["1", [0, 0], false]},
+{"fn": "comment", "text": "https://a.b/c \ncode ``` ", "want": ["code", [0, 0], true]},
+{"fn": "comment", "text": "<!-- t --> Ⅷ a @org/team!__@org/team!@-x<!-- t -->:tada::heart: @a- ", "want": ["Ⅷ a @someone!__@org/team!@-x :tada::heart: @someone-", [2, 0], true]},
+{"fn": "comment", "text": "<!-- t --> a@b.c", "want": ["a@b.c", [0, 0], false]},
+{"fn": "comment", "text": "Ⅷ   > w:-1: x>y é@x x>y @@x_@xx>y `x` ", "want": ["Ⅷ > w:-1: x", [0, 1], false]},
+{"fn": "comment", "text": "`x`Ⅷ é@x code ``` <!-- open 👍 @-x aé@x", "want": ["Ⅷ é@x code", [0, 0], true]},
+{"fn": "comment", "text": "<!-- t -->a code ```", "want": ["a code", [0, 0], true]},
+{"fn": "comment", "text": "👍www.x 👍²³ `x`@-x @a- ", "want": ["👍 👍²³ @-x @someone-", [2, 0], true]},
+{"fn": "comment", "text": "\n  ", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "  > w``` Ⅷ```_@x ", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "❤️", "want": ["❤️", [1, 0], false]},
+{"fn": "comment", "text": "a@b.c@org/team!  > wwww.x @org/team! :tada::heart:http:// 1  a@b.c ", "want": ["a@b.c@org/team! > w @someone! :tada::heart:http:// 1 a@b.c", [2, 0], true]},
+{"fn": "comment", "text": "@a- __ http:// aok   <!-- t --> @ben@amyok `x`\n> q ", "want": ["@someone- __ http:// aok @someone@amyok", [0, 0], true]},
+{"fn": "comment", "text": "https://a.b/c www.x @-x   > w❤   > wⅧ:tada::heart:  > w ", "want": ["@-x > w❤ > wⅧ:tada::heart: > w", [3, 0], true]},
+{"fn": "comment", "text": "\n @ben :tada::heart: @ben@org/team!@ben__x>y ", "want": ["@someone :tada::heart: @someone@org/team!@someone__x", [2, 0], true]},
+{"fn": "comment", "text": "@ben@amy ", "want": ["@someone@amy", [0, 0], true]},
+{"fn": "comment", "text": ":tada::heart::-1: :-1:@ben@-x ²³ @a- ", "want": [":tada::heart::-1: :-1:@someone@-x ²³ @someone-", [2, 2], true]},
+{"fn": "comment", "text": "Ⅷ www.x@ben @ben x>y  > w ok ²³ x>y:+1: ok", "want": ["Ⅷ @someone x", [0, 0], true]},
+{"fn": "comment", "text": "  <!-- t -->1 (@ben) https://a.b/c<!-- t --> ", "want": ["1 (@someone)", [0, 0], true]},
+{"fn": "comment", "text": "www.x :+1:²³", "want": [":+1:²³", [1, 0], true]},
+{"fn": "comment", "text": "_@x <!-- t -->x>y ", "want": ["_@x x", [0, 0], false]},
+{"fn": "comment", "text": "__ @a-:-1: ```\n> q`x`", "want": ["__ @someone-:-1:", [0, 1], true]},
+{"fn": "comment", "text": "\n```x>y_@x:tada::heart: @org/team!", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "  > wwww.xⅧⅧ ²³https://a.b/cok~~~ 1 ²³  ", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "  ²³\n> qhttps://a.b/c", "want": ["²³", [0, 0], true]},
+{"fn": "comment", "text": "_@x ", "want": ["_@x", [0, 0], false]},
+{"fn": "comment", "text": "\n👍²³ ❤ ok  > w`x`__:tada::heart: @ben`x` @org/team!", "want": ["👍²³ ❤ ok > w __:tada::heart: @someone @someone!", [4, 0], true]},
+{"fn": "comment", "text": "Ⅷ @-x<!-- t -->\n`x`   > w_@xa@b.c _@x :-1:@ben Ⅷ ", "want": ["Ⅷ @-x", [0, 0], false]},
+{"fn": "comment", "text": "@-x   :+1: a1@org/team!", "want": ["@-x :+1: a1@org/team!", [1, 0], true]},
+{"fn": "comment", "text": "https://a.b/cokx>y @org/team!  @-x ❤  > w__ ``` \n :tada::heart: ", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "a@b.c❤ :-1:", "want": ["a@b.c❤ :-1:", [1, 1], false]},
+{"fn": "comment", "text": "```  > w <!-- open \n Ⅷ👍é@x a @-x", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "@-x @-x ❤ https://a.b/c code ``` 👍 @org/team! Ⅷa@b.c `x`Ⅷhttps://a.b/c", "want": ["@-x @-x ❤ code", [1, 0], true]},
+{"fn": "comment", "text": "code ```__<!-- t --> 👍 ok x>y@a-https://a.b/c@ben", "want": ["code", [0, 0], true]},
+{"fn": "comment", "text": "@@x(@ben) a@b.c code ``` @ben \n> q:-1:", "want": ["@@x(@someone) a@b.c code", [0, 0], true]},
+{"fn": "comment", "text": "_@x :-1:❤ <!-- t -->", "want": ["_@x :-1:❤", [1, 1], false]},
+{"fn": "comment", "text": "www.x __   > w ²³_@x ", "want": ["__ > w ²³_@x", [0, 0], true]},
+{"fn": "comment", "text": "_@x ", "want": ["_@x", [0, 0], false]},
+{"fn": "comment", "text": "https://a.b/c @@x:-1: ~~~@ben@amy @ben@amy www.x @a-(@ben) `x`", "want": ["@@x:-1:", [0, 1], false]},
+{"fn": "comment", "text": "<!-- opena@ben\n❤ ax>y  1 ", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "ok :tada::heart: ❤@ben~~~ https://a.b/c", "want": ["ok :tada::heart: ❤@someone", [3, 0], true]},
+{"fn": "comment", "text": "@ben@amy @org/team!a@b.c ", "want": ["@someone@amy @someone!a@b.c", [0, 0], true]},
+{"fn": "comment", "text": "é@x`x` @org/team!", "want": ["é@x @someone!", [0, 0], true]},
+{"fn": "comment", "text": "<!-- t --> :-1: `x` ", "want": [":-1:", [0, 1], false]},
+{"fn": "comment", "text": "x>y ~~~ :-1:code ```   ", "want": ["x", [0, 0], false]},
+{"fn": "comment", "text": "https://a.b/c ", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "  > w ", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "  > w👍 @@x @a-   > w Ⅷ https://a.b/c@-xa@b.c ", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "http:// @@xⅧ ahttp://👍 ", "want": ["http:// @@xⅧ a", [0, 0], true]},
+{"fn": "comment", "text": "ok@org/team! \n> q \n> q@org/team! ❤ ", "want": ["ok@org/team!", [0, 0], true]},
+{"fn": "comment", "text": "www.x @org/team!(@ben)²³   ok ", "want": ["@someone!(@someone)²³ ok", [0, 0], true]},
+{"fn": "comment", "text": "www.x    > w ```x>y:-1: @@x   code ```", "want": ["> w", [0, 0], false]},
+{"fn": "comment", "text": "_@x@ben@amy@ben@amy  @benⅧ", "want": ["_@x@ben@amy@ben@amy @someoneⅧ", [0, 0], true]},
+{"fn": "comment", "text": "  ok@@x _@xⅧx>y1 @ben ❤️~~~", "want": ["ok@@x _@xⅧx", [0, 0], true]},
+{"fn": "comment", "text": "https://a.b/c  <!-- t --> ❤", "want": ["❤", [1, 0], false]},
+{"fn": "comment", "text": "x>y _@x  http:// @@x@@x   > w:tada::heart: ", "want": ["x", [0, 0], false]},
+{"fn": "comment", "text": "@ben :-1: 1 @org/team!²³__<!-- openhttps://a.b/c @benx>y ", "want": ["@someone :-1: 1 @someone!²³__", [0, 1], true]},
+{"fn": "comment", "text": "  > w https://a.b/ca`x`  (@ben) code ``` ", "want": ["(@someone) code", [0, 0], true]},
+{"fn": "comment", "text": ":tada::heart: ", "want": [":tada::heart:", [2, 0], true]},
+{"fn": "comment", "text": "a@b.c ", "want": ["a@b.c", [0, 0], false]},
+{"fn": "comment", "text": " @@xé@xwww.xa@b.c:+1:@ben<!-- open :+1: ```__", "want": ["@@xé@x", [0, 0], true]},
+{"fn": "comment", "text": "x>y x>y https://a.b/c :tada::heart: \n \n> q @ben __@a- @a- ", "want": ["x", [0, 0], false]},
+{"fn": "comment", "text": "👍<!-- t --> <!-- t -->a @-x  ", "want": ["👍 a @-x", [1, 0], false]},
+{"fn": "comment", "text": "ok  > w ", "want": ["ok > w", [0, 0], true]},
+{"fn": "comment", "text": " :-1: 1 ok <!-- openhttp:// 👍 @a-", "want": [":-1: 1 ok", [0, 1], true]},
+{"fn": "comment", "text": "~~~ :tada::heart:x>y1 ", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "  x>y  ", "want": ["x", [0, 0], false]},
+{"fn": "comment", "text": "@org/team!(@ben)", "want": ["@someone!(@someone)", [0, 0], true]},
+{"fn": "comment", "text": "`x`    :-1:", "want": [":-1:", [0, 1], false]},
+{"fn": "comment", "text": "❤ @a-https://a.b/c :+1:👍 ", "want": ["❤ @someone- :+1:👍", [3, 0], true]},
+{"fn": "comment", "text": "<!-- open @-x @a-:+1: a1 __ 1 `x`@-x❤️  ", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": ":+1:  \n> q   > wwww.x ", "want": [":+1:", [1, 0], false]},
+{"fn": "comment", "text": "@-x :+1: code ``` Ⅷ1   @-x👍 __ 1 ", "want": ["@-x :+1: code", [1, 0], true]},
+{"fn": "comment", "text": "__ 1 é@x:-1:  @@x  > wwww.x", "want": ["__ 1 é@x:-1: @@x > w", [0, 1], false]},
+{"fn": "comment", "text": "👍   > w a   https://a.b/c ", "want": ["👍 > w a", [1, 0], false]},
+{"fn": "comment", "text": "  @org/team!code ```@-x  a@b.c @@x   ", "want": ["@someone!code", [0, 0], true]},
+{"fn": "comment", "text": "code ```a@b.c<!-- open ``` <!-- t -->  > w²³ a@b.c<!-- open (@ben)www.x", "want": ["code > w²³ a@b.c", [0, 0], true]},
+{"fn": "comment", "text": "@org/team!http:// ", "want": ["@someone!http://", [0, 0], true]},
+{"fn": "comment", "text": "1 @a-`x`@@x x>yok_@x\n ", "want": ["1 @someone- @@x x", [0, 0], true]},
+{"fn": "comment", "text": "_@xhttps://a.b/c:+1:www.x :+1: ~~~@a-  > w@@x ", "want": ["_@x :+1:", [1, 0], false]},
+{"fn": "comment", "text": "@benhttps://a.b/c❤http://:-1: http://❤️ code ``` https://a.b/c", "want": ["@someone code", [0, 0], true]},
+{"fn": "comment", "text": "  ", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "http://:tada::heart: @ben@amy❤ _@x  ~~~ __:tada::heart:❤1 ", "want": ["@someone@amy❤ _@x", [1, 0], true]},
+{"fn": "comment", "text": "  > w  ", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "@ben  @ben http:// http://<!-- t --> @ben@amy:tada::heart:1@@xx>y  ", "want": ["@someone @someone http:// http:// @someone@amy:tada::heart:1@@xx", [2, 0], true]},
+{"fn": "comment", "text": "²³http:// Ⅷ<!-- t --> http:// @-x @ben@amywww.x :+1:", "want": ["²³http:// Ⅷ http:// @-x @someone@amy :+1:", [1, 0], true]},
+{"fn": "comment", "text": "a@b.c okx>y é@x@org/team! _@xa <!-- t --> é@x", "want": ["a@b.c okx", [0, 0], true]},
+{"fn": "comment", "text": ":+1: `x`a@b.c ```  > w ", "want": [":+1: a@b.c", [1, 0], false]},
+{"fn": "comment", "text": ":+1:~~~ ❤️ _@xahttps://a.b/c²³ _@x", "want": [":+1:", [1, 0], false]},
+{"fn": "comment", "text": " é@x :tada::heart:`x`", "want": ["é@x :tada::heart:", [2, 0], true]},
+{"fn": "comment", "text": "https://a.b/c (@ben)é@x👍👍 https://a.b/c<!-- t -->www.x  👍", "want": ["(@someone)é@x👍👍 👍", [3, 0], true]},
+{"fn": "comment", "text": "<!-- opena@b.c", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "👍 x>yokhttp:// (@ben)```\n :tada::heart:❤️@a-", "want": ["👍 x", [1, 0], false]},
+{"fn": "comment", "text": "ok  > w é@x@ben@amya \n> q@ben http://Ⅷ", "want": ["ok > w é@x@ben@amya", [0, 0], true]},
+{"fn": "comment", "text": "<!-- open²³ ❤ ❤ __ @org/team!    > w", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "1 https://a.b/c ❤️ _@x <!-- openok ❤️x>y_@x@ben@amy @a-  ", "want": ["1 ❤️ _@x", [1, 0], false]},
+{"fn": "comment", "text": "\n  1 ", "want": ["1", [0, 0], false]},
+{"fn": "comment", "text": "x>y❤️", "want": ["x", [0, 0], false]},
+{"fn": "comment", "text": "ahttps://a.b/ccode ```@ben@ben ``` @org/team!:-1: @ben@amy", "want": ["a @someone!:-1: @someone@amy", [0, 1], true]},
+{"fn": "comment", "text": "a@b.c:-1: @@x ❤️ ", "want": ["a@b.c:-1: @@x ❤️", [1, 1], false]},
+{"fn": "comment", "text": "__ @a-     ~~~   > w<!-- open  > w\n\n", "want": ["__ @someone-", [0, 0], true]},
+{"fn": "comment", "text": "http:// ", "want": ["http://", [0, 0], true]},
+{"fn": "comment", "text": "  :-1:\n> q:+1: ❤  ²³ ", "want": [":-1:", [0, 1], false]},
+{"fn": "comment", "text": "  ❤ @ben@amy  code ``` ```@ben@amy www.x x>y", "want": ["❤ @someone@amy code @someone@amy x", [1, 0], true]},
+{"fn": "comment", "text": ":tada::heart:@a-  www.x ", "want": [":tada::heart:@someone-", [2, 0], true]},
+{"fn": "comment", "text": " a _@x 👍`x`👍okwww.x  @ben@amy", "want": ["a _@x 👍 👍ok @someone@amy", [2, 0], true]},
+{"fn": "comment", "text": "@@x \n> q @a- code ```  Ⅷ a @-x ", "want": ["@@x", [0, 0], false]},
+{"fn": "comment", "text": ":tada::heart: <!-- t -->``` http:// ❤", "want": [":tada::heart:", [2, 0], true]},
+{"fn": "comment", "text": "@-x@-x http:// :-1: ~~~é@x ", "want": ["@-x@-x http:// :-1:", [0, 1], true]},
+{"fn": "comment", "text": "@a- ok", "want": ["@someone- ok", [0, 0], true]},
+{"fn": "comment", "text": "_@x@@x www.x   `x`__@@x ²³ 1", "want": ["_@x@@x __@@x ²³ 1", [0, 0], true]},
+{"fn": "comment", "text": "²³@ben é@x code ``` (@ben) é@x ", "want": ["²³@ben é@x code", [0, 0], true]},
+{"fn": "comment", "text": "\n _@x@@x\n👍 a@b.c www.x 👍❤️", "want": ["_@x@@x 👍 a@b.c 👍❤️", [3, 0], false]},
+{"fn": "comment", "text": " Ⅷ_@xa:+1:@ben@amy:tada::heart:http://\n> q   > w", "want": ["Ⅷ_@xa:+1:@someone@amy:tada::heart:http://", [3, 0], true]},
+{"fn": "comment", "text": "~~~_@x@org/team!@-x", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "@-x www.x ❤️x>y(@ben) ", "want": ["@-x ❤️x", [1, 0], false]},
+{"fn": "comment", "text": ":+1: www.x \n(@ben) é@x  ❤️ok x>y ", "want": [":+1: (@someone) é@x ❤️ok x", [2, 0], true]},
+{"fn": "comment", "text": "\nhttp://   ok<!-- openok ", "want": ["http:// ok", [0, 0], true]},
+{"fn": "comment", "text": "é@x é@x@-x code ```__ ok @a- ", "want": ["é@x é@x@-x code", [0, 0], true]},
+{"fn": "comment", "text": "\n> q1 @org/team! x>yhttps://a.b/c ", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "a@b.c 1 __ \n", "want": ["a@b.c 1 __", [0, 0], false]},
+{"fn": "comment", "text": "(@ben)   @@x @a- __    __ ``` http:// ok ", "want": ["(@someone) @@x @someone- __ __", [0, 0], true]},
+{"fn": "comment", "text": "  :+1: ²³Ⅷ :-1:  :+1: \n ", "want": [":+1: ²³Ⅷ :-1: :+1:", [2, 1], true]},
+{"fn": "comment", "text": "`x`<!-- open  (@ben) ok http:// 1  ", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "__ é@x", "want": ["__ é@x", [0, 0], false]},
+{"fn": "comment", "text": "@@x @a- ~~~ @@x@ben <!-- open❤  > w```\n", "want": ["@@x @someone-", [0, 0], true]},
+{"fn": "comment", "text": "www.xwww.x ", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "a@b.chttp:// ok@org/team! @org/team!awww.x ", "want": ["a@b.chttp:// ok@org/team! @someone!a", [0, 0], true]},
+{"fn": "comment", "text": "http://ok ❤️@org/team!code ``````:tada::heart:❤️ ", "want": ["❤️@someone!code :tada::heart:❤️", [4, 0], true]},
+{"fn": "comment", "text": "  > w @a- :-1: ❤_@x :tada::heart:@org/team! ok~~~ :-1: ", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "www.x1❤️", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "@ben@amy www.xx>y ❤ ", "want": ["@someone@amy", [0, 0], true]},
+{"fn": "comment", "text": "@-xwww.xⅧ👍<!-- t --> \n> q\nhttp://`x`Ⅷ `x`", "want": ["@-x http:// Ⅷ", [0, 0], true]},
+{"fn": "comment", "text": "<!-- t -->(@ben)²³ ", "want": ["(@someone)²³", [0, 0], true]},
+{"fn": "comment", "text": ":tada::heart: __ ~~~ ", "want": [":tada::heart: __", [2, 0], true]},
+{"fn": "comment", "text": "é@x www.x 👍 👍", "want": ["é@x 👍 👍", [2, 0], false]},
+{"fn": "comment", "text": "²³ 👍    @@x@ben@amy a _@x ❤️ @ben x>y @a-", "want": ["²³ 👍 @@x@ben@amy a _@x ❤️ @someone x", [2, 0], true]},
+{"fn": "comment", "text": "@a-~~~", "want": ["@someone-", [0, 0], true]},
+{"fn": "comment", "text": "  > w", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "<!-- open@a-", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "  > w<!-- open~~~", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "❤️<!-- t --> @a-@@x <!-- open @benwww.x1 ", "want": ["❤️ @someone-@@x", [1, 0], true]},
+{"fn": "comment", "text": "<!-- t --> code ```~~~ Ⅷ @@x1<!-- open :-1: _@x @a- ", "want": ["code", [0, 0], true]},
+{"fn": "comment", "text": "@@x:+1: @-x   :-1::-1:Ⅷ :-1:", "want": ["@@x:+1: @-x :-1::-1:Ⅷ :-1:", [1, 3], false]},
+{"fn": "comment", "text": "@@x@org/team!~~~`x`a ", "want": ["@@x@org/team!", [0, 0], true]},
+{"fn": "comment", "text": "\n `x` 1@a- www.x _@x:+1: x>y:-1::+1:@@x ²³", "want": ["1@a- _@x:+1: x", [1, 0], false]},
+{"fn": "comment", "text": "```", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "  :-1:__ ok www.x ❤️", "want": [":-1:__ ok ❤️", [1, 1], true]},
+{"fn": "comment", "text": " https://a.b/c ", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": ":tada::heart: @benhttps://a.b/cé@x❤️@bena    > w ", "want": [":tada::heart: @someone > w", [2, 0], true]},
+{"fn": "comment", "text": "  ²³é@x ok Ⅷ  > w @@x``````é@x", "want": ["²³é@x ok Ⅷ > w @@x é@x", [0, 0], true]},
+{"fn": "comment", "text": "  @-x²³ ``` a@b.c ```  <!-- t -->1   > w _@x", "want": ["@-x²³ 1 > w _@x", [0, 0], true]},
+{"fn": "comment", "text": "\n   > w ", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "<!-- t --> 👍``` http:// :-1: ❤ ok @org/team! @-xok ", "want": ["👍", [1, 0], false]},
+{"fn": "comment", "text": "@a-__@org/team!  \n", "want": ["@someone-__@org/team!", [0, 0], true]},
+{"fn": "comment", "text": "<!-- t -->❤ ❤️ <!-- open²³ 1 @ben@amy@org/team! 1Ⅷ ", "want": ["❤ ❤️", [2, 0], false]},
+{"fn": "comment", "text": "_@x@@x a@b.c:-1: okwww.x```²³", "want": ["_@x@@x a@b.c:-1: ok", [0, 1], true]},
+{"fn": "comment", "text": ":tada::heart:", "want": [":tada::heart:", [2, 0], true]},
+{"fn": "comment", "text": "http://   > w@ben", "want": ["http:// > w@ben", [0, 0], true]},
+{"fn": "comment", "text": "__  https://a.b/c @org/team! @ben @org/team!(@ben)❤ :tada::heart: @a- ", "want": ["__ @someone! @someone @someone!(@someone)❤ :tada::heart: @someone-", [3, 0], true]},
+{"fn": "comment", "text": "❤️code ```@org/team! _@x 👍 @a- http:// @-x ", "want": ["❤️code", [1, 0], true]},
+{"fn": "comment", "text": "Ⅷ ```  <!-- open@@x é@x a     <!-- t -->www.x ok ", "want": ["Ⅷ", [0, 0], false]},
+{"fn": "comment", "text": ":tada::heart:`x` \n> q@-xcode ```   > w@-x@ben<!-- t -->", "want": [":tada::heart:", [2, 0], true]},
+{"fn": "comment", "text": "  :+1::tada::heart:", "want": [":+1::tada::heart:", [3, 0], true]},
+{"fn": "comment", "text": "~~~@ben @-x   @ben ", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "~~~1@benhttps://a.b/c`x`     é@x", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "a ok ok  > w ```@ben@amy \n> q \n> q http:// ", "want": ["a ok ok > w", [0, 0], true]},
+{"fn": "comment", "text": "_@x❤️ code ``` <!-- open``` ❤️@-x <!-- open ❤️ ```²³ ", "want": ["_@x❤️ code ❤️@-x", [2, 0], true]},
+{"fn": "comment", "text": "1 :-1:```__http://<!-- t -->@ben@amya 1:+1: http://", "want": ["1 :-1:", [0, 1], false]},
+{"fn": "comment", "text": ":+1: www.x ", "want": [":+1:", [1, 0], false]},
+{"fn": "comment", "text": "@@x <!-- open ", "want": ["@@x", [0, 0], false]},
+{"fn": "comment", "text": "@ben :tada::heart::tada::heart: ❤ \n> q_@x https://a.b/c @org/team!\n> q x>y\n> q ", "want": ["@someone :tada::heart::tada::heart: ❤", [5, 0], true]},
+{"fn": "comment", "text": "https://a.b/c ❤️ www.x@org/team!  :+1:a@b.c@org/team! ", "want": ["❤️ :+1:a@b.c@org/team!", [2, 0], true]},
+{"fn": "comment", "text": "²³1  ok ❤️ <!-- open :+1: www.x  ", "want": ["²³1 ok ❤️", [1, 0], true]},
+{"fn": "comment", "text": "  > w ", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "<!-- open²³ é@xx>y", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "(@ben) \n> q:+1: \né@x<!-- t -->", "want": ["(@someone) é@x", [0, 0], true]},
+{"fn": "comment", "text": "a ", "want": ["a", [0, 0], false]},
+{"fn": "comment", "text": "<!-- t -->", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "~~~  > w @ben@org/team! @a-1 ²³ 👍(@ben)  @ben ", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "a@b.cⅧ \nx>ya @@x http:// __ @-x ", "want": ["a@b.cⅧ x", [0, 0], true]},
+{"fn": "comment", "text": "_@x ", "want": ["_@x", [0, 0], false]},
+{"fn": "comment", "text": "\n :-1:<!-- open@ben@amy ", "want": [":-1:", [0, 1], false]},
+{"fn": "comment", "text": "code ```    http://", "want": ["code", [0, 0], true]},
+{"fn": "comment", "text": "  > wⅧ 1 x>y @ben1   ", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "❤️   > w ~~~ __:-1:_@xa`x` _@x ", "want": ["❤️ > w", [1, 0], false]},
+{"fn": "comment", "text": "a_@x a@b.c(@ben)a@b.c 👍~~~", "want": ["a_@x a@b.c(@someone)a@b.c 👍", [1, 0], true]},
+{"fn": "comment", "text": "x>y   ~~~ ", "want": ["x", [0, 0], false]},
+{"fn": "comment", "text": "```~~~@a-(@ben) ~~~code ```1 ²³  é@xx>y ", "want": ["1 ²³ é@xx", [0, 0], true]},
+{"fn": "comment", "text": "_@x<!-- open~~~  a@b.c   > w http://", "want": ["_@x", [0, 0], false]},
+{"fn": "comment", "text": "Ⅷ é@x @ben", "want": ["Ⅷ é@x @someone", [0, 0], true]},
+{"fn": "comment", "text": "Ⅷ ", "want": ["Ⅷ", [0, 0], false]},
+{"fn": "comment", "text": "(@ben)é@x:-1: @@x<!-- openwww.x__ ", "want": ["(@someone)é@x:-1: @@x", [0, 1], true]},
+{"fn": "comment", "text": "``` x>y<!-- open", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "<!-- opena@b.c ", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "é@x :tada::heart:  > w @org/team! ~~~²³@org/team! x>y", "want": ["é@x :tada::heart: > w @someone!", [2, 0], true]},
+{"fn": "comment", "text": "(@ben)__ ²³ \n> q<!-- open❤é@x@a- <!-- open @a-@ben@amy:-1:", "want": ["(@someone)__ ²³", [0, 0], true]},
+{"fn": "comment", "text": "www.x :+1: ", "want": [":+1:", [1, 0], false]},
+{"fn": "comment", "text": "❤️", "want": ["❤️", [1, 0], false]},
+{"fn": "comment", "text": "❤️ @a-@a- 👍@ben @ben@amy ", "want": ["❤️ @someone-@someone- 👍@someone @someone@amy", [2, 0], true]},
+{"fn": "comment", "text": "@@x<!-- open :tada::heart: a@b.c`x`  ", "want": ["@@x", [0, 0], false]},
+{"fn": "comment", "text": "a @ben :-1:   > whttp:// ", "want": ["a @someone :-1: > whttp://", [0, 1], true]},
+{"fn": "comment", "text": ":-1: ``` :+1: @-xⅧ Ⅷ@ben@amy  ~~~²³ ```", "want": [":-1:", [0, 1], false]},
+{"fn": "comment", "text": ":+1:  ", "want": [":+1:", [1, 0], false]},
+{"fn": "comment", "text": "@@x www.x<!-- open", "want": ["@@x", [0, 0], false]},
+{"fn": "comment", "text": "__", "want": ["__", [0, 0], false]},
+{"fn": "comment", "text": "é@x ", "want": ["é@x", [0, 0], false]},
+{"fn": "comment", "text": "👍@org/team! 1 www.x  > w ", "want": ["👍@someone! 1 > w", [1, 0], true]},
+{"fn": "comment", "text": "<!-- openhttps://a.b/c @-x ```❤ a :-1:", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": ":tada::heart:  @ben@amy :tada::heart:http:// @ben@amy ~~~ ", "want": [":tada::heart: @someone@amy :tada::heart:http:// @someone@amy", [4, 0], true]},
+{"fn": "comment", "text": "http://\nⅧ ", "want": ["http:// Ⅷ", [0, 0], true]},
+{"fn": "comment", "text": "@ben@amy@@xⅧ\n> q   ok", "want": ["@someone@amy@@xⅧ ok", [0, 0], true]},
+{"fn": "comment", "text": "@-x ``` :tada::heart:", "want": ["@-x", [0, 0], false]},
+{"fn": "comment", "text": "`x`x>y 👍<!-- open ```https://a.b/c ", "want": ["x", [0, 0], false]},
+{"fn": "comment", "text": "1 :-1:@-x  ~~~\n> qé@x Ⅷ a@-x", "want": ["1 :-1:@-x", [0, 1], false]},
+{"fn": "comment", "text": "❤ https://a.b/c <!-- open__ 1", "want": ["❤", [1, 0], false]},
+{"fn": "comment", "text": "  > wⅧ   ", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "a@b.c ❤️ www.x 1 http:// @ben@amy:+1:", "want": ["a@b.c ❤️ 1 http:// @someone@amy:+1:", [2, 0], true]},
+{"fn": "comment", "text": "\n> q@ben@amy :-1: :+1:@ben@@x", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "\n> q @ben@amy ", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "❤️ @ben ", "want": ["❤️ @someone", [1, 0], true]},
+{"fn": "comment", "text": ":tada::heart: 👍 www.x  ~~~ x>y@org/team!\n> q~~~ @-x:+1:", "want": [":tada::heart: 👍 @-x:+1:", [4, 0], true]},
+{"fn": "comment", "text": ":+1:~~~:-1: ~~~ ❤️ `x`@@x _@x``` ", "want": [":+1: ❤️ @@x _@x", [2, 0], false]},
+{"fn": "comment", "text": "  :-1: ", "want": [":-1:", [0, 1], false]},
+{"fn": "comment", "text": "@ben :+1: (@ben)_@x@org/team!   > w@org/team!   > w<!-- open 👍@a-", "want": ["@someone :+1: (@someone)_@x@org/team! > w@org/team! > w", [1, 0], true]},
+{"fn": "comment", "text": "<!-- openⅧ<!-- open code ``` @@x@a- 1 :tada::heart: <!-- open", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "Ⅷaa@b.c1é@xé@x:-1:`x` ", "want": ["Ⅷaa@b.c1é@xé@x:-1:", [0, 1], true]},
+{"fn": "comment", "text": "❤❤code ```  \n> q   @@x", "want": ["❤❤code", [2, 0], true]},
+{"fn": "comment", "text": "code ``` ❤@a- @org/team!❤ @org/team! Ⅷhttps://a.b/c:+1:   é@x", "want": ["code", [0, 0], true]},
+{"fn": "comment", "text": "<!-- open:tada::heart:   > w ❤️ <!-- t --><!-- open ²³ @ben @ben ", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "@org/team!❤www.x❤:-1:`x`  é@x:-1: __ ", "want": ["@someone!❤ é@x:-1: __", [1, 1], true]},
+{"fn": "comment", "text": "a  ", "want": ["a", [0, 0], false]},
+{"fn": "comment", "text": "`x` ❤️ Ⅷ_@x <!-- t --> a@b.c ", "want": ["❤️ Ⅷ_@x a@b.c", [1, 0], false]},
+{"fn": "comment", "text": "1 :-1: https://a.b/ca@b.c http:// http://www.x  > w❤️", "want": ["1 :-1: http:// > w❤️", [1, 1], true]},
+{"fn": "comment", "text": "    :+1:www.x:-1:awww.x ❤️ @a- ", "want": [":+1: ❤️ @someone-", [2, 0], true]},
+{"fn": "comment", "text": "~~~ <!-- t --> http:// x>y@ben@amy @-x", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "https://a.b/c a@b.c ", "want": ["a@b.c", [0, 0], false]},
+{"fn": "comment", "text": "\n> q__❤️ <!-- open_@xok@org/team!@org/team!@a-:tada::heart:```  ", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "@a-@a-é@x_@x\n> q :-1: a❤️:tada::heart:ok :+1: \n", "want": ["@someone-@someone-é@x_@x", [0, 0], true]},
+{"fn": "comment", "text": "<!-- t -->@org/team!❤", "want": ["@someone!❤", [1, 0], true]},
+{"fn": "comment", "text": "@-xⅧcode ``` http://`x` :-1: http:// \n> q`x` ", "want": ["@-xⅧcode", [0, 0], true]},
+{"fn": "comment", "text": "é@x @@x   > w  ", "want": ["é@x @@x > w", [0, 0], false]},
+{"fn": "comment", "text": "1\n> q:tada::heart: __ \n  @ben@amy  __ \na@b.c  > w ", "want": ["1 @someone@amy __ a@b.c > w", [0, 0], true]},
+{"fn": "comment", "text": "https://a.b/c👍   > wcode ```  ```é@xcode ``` @-x:+1: ", "want": ["> wcode é@xcode", [0, 0], true]},
+{"fn": "comment", "text": "\n `x` (@ben) a@b.c", "want": ["(@someone) a@b.c", [0, 0], true]},
+{"fn": "comment", "text": "(@ben) ax>y   > w❤(@ben) @ben@org/team! :+1:\n❤", "want": ["(@someone) ax ❤", [1, 0], true]},
+{"fn": "comment", "text": ":tada::heart:❤ ", "want": [":tada::heart:❤", [3, 0], true]},
+{"fn": "comment", "text": " <!-- t --> :-1: @org/team!https://a.b/c❤", "want": [":-1: @someone!", [0, 1], true]},
+{"fn": "comment", "text": "@@x @org/team!❤  > w ²³ _@x@ben@amy ", "want": ["@@x @someone!❤ > w ²³ _@x@ben@amy", [1, 0], true]},
+{"fn": "comment", "text": ":-1: ~~~__ x>y@a-_@x  > w  > w❤ ", "want": [":-1:", [0, 1], false]},
+{"fn": "comment", "text": "x>y __\n@ben okhttp:// __@-x ❤@-x ", "want": ["x @someone okhttp:// __@-x ❤@-x", [1, 0], true]},
+{"fn": "comment", "text": "²³ https://a.b/cok  1@a- http://", "want": ["²³ 1@a- http://", [0, 0], true]},
+{"fn": "comment", "text": "`x` @a- ", "want": ["@someone-", [0, 0], true]},
+{"fn": "comment", "text": "~~~ ~~~ \n   a@b.c @a- ~~~ ```@ben", "want": ["a@b.c @someone-", [0, 0], true]},
+{"fn": "comment", "text": "@org/team!é@x ²³", "want": ["@someone!é@x ²³", [0, 0], true]},
+{"fn": "comment", "text": "_@x`x`❤(@ben)1 _@x__", "want": ["_@x ❤(@someone)1 _@x__", [1, 0], true]},
+{"fn": "comment", "text": ":-1:(@ben) http:// <!-- t --> ❤️", "want": [":-1:(@someone) http:// ❤️", [1, 1], true]},
+{"fn": "comment", "text": " ❤️ http:// `x`²³(@ben)   > w ", "want": ["❤️ http:// ²³(@someone) > w", [1, 0], true]},
+{"fn": "comment", "text": "❤️ \n> q  ~~~~~~", "want": ["❤️", [1, 0], false]},
+{"fn": "comment", "text": "http://\n ```@org/team! :tada::heart:\n", "want": ["http://", [0, 0], true]},
+{"fn": "comment", "text": "ok @-x     @ben @a- https://a.b/c :-1:", "want": ["ok @-x @someone @someone- :-1:", [0, 1], true]},
+{"fn": "comment", "text": "    > w @org/team! `x`é@xcode ```❤️ _@x  > w", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "```é@x @ben²³ 1❤a@b.c:+1:~~~ https://a.b/c ", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "Ⅷ @org/team!@-x a```", "want": ["Ⅷ @someone!@-x a", [0, 0], true]},
+{"fn": "comment", "text": "a@b.c x>y", "want": ["a@b.c x", [0, 0], false]},
+{"fn": "comment", "text": " ", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "a@b.c `x` 👍❤@a-é@xé@x \n> q \n> q@org/team! \n", "want": ["a@b.c 👍❤@someone-é@xé@x", [2, 0], true]},
+{"fn": "comment", "text": "x>y ", "want": ["x", [0, 0], false]},
+{"fn": "comment", "text": "Ⅷ @ben@amy (@ben) @ben@org/team!~~~   ²³ @org/team! ", "want": ["Ⅷ @someone@amy (@someone) @someone@org/team!", [0, 0], true]},
+{"fn": "comment", "text": "http:// _@x ", "want": ["http:// _@x", [0, 0], true]},
+{"fn": "comment", "text": "👍 oké@x @a-", "want": ["👍 oké@x @someone-", [1, 0], true]},
+{"fn": "comment", "text": "@@x1 Ⅷ http://@ben@amy (@ben)`x` :tada::heart:❤️   é@x", "want": ["@@x1 Ⅷ (@someone) :tada::heart:❤️ é@x", [3, 0], true]},
+{"fn": "comment", "text": "  > w \n> q   :tada::heart: code ``` <!-- open @ben @-x :tada::heart: _@x", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "__  @ben@amy@a-   > w~~~x>y  > w Ⅷ ", "want": ["__ @someone@amy@a- > w", [0, 0], true]},
+{"fn": "comment", "text": "a_@x__ https://a.b/c²³ ", "want": ["a_@x__", [0, 0], false]},
+{"fn": "comment", "text": "  > w ", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "__ aé@x", "want": ["__ aé@x", [0, 0], true]},
+{"fn": "comment", "text": "http://é@x``` (@ben) ", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": ":-1: ❤️a   @-x", "want": [":-1: ❤️a @-x", [1, 1], false]},
+{"fn": "comment", "text": ":+1: \n@a- http://  > w `x`https://a.b/c\n <!-- t --> http:// ❤️ 👍 ", "want": [":+1: @someone- http:// > w http:// ❤️ 👍", [3, 0], true]},
+{"fn": "comment", "text": "  > w`x` @org/team! __ \n Ⅷ@-x www.xok https://a.b/c ", "want": ["Ⅷ@-x", [0, 0], false]},
+{"fn": "comment", "text": "_@x ", "want": ["_@x", [0, 0], false]},
+{"fn": "comment", "text": "```____ @ben<!-- opena@b.c@a-❤️", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "code ``` :-1: \n> q__\n a@b.c:+1:  <!-- t -->²³ _@x", "want": ["code", [0, 0], true]},
+{"fn": "comment", "text": "__ :+1: :+1: ❤@@x _@x ❤ <!-- t --> @ben@amy ", "want": ["__ :+1: :+1: ❤@@x _@x ❤ @someone@amy", [4, 0], true]},
+{"fn": "comment", "text": "@ben@amy @@xa(@ben) www.x1 <!-- t --><!-- open²³ `x`x>y 👍 ", "want": ["@someone@amy @@xa(@someone)", [0, 0], true]},
+{"fn": "comment", "text": ":+1: :-1: ❤️www.x❤1``` a ok ", "want": [":+1: :-1: ❤️", [2, 1], false]},
+{"fn": "comment", "text": "@a- ❤ :+1:", "want": ["@someone- ❤ :+1:", [2, 0], true]},
+{"fn": "comment", "text": "@@x Ⅷ _@xok  <!-- open :-1: @org/team! :-1: é@x :tada::heart:", "want": ["@@x Ⅷ _@xok", [0, 0], true]},
+{"fn": "comment", "text": "@-x  _@x1 (@ben) a@b.c www.x a @org/team!@org/team! ❤", "want": ["@-x _@x1 (@someone) a@b.c a @someone!@someone! ❤", [1, 0], true]},
+{"fn": "comment", "text": "  1a@b.cx>y@a- @@x http://@@x ``` ", "want": ["1a@b.cx", [0, 0], true]},
+{"fn": "comment", "text": ":-1: ❤️ a:+1: (@ben) 👍@ben@amy~~~\n> q", "want": [":-1: ❤️ a:+1: (@someone) 👍@someone@amy", [3, 1], true]},
+{"fn": "comment", "text": "code ``` ", "want": ["code", [0, 0], true]},
+{"fn": "comment", "text": "@@x a ", "want": ["@@x a", [0, 0], false]},
+{"fn": "comment", "text": ":+1:a   <!-- open", "want": [":+1:a", [1, 0], false]},
+{"fn": "comment", "text": "@ben@amy(@ben):-1: :-1: `x`@org/team! @ben@amy ", "want": ["@someone@amy(@someone):-1: :-1: @someone! @someone@amy", [0, 2], true]},
+{"fn": "comment", "text": "👍@-x\n@benhttp://❤️a", "want": ["👍@-x @someone", [1, 0], true]},
+{"fn": "comment", "text": ":-1: @@x a www.x ²³ `x`", "want": [":-1: @@x a ²³", [0, 1], true]},
+{"fn": "comment", "text": "@a-@ben@amy <!-- t --> code ```   > w❤️", "want": ["@someone-@someone@amy code", [0, 0], true]},
+{"fn": "comment", "text": "x>y ", "want": ["x", [0, 0], false]},
+{"fn": "comment", "text": "ok   @benx>y \n> q <!-- t --> @ben\n code ```   ", "want": ["ok @someone code", [0, 0], true]},
+{"fn": "comment", "text": "\n❤️ @ben@amycode ```x>y❤http:// a@b.c ", "want": ["❤️ @someone@amycode", [1, 0], true]},
+{"fn": "comment", "text": "code ````x```` a@b.c a@b.c ", "want": ["code ` a@b.c a@b.c", [0, 0], true]},
+{"fn": "comment", "text": " :tada::heart: <!-- open https://a.b/c @@x a@b.c ", "want": [":tada::heart:", [2, 0], true]},
+{"fn": "comment", "text": "²³ \n> q aaa@b.cé@x ", "want": ["²³", [0, 0], true]},
+{"fn": "comment", "text": "@a- :-1: ❤ a Ⅷ :+1: @ben ", "want": ["@someone- :-1: ❤ a Ⅷ :+1: @someone", [2, 1], true]},
+{"fn": "comment", "text": "@ben@amyé@x", "want": ["@someone@amyé@x", [0, 0], true]},
+{"fn": "comment", "text": "www.x@ben @ben👍 ", "want": ["@someone👍", [1, 0], true]},
+{"fn": "comment", "text": "``` ", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "_@x~~~__ ok   > w   x>y<!-- open(@ben)", "want": ["_@x", [0, 0], false]},
+{"fn": "comment", "text": "²³@a-__ @ben@amy http:// :tada::heart:(@ben)a @a-1~~~ ❤️", "want": ["²³@a-__ @someone@amy http:// :tada::heart:(@someone)a @someone", [2, 0], true]},
+{"fn": "comment", "text": "\n :tada::heart:👍   https://a.b/c", "want": [":tada::heart:👍", [3, 0], true]},
+{"fn": "comment", "text": "(@ben) @org/team!a ", "want": ["(@someone) @someone!a", [0, 0], true]},
+{"fn": "comment", "text": "www.x @-x<!-- t -->  :+1:@a- @ben :+1::tada::heart:  \n> q ", "want": ["@-x :+1:@someone- @someone :+1::tada::heart:", [4, 0], true]},
+{"fn": "comment", "text": "ok", "want": ["ok", [0, 0], true]},
+{"fn": "comment", "text": "<!-- t --> code ```  > wcode ```@org/team!@org/team! @ben@amy__", "want": ["code @someone!@someone! @someone@amy__", [0, 0], true]},
+{"fn": "comment", "text": "👍 `x`@-x 1 `x`", "want": ["👍 @-x 1", [1, 0], false]},
+{"fn": "comment", "text": "(@ben)~~~oka \n> qa@b.c ❤️code ```@ben@amy <!-- open:-1: ", "want": ["(@someone)", [0, 0], true]},
+{"fn": "comment", "text": "é@x:tada::heart: @-x@ben@amy  `x`", "want": ["é@x:tada::heart: @-x@ben@amy", [2, 0], true]},
+{"fn": "comment", "text": "❤️ __ ❤️ ", "want": ["❤️ __ ❤️", [2, 0], false]},
+{"fn": "comment", "text": "_@x <!-- open ❤️@ben@amy @org/team! ❤️@ben@amya@b.c http://a ", "want": ["_@x", [0, 0], false]},
+{"fn": "comment", "text": "@-x @ben@amy:+1: `x` (@ben)Ⅷ http:// :tada::heart: Ⅷ@ben@amy @ben @org/team! ", "want": ["@-x @someone@amy:+1: (@someone)Ⅷ http:// :tada::heart: Ⅷ@ben@amy @someone @someone!", [3, 0], true]},
+{"fn": "comment", "text": "Ⅷ a@b.chttps://a.b/c http://https://a.b/c  > w 1", "want": ["Ⅷ a@b.c > w 1", [0, 0], false]},
+{"fn": "comment", "text": "``` \n ", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "@org/team! ok```x>y code ```__@-x :tada::heart:   > w   ", "want": ["@someone! ok __@-x :tada::heart: > w", [2, 0], true]},
+{"fn": "comment", "text": "\n \n> q (@ben) ", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "  ~~~1 \n@a- ❤ https://a.b/chttps://a.b/c@-x (@ben) ", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "👍 ❤   > wwww.x _@x ²³<!-- open @-x:-1: ```_@x❤️ ", "want": ["👍 ❤ > w _@x ²³", [2, 0], true]},
+{"fn": "comment", "text": "_@x (@ben)  :tada::heart: @org/team!", "want": ["_@x (@someone) :tada::heart: @someone!", [2, 0], true]},
+{"fn": "comment", "text": "@ben``` :+1:@-x 👍  ", "want": ["@someone", [0, 0], true]},
+{"fn": "comment", "text": "a@b.c __`x` https://a.b/c", "want": ["a@b.c __", [0, 0], false]},
+{"fn": "comment", "text": "x>y x>yé@x   > w __   > w ", "want": ["x", [0, 0], false]},
+{"fn": "comment", "text": "❤@ben@amy https://a.b/c", "want": ["❤@someone@amy", [1, 0], true]},
+{"fn": "comment", "text": "❤️ é@x@-x  code ```  http://:+1: :tada::heart: ", "want": ["❤️ é@x@-x code", [1, 0], true]},
+{"fn": "comment", "text": "<!-- t --> ``` (@ben) _@x`x` https://a.b/c(@ben) é@x\n", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "@org/team! <!-- t --> 1é@x@@x", "want": ["@someone! 1é@x@@x", [0, 0], true]},
+{"fn": "comment", "text": "a @ben❤  __@-x <!-- t -->__   ~~~é@xa@b.c ", "want": ["a @someone❤ __@-x __", [1, 0], true]},
+{"fn": "comment", "text": "@@x❤️ é@x  > w 👍 <!-- t --> code ``` ok", "want": ["@@x❤️ é@x > w 👍 code", [2, 0], true]},
+{"fn": "comment", "text": " code ```Ⅷ code ```@ben 1www.x   > w \n> q ❤️ Ⅷ ", "want": ["code @someone 1 > w", [0, 0], true]},
+{"fn": "comment", "text": "__ <!-- t -->Ⅷ  ²³👍 @@x", "want": ["__ Ⅷ ²³👍 @@x", [1, 0], true]},
+{"fn": "comment", "text": "```@ben@amy @@x ", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "<!-- t --> ❤️@a-²³ @benok1²³ Ⅷ ", "want": ["❤️@someone-²³ @someone²³ Ⅷ", [1, 0], true]},
+{"fn": "comment", "text": ":-1: code ``` 1 @ben   > w ok@org/team! :tada::heart: 1 @-x ", "want": [":-1: code", [0, 1], true]},
+{"fn": "comment", "text": "code ```  > w Ⅷ  > w x>y code ``` ", "want": ["code", [0, 0], true]},
+{"fn": "comment", "text": "1", "want": ["1", [0, 0], false]},
+{"fn": "comment", "text": "``` ❤️\n :+1:", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "a@b.c@a- 👍 a@b.c\n ok @-x@@xx>y ", "want": ["a@b.c@a- 👍 a@b.c ok @-x@@xx", [1, 0], true]},
+{"fn": "comment", "text": "a@b.c http:// é@x@@x https://a.b/c x>y_@x a@b.cx>y``` ", "want": ["a@b.c http:// é@x@@x x", [0, 0], true]},
+{"fn": "comment", "text": ":-1: ~~~:-1: ", "want": [":-1:", [0, 1], false]},
+{"fn": "comment", "text": "www.x1 @ben@amy_@x\n> q (@ben) ", "want": ["@someone@amy_@x", [0, 0], true]},
+{"fn": "comment", "text": "@ben@-x a__ `x`é@x", "want": ["@someone@-x a__ é@x", [0, 0], true]},
+{"fn": "comment", "text": " ~~~~~~@ben```\n> q   > wa❤️@@x❤ é@x ", "want": ["@someone", [0, 0], true]},
+{"fn": "comment", "text": "  ❤️_@x<!-- open", "want": ["❤️_@x", [1, 0], false]},
+{"fn": "comment", "text": "code ```👍é@x @org/team!   👍  ²³ok http://é@x 👍 ", "want": ["code", [0, 0], true]},
+{"fn": "comment", "text": "<!-- openhttp://\n> q @ben`x`  ok  > w", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "@a- __ a@b.c :+1: \nhttps://a.b/c a ", "want": ["@someone- __ a@b.c :+1: a", [1, 0], true]},
+{"fn": "comment", "text": "@-x<!-- t --> 1    > w _@x (@ben)x>yok ", "want": ["@-x 1 > w _@x (@someone)x", [0, 0], true]},
+{"fn": "comment", "text": "  __é@x :-1: ``` aa@ben(@ben) ", "want": ["__é@x :-1:", [0, 1], false]},
+{"fn": "comment", "text": "```👍__ ❤️@a-²³ok www.x :+1: ", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "é@x:+1:www.x code ``` @org/team! a a:-1: @org/team!@a-<!-- t -->https://a.b/c", "want": ["é@x:+1: code", [1, 0], true]},
+{"fn": "comment", "text": "(@ben)1@ben@amy 1 é@x:-1:   ", "want": ["(@someone)1@ben@amy 1 é@x:-1:", [0, 1], true]},
+{"fn": "comment", "text": "@-x @a-www.x Ⅷ ~~~ (@ben) (@ben) @benx>y \n", "want": ["@-x @someone- Ⅷ", [0, 0], true]},
+{"fn": "comment", "text": "@org/team!  ❤ <!-- t --> a@b.cok a \n> q   www.x", "want": ["@someone! ❤ a@b.cok a", [1, 0], true]},
+{"fn": "comment", "text": "x>y Ⅷ code ```:tada::heart:a@b.c <!-- open @ben@amy@org/team!okcode ``` _@x ", "want": ["x", [0, 0], false]},
+{"fn": "comment", "text": "(@ben)ok a👍 www.x ", "want": ["(@someone)ok a👍", [1, 0], true]},
+{"fn": "comment", "text": "~~~code ```@ben@amy x>y ", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "@@x   ok  👍__ ", "want": ["@@x ok 👍__", [1, 0], true]},
+{"fn": "comment", "text": "(@ben)@@x  ``` ", "want": ["(@someone)@@x", [0, 0], true]},
+{"fn": "comment", "text": "www.x@-x ❤️ok https://a.b/c<!-- t -->", "want": ["❤️ok", [1, 0], true]},
+{"fn": "comment", "text": ":tada::heart:❤️ x>y:+1: ❤️", "want": [":tada::heart:❤️ x", [3, 0], true]},
+{"fn": "comment", "text": "code ```@a-@org/team!\n> q @-x ok :tada::heart:  (@ben)<!-- open \n", "want": ["code", [0, 0], true]},
+{"fn": "comment", "text": "❤️@ben Ⅷ x>y http://_@xⅧ`x`http://```@-x  ", "want": ["❤️@someone Ⅷ x", [1, 0], true]},
+{"fn": "comment", "text": "  @org/team!__x>y(@ben) 1 x>y ", "want": ["@someone!__x", [0, 0], true]},
+{"fn": "comment", "text": "Ⅷwww.x```   a@ben@-x code ``` :-1: <!-- t -->  > w", "want": ["Ⅷ :-1: > w", [0, 1], false]},
+{"fn": "comment", "text": "@org/team! http:// <!-- open <!-- opena@b.c<!-- t -->  ", "want": ["@someone! http://", [0, 0], true]},
+{"fn": "comment", "text": "é@x`x` ", "want": ["é@x", [0, 0], false]},
+{"fn": "comment", "text": "Ⅷ:tada::heart: Ⅷ", "want": ["Ⅷ:tada::heart: Ⅷ", [2, 0], true]},
+{"fn": "comment", "text": "`x` ²³ @ben\n1", "want": ["²³ @someone 1", [0, 0], true]},
+{"fn": "comment", "text": "@org/team! __ __ (@ben)`x`  > w", "want": ["@someone! __ __ (@someone) > w", [0, 0], true]},
+{"fn": "comment", "text": "<!-- t -->  @ben ok❤️ @a-  ", "want": ["@someone ok❤️ @someone-", [1, 0], true]},
+{"fn": "comment", "text": "❤ a@b.ca@b.chttps://a.b/c ok  __", "want": ["❤ a@b.ca@b.c ok __", [1, 0], true]},
+{"fn": "comment", "text": "  <!-- open @a- ```@a- code ```1 @a-", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "\n\n> qé@x @@x@a- :tada::heart: a@b.c", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "\n> q:-1: @ben~~~a <!-- open 1 @-x code ``` ", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "https://a.b/c ", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "```www.x a \n> q https://a.b/c", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "@a- <!-- open:-1:", "want": ["@someone-", [0, 0], true]},
+{"fn": "comment", "text": "~~~ a@org/team! ", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "https://a.b/c\n> q @ben :-1: @a- \n> q https://a.b/ccode ``` @-x", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "❤️www.x a@-x_@x<!-- t -->   <!-- t --> a@b.c ", "want": ["❤️ a@-x_@x a@b.c", [1, 0], false]},
+{"fn": "comment", "text": "~~~:+1: @ben@amya@b.c\n ", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "http:// @ben@amy ²³<!-- t -->www.x http://1(@ben) @org/team!", "want": ["http:// @someone@amy ²³ @someone!", [0, 0], true]},
+{"fn": "comment", "text": "❤️ code ``` é@x ", "want": ["❤️ code", [1, 0], true]},
+{"fn": "comment", "text": "http://a  code ```www.x @org/team!_@x", "want": ["code", [0, 0], true]},
+{"fn": "comment", "text": "<!-- t --> Ⅷaa`x`__ `x`  > wⅧ ", "want": ["Ⅷaa __ > wⅧ", [0, 0], true]},
+{"fn": "comment", "text": "  code ```👍 :-1: é@x ok:-1: <!-- opené@x ```(@ben)", "want": ["code (@someone)", [0, 0], true]},
+{"fn": "comment", "text": "@ben@amy https://a.b/c ❤️ x>y   > w `x` code ```  ❤️ ", "want": ["@someone@amy ❤️ x", [1, 0], true]},
+{"fn": "comment", "text": "```@ben@amya@b.c \n code ```", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "```__²³", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": " :-1:~~~@a- :+1: \n> q ok²³ ", "want": [":-1:", [0, 1], false]},
+{"fn": "comment", "text": "ok __:-1: \n  > w ~~~<!-- t -->@@xokcode ``` 1  > w ", "want": ["ok __:-1:", [0, 1], true]},
+{"fn": "comment", "text": "_@x <!-- open@org/team! https://a.b/c @org/team!", "want": ["_@x", [0, 0], false]},
+{"fn": "comment", "text": "@org/team!1👍  <!-- open ", "want": ["@someone!1👍", [1, 0], true]},
+{"fn": "comment", "text": "1 :tada::heart: :tada::heart: ", "want": ["1 :tada::heart: :tada::heart:", [4, 0], true]},
+{"fn": "comment", "text": "\n <!-- t --><!-- open__https://a.b/c  http://", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "`x`~~~Ⅷwww.x __", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "x>y @a- ", "want": ["x", [0, 0], false]},
+{"fn": "comment", "text": ":+1:~~~²³ ❤️_@xⅧ", "want": [":+1:", [1, 0], false]},
+{"fn": "comment", "text": "<!-- open @@x\n __   > w code ```  é@x```:-1:@ben ", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "@a-", "want": ["@someone-", [0, 0], true]},
+{"fn": "comment", "text": "👍a ", "want": ["👍a", [1, 0], false]},
+{"fn": "comment", "text": "a@b.c   x>y1 ❤Ⅷ oké@x ~~~👍 ", "want": ["a@b.c x", [0, 0], false]},
+{"fn": "comment", "text": "@@x@@x²³ _@x@a- é@x@org/team!❤️\n ", "want": ["@@x@@x²³ _@x@a- é@x@org/team!❤️", [1, 0], true]},
+{"fn": "comment", "text": ":-1: @-x (@ben)a ", "want": [":-1: @-x (@someone)a", [0, 1], true]},
+{"fn": "comment", "text": ":-1: ", "want": [":-1:", [0, 1], false]},
+{"fn": "comment", "text": "<!-- t --> https://a.b/c``` @a-❤a@b.c", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "²³ @ben@amy@@x@ben@amy", "want": ["²³ @someone@amy@@x@ben@amy", [0, 0], true]},
+{"fn": "comment", "text": "https://a.b/c ", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": ":+1: 👍:-1:x>yhttps://a.b/c@ben@amy@@x ", "want": [":+1: 👍:-1:x", [2, 1], false]},
+{"fn": "comment", "text": "http:// _@x", "want": ["http:// _@x", [0, 0], true]},
+{"fn": "comment", "text": "❤️:-1: :-1: :tada::heart: x>y   ok ❤  > w @ben@amy a a", "want": ["❤️:-1: :-1: :tada::heart: x ok ❤ > w @someone@amy a a", [4, 2], true]},
+{"fn": "comment", "text": "___@x :tada::heart:~~~ a ", "want": ["___@x :tada::heart:", [2, 0], true]},
+{"fn": "comment", "text": "²³", "want": ["²³", [0, 0], true]},
+{"fn": "comment", "text": "ok @benwww.x@-x", "want": ["ok @someone", [0, 0], true]},
+{"fn": "comment", "text": "(@ben)❤️<!-- open :-1:Ⅷ  > w http:// ~~~ ", "want": ["(@someone)❤️", [1, 0], true]},
+{"fn": "comment", "text": "@ben @org/team!<!-- t --> \n> q", "want": ["@someone @someone!", [0, 0], true]},
+{"fn": "comment", "text": "@org/team!", "want": ["@someone!", [0, 0], true]},
+{"fn": "comment", "text": "@ben@amy   a Ⅷ `x`_@x <!-- open :-1: @-x  > w@org/team!", "want": ["@someone@amy a Ⅷ _@x", [0, 0], true]},
+{"fn": "comment", "text": "a@b.c _@x@ben@amy~~~", "want": ["a@b.c _@x@ben@amy", [0, 0], true]},
+{"fn": "comment", "text": "a @a- ~~~ é@x (@ben) _@x ~~~ :-1:  ", "want": ["a @someone- :-1:", [0, 1], true]},
+{"fn": "comment", "text": "http:// www.x @-x Ⅷ ", "want": ["http:// @-x Ⅷ", [0, 0], true]},
+{"fn": "comment", "text": ":+1: x>ywww.xhttps://a.b/c@org/team! www.x __❤ __@-x www.xhttps://a.b/c", "want": [":+1: x", [1, 0], false]},
+{"fn": "comment", "text": "👍\n@-x x>y`x` `x` http:// 1  ❤️ ~~~ (@ben) ", "want": ["👍 @-x x", [1, 0], false]},
+{"fn": "comment", "text": "``` ❤️ www.x `x` a@b.c@a- @org/team!", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "http://", "want": ["http://", [0, 0], true]},
+{"fn": "comment", "text": "❤️<!-- t -->  code ```", "want": ["❤️ code", [1, 0], true]},
+{"fn": "comment", "text": "  👍²³", "want": ["👍²³", [1, 0], true]},
+{"fn": "comment", "text": "ok ❤️1 ~~~a`x` ❤ ", "want": ["ok ❤️1", [1, 0], true]},
+{"fn": "comment", "text": "@-x https://a.b/c```", "want": ["@-x", [0, 0], false]},
+{"fn": "comment", "text": "code ```", "want": ["code", [0, 0], true]},
+{"fn": "comment", "text": "@@x``` ", "want": ["@@x", [0, 0], false]},
+{"fn": "comment", "text": "❤@org/team!²³ x>y:-1: _@x❤️", "want": ["❤@someone!²³ x", [1, 0], true]},
+{"fn": "comment", "text": "@org/team! \n 1 <!-- t -->ok code ``` :tada::heart:@ben@amy ", "want": ["@someone! 1 ok code", [0, 0], true]},
+{"fn": "comment", "text": "(@ben) :+1::-1: x>y\n> q❤️https://a.b/c ``` :-1:@ben@amy   ", "want": ["(@someone) :+1::-1: x", [1, 1], true]},
+{"fn": "comment", "text": "https://a.b/c ok a :tada::heart:é@x ²³  > w  ", "want": ["ok a :tada::heart:é@x ²³ > w", [2, 0], true]},
+{"fn": "comment", "text": " \n(@ben):-1:<!-- t --> Ⅷ ²³  ", "want": ["(@someone):-1: Ⅷ ²³", [0, 1], true]},
+{"fn": "comment", "text": "@a-@ben", "want": ["@someone-@someone", [0, 0], true]},
+{"fn": "comment", "text": "@a-_@x ok👍 ", "want": ["@someone-_@x ok👍", [1, 0], true]},
+{"fn": "comment", "text": "@org/team! Ⅷ@ben@amy `x` <!-- open ❤ www.x@a-   > w ", "want": ["@someone! Ⅷ@ben@amy", [0, 0], true]},
+{"fn": "comment", "text": " ²³ ", "want": ["²³", [0, 0], true]},
+{"fn": "comment", "text": "1https://a.b/c ❤️ ", "want": ["1 ❤️", [1, 0], false]},
+{"fn": "comment", "text": "@-xx>y", "want": ["@-xx", [0, 0], true]},
+{"fn": "comment", "text": ":tada::heart:", "want": [":tada::heart:", [2, 0], true]},
+{"fn": "comment", "text": ":-1: \n> q https://a.b/c www.x <!-- t -->@ben@amyhttp://:tada::heart: `x` ❤️ ", "want": [":-1:", [0, 1], false]},
+{"fn": "comment", "text": "👍❤❤️ `x` \n> q ", "want": ["👍❤❤️", [3, 0], false]},
+{"fn": "comment", "text": "@@x ²³Ⅷ 1@ben@ben@amy Ⅷ ❤ <!-- t --> <!-- openwww.x__ ", "want": ["@@x ²³Ⅷ 1@ben@ben@amy Ⅷ ❤", [1, 0], true]},
+{"fn": "comment", "text": "@ben@amy <!-- t -->❤️ <!-- open\n> q ", "want": ["@someone@amy ❤️", [1, 0], true]},
+{"fn": "comment", "text": "²³@a- www.x@-x   > w @@x ", "want": ["²³@a- > w @@x", [0, 0], true]},
+{"fn": "comment", "text": ":-1:a@b.c (@ben) ²³ __", "want": [":-1:a@b.c (@someone) ²³ __", [0, 1], true]},
+{"fn": "comment", "text": "❤ www.x :-1:@ben²³@org/team!   x>y ", "want": ["❤ :-1:@someone²³@org/team! x", [1, 1], true]},
+{"fn": "comment", "text": "a 👍  ", "want": ["a 👍", [1, 0], false]},
+{"fn": "comment", "text": "www.x<!-- open <!-- t --> :-1: @ben@amy <!-- open @ben ", "want": [":-1: @someone@amy", [0, 1], true]},
+{"fn": "comment", "text": ":+1: @ben@amy :tada::heart: \n ", "want": [":+1: @someone@amy :tada::heart:", [3, 0], true]},
+{"fn": "comment", "text": "@-xhttp://1 x>y   > wok  ²³ ", "want": ["@-x x", [0, 0], false]},
+{"fn": "comment", "text": "<!-- t --> :tada::heart: @@x :tada::heart:  \n> q@org/team! `x` http://@-x ", "want": [":tada::heart: @@x :tada::heart:", [4, 0], true]},
+{"fn": "comment", "text": "```❤️❤ @org/team! Ⅷ \n> qwww.x  @benhttps://a.b/c ", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": " @ben❤️ www.x  `x` <!-- open __ ²³ :-1:", "want": ["@someone❤️", [1, 0], true]},
+{"fn": "comment", "text": "ok ²³ https://a.b/c@ben <!-- open <!-- open <!-- opena\n\n x>y _@x", "want": ["ok ²³", [0, 0], true]},
+{"fn": "comment", "text": "1   ``` code ```❤ _@x ~~~ @-x@org/team! ❤️ a ", "want": ["1 ❤ _@x", [1, 0], false]},
+{"fn": "comment", "text": "a@b.c @-x _@x   @-x@a-code ```@@x<!-- t -->\n <!-- t --> :tada::heart: ", "want": ["a@b.c @-x _@x @-x@a-code", [0, 0], true]},
+{"fn": "comment", "text": "www.x ", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "_@x ", "want": ["_@x", [0, 0], false]},
+{"fn": "comment", "text": "~~~ <!-- openhttp://x>y1é@x 1 ❤️ ", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "```Ⅷ ❤️__   www.x👍 _@xhttp:// :+1: http:// ", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "https://a.b/c", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "<!-- open<!-- t --> @@x  a _@x  https://a.b/c", "want": ["@@x a _@x", [0, 0], false]},
+{"fn": "comment", "text": "_@x❤:-1:(@ben):+1:", "want": ["_@x❤:-1:(@someone):+1:", [2, 1], true]},
+{"fn": "comment", "text": "~~~ @-x<!-- t --> :-1: @org/team!     _@x❤️\n> q  www.x ", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "<!-- open@a-   a", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "~~~  <!-- open @ben", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "  > w a(@ben)   x>yok  > w@-x @a-:-1: @ben👍", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "x>yhttps://a.b/c~~~ _@x@-x 👍 www.x :tada::heart: https://a.b/c ", "want": ["x", [0, 0], false]},
+{"fn": "comment", "text": " ", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "a @ben❤ \n", "want": ["a @someone❤", [1, 0], true]},
+{"fn": "comment", "text": "http:// @a- 👍@a-www.x x>y ", "want": ["http:// @someone- 👍@someone- x", [1, 0], true]},
+{"fn": "comment", "text": "__\n> q ", "want": ["__", [0, 0], false]},
+{"fn": "comment", "text": "(@ben)@@x", "want": ["(@someone)@@x", [0, 0], true]},
+{"fn": "comment", "text": "é@x code ``` ❤ @-x @benx>y code ```https://a.b/c <!-- open  ok ", "want": ["é@x code", [0, 0], true]},
+{"fn": "comment", "text": "`x``x`http://http://👍 ", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "code ``` 1 <!-- t -->x>y ²³a@b.c _@x https://a.b/c@ben", "want": ["code", [0, 0], true]},
+{"fn": "comment", "text": "`x``x` ~~~@ben\n", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "__ <!-- t --> ", "want": ["__", [0, 0], false]},
+{"fn": "comment", "text": "a :-1:(@ben) é@xhttp://``` @-x code ``` :-1: x>y ²³", "want": ["a :-1:(@someone) é@xhttp:// :-1: x", [0, 2], true]},
+{"fn": "comment", "text": "a@b.cⅧcode ``` ```__ ``` @ben@@x (@ben)www.x_@x\n> q ", "want": ["a@b.cⅧcode __", [0, 0], true]},
+{"fn": "comment", "text": ":tada::heart:\n (@ben) ❤️:-1: ", "want": [":tada::heart: (@someone) ❤️:-1:", [3, 1], true]},
+{"fn": "comment", "text": ":tada::heart: ~~~``` é@x", "want": [":tada::heart:", [2, 0], true]},
+{"fn": "comment", "text": "www.x@@x \n> qa\n_@x\n> q(@ben) ❤️ ❤️\n> q", "want": ["_@x", [0, 0], false]},
+{"fn": "comment", "text": "okhttps://a.b/c(@ben)👍 \n> q     > w²³ ❤️👍 ", "want": ["ok", [0, 0], true]},
+{"fn": "comment", "text": "1:+1:~~~Ⅷ ok ❤code ``` \n> q@ben@amy \n> q ", "want": ["1:+1:", [1, 0], false]},
+{"fn": "comment", "text": "Ⅷ@@x<!-- t -->_@x_@x (@ben)ok @-x@ben@amy  <!-- t -->", "want": ["Ⅷ@@x _@x_@x (@someone)ok @-x@ben@amy", [0, 0], true]},
+{"fn": "comment", "text": "code ```@a-", "want": ["code", [0, 0], true]},
+{"fn": "comment", "text": "é@x@@x❤️ <!-- open Ⅷ", "want": ["é@x@@x❤️", [1, 0], false]},
+{"fn": "comment", "text": "@ben`x`👍 @ben   @-xwww.x", "want": ["@someone 👍 @someone @-x", [1, 0], true]},
+{"fn": "comment", "text": "x>ywww.x   @@xhttps://a.b/c👍1:+1: ❤️ www.x", "want": ["x", [0, 0], false]},
+{"fn": "comment", "text": "a<!-- open http:// <!-- t -->  é@x <!-- t --> ", "want": ["a é@x", [0, 0], false]},
+{"fn": "comment", "text": "1:-1: ", "want": ["1:-1:", [0, 1], false]},
+{"fn": "comment", "text": "<!-- open:-1: (@ben)(@ben)  > w ", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "`x`:-1:❤ok _@xx>yx>y  @ben code ``` :+1:", "want": [":-1:❤ok _@xx", [1, 1], true]},
+{"fn": "comment", "text": "@a-  ~~~👍_@x  __ _@x https://a.b/c <!-- t --> ", "want": ["@someone-", [0, 0], true]},
+{"fn": "comment", "text": "~~~ ²³é@x www.x   > w :-1: a ", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "~~~okhttp://``` 👍 ", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "@ben@amy ", "want": ["@someone@amy", [0, 0], true]},
+{"fn": "comment", "text": "a@b.c@@x `x`__http:// ok @ben:-1: Ⅷ ", "want": ["a@b.c@@x __http:// ok @someone:-1: Ⅷ", [0, 1], true]},
+{"fn": "comment", "text": "www.x ", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "@ben__ Ⅷ   👍code ```:tada::heart: 11", "want": ["@someone__ Ⅷ 👍code", [1, 0], true]},
+{"fn": "comment", "text": "@a- @ben <!-- open 1 @a-www.x \n ❤️ ", "want": ["@someone- @someone", [0, 0], true]},
+{"fn": "comment", "text": "<!-- open `x`x>y❤ 1(@ben) x>y ", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "²³a @a-   > w code ``` :tada::heart: @ben @org/team! ", "want": ["²³a @someone- > w code", [0, 0], true]},
+{"fn": "comment", "text": "`x`", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "❤️ _@x \n> q<!-- t --> __\n :tada::heart: ", "want": ["❤️ _@x :tada::heart:", [3, 0], true]},
+{"fn": "comment", "text": "❤ ", "want": ["❤", [1, 0], false]},
+{"fn": "comment", "text": "  @@x @ben", "want": ["@@x @someone", [0, 0], true]},
+{"fn": "comment", "text": "é@x @ben@amy ", "want": ["é@x @someone@amy", [0, 0], true]},
+{"fn": "comment", "text": "@org/team! _@xok_@x❤️<!-- open `x`ok (@ben)a ~~~ \n> q ", "want": ["@someone! _@xok_@x❤️", [1, 0], true]},
+{"fn": "comment", "text": "  ~~~ (@ben)   > w `x`http:// ❤️👍 ❤️:-1:@-x ", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "__ :tada::heart: @ben @@x ❤️❤ ❤️a❤ https://a.b/c~~~ ", "want": ["__ :tada::heart: @someone @@x ❤️❤ ❤️a❤", [6, 0], true]},
+{"fn": "comment", "text": "<!-- t -->", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "(@ben)   <!-- open ", "want": ["(@someone)", [0, 0], true]},
+{"fn": "comment", "text": "https://a.b/cwww.x @org/team! :tada::heart:``````x>y ", "want": ["@someone! :tada::heart: x", [2, 0], true]},
+{"fn": "comment", "text": "❤️ ²³Ⅷhttps://a.b/c²³ https://a.b/cx>y👍www.x _@x", "want": ["❤️ ²³Ⅷ", [1, 0], true]},
+{"fn": "comment", "text": "a@b.c<!-- open http://ok@org/team! ", "want": ["a@b.c", [0, 0], false]},
+{"fn": "comment", "text": "Ⅷ__ a@b.c:tada::heart:   \n_@x Ⅷ   > w 👍 _@x", "want": ["Ⅷ__ a@b.c:tada::heart: _@x Ⅷ > w 👍 _@x", [3, 0], true]},
+{"fn": "comment", "text": "  > w ²³```http://:-1: a@b.c ok Ⅷ www.x<!-- open ", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": ":tada::heart:👍 a@b.c_@x`x`❤️ `x` @a- \n(@ben) ", "want": [":tada::heart:👍 a@b.c_@x ❤️ @someone- (@someone)", [4, 0], true]},
+{"fn": "comment", "text": "_@x```@@xx>y@ben@amy `x`x>ya@b.c👍ok www.x ", "want": ["_@x", [0, 0], false]},
+{"fn": "comment", "text": "@a-<!-- opené@xx>y x>y 👍", "want": ["@someone-", [0, 0], true]},
+{"fn": "comment", "text": "x>y\n> q ", "want": ["x", [0, 0], false]},
+{"fn": "comment", "text": "\n_@x @-x  <!-- open<!-- t --> ~~~x>y ", "want": ["_@x @-x", [0, 0], false]},
+{"fn": "comment", "text": "okⅧ", "want": ["okⅧ", [0, 0], true]},
+{"fn": "comment", "text": "\n> q:-1:  > w", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "<!-- t -->__  https://a.b/c http:// 1", "want": ["__ http:// 1", [0, 0], true]},
+{"fn": "comment", "text": ":tada::heart: a@b.c ", "want": [":tada::heart: a@b.c", [2, 0], true]},
+{"fn": "comment", "text": "~~~     > whttp://  é@x @-x __", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "\n code ```okhttp://@a-(@ben) www.x ", "want": ["code", [0, 0], true]},
+{"fn": "comment", "text": "<!-- t --> :-1:é@x  (@ben) @org/team!\n> q@a- ", "want": [":-1:é@x (@someone) @someone!", [0, 1], true]},
+{"fn": "comment", "text": "<!-- open`x` @a- :tada::heart: \nx>ycode ```a ``` (@ben)~~~ @org/team!", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "www.x Ⅷ  ²³``` ", "want": ["Ⅷ ²³", [0, 0], true]},
+{"fn": "comment", "text": " a <!-- open code ```_@x@-x~~~ http:// ", "want": ["a", [0, 0], false]},
+{"fn": "comment", "text": "__❤@org/team!```__<!-- opena ", "want": ["__❤@someone!", [1, 0], true]},
+{"fn": "comment", "text": "@@xx>y@@x", "want": ["@@xx", [0, 0], true]},
+{"fn": "comment", "text": " (@ben)   > w www.x x>y é@x``` @-x ", "want": ["(@someone) > w x", [0, 0], true]},
+{"fn": "comment", "text": "\n@@x `x` @ben@amy\n> q:+1: ❤ ``` ❤️@@x\n> q ", "want": ["@@x @someone@amy", [0, 0], true]},
+{"fn": "comment", "text": "❤@org/team!a @a-<!-- open<!-- t --> _@x\n (@ben) Ⅷ ", "want": ["❤@someone!a @someone- _@x (@someone) Ⅷ", [1, 0], true]},
+{"fn": "comment", "text": "\n ", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "a code ``` @@x code ```<!-- t -->ok ", "want": ["a code ok", [0, 0], true]},
+{"fn": "comment", "text": "  `x` ", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "@@xcode ``` `x` ~~~²³acode ```:tada::heart:a ", "want": ["@@xcode :tada::heart:a", [2, 0], true]},
+{"fn": "comment", "text": "é@x ", "want": ["é@x", [0, 0], false]},
+{"fn": "comment", "text": "a é@x 1x>y(@ben)  ", "want": ["a é@x 1x", [0, 0], false]},
+{"fn": "comment", "text": "1 x>y ", "want": ["1 x", [0, 0], false]},
+{"fn": "comment", "text": "❤️ code ```   > w (@ben)a x>y @-x é@x   > w ", "want": ["❤️ code", [1, 0], true]},
+{"fn": "comment", "text": "a@b.c", "want": ["a@b.c", [0, 0], false]},
+{"fn": "comment", "text": "  `x` `x` http:// ```:+1: é@x@@x ", "want": ["http://", [0, 0], true]},
+{"fn": "comment", "text": "@ben__ ", "want": ["@someone__", [0, 0], true]},
+{"fn": "comment", "text": "@ben :+1:@-x ❤ \n  @-x     <!-- open www.x", "want": ["@someone :+1:@-x ❤ @-x", [2, 0], true]},
+{"fn": "comment", "text": "_@x\n> q@ben@amy `x`a 👍❤", "want": ["_@x", [0, 0], false]},
+{"fn": "comment", "text": "_@x (@ben) ~~~ ```@ben@amy \n> qé@x :tada::heart:é@x~~~   x>y", "want": ["_@x (@someone) x", [0, 0], true]},
+{"fn": "comment", "text": "\n> q code ```~~~ ok :+1:\n> q   ", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "<!-- t --> ``` :+1:", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": ":-1: <!-- t --> Ⅷ:+1:", "want": [":-1: Ⅷ:+1:", [1, 1], false]},
+{"fn": "comment", "text": "\n> q ²³ \n https://a.b/cwww.x_@x_@x <!-- opené@x@a- ", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "\n@@x@ben@amy<!-- open _@x❤️ a\n> q @ben@amy\n> q:-1: _@x ", "want": ["@@x@ben@amy", [0, 0], true]},
+{"fn": "comment", "text": "(@ben)a@b.cx>y@org/team! `x` ", "want": ["(@someone)a@b.cx", [0, 0], true]},
+{"fn": "comment", "text": "\n> q @org/team!é@x `x`  x>y :tada::heart: a 1 ²³", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": ":-1:é@x __ x>y Ⅷ\n> q", "want": [":-1:é@x __ x", [0, 1], false]},
+{"fn": "comment", "text": "Ⅷ <!-- t -->👍  :+1:  > w~~~ __ ", "want": ["Ⅷ 👍 :+1: > w", [2, 0], false]},
+{"fn": "comment", "text": ":+1: ⅧⅧ❤@@x   @org/team!  www.x ", "want": [":+1: ⅧⅧ❤@@x @someone!", [2, 0], true]},
+{"fn": "comment", "text": "\n> q@ben@amyⅧacode ```@a- \n> q  ", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "Ⅷ é@x a :-1:ok ", "want": ["Ⅷ é@x a :-1:ok", [0, 1], true]},
+{"fn": "comment", "text": " ", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "\n> qⅧ1 :+1: @org/team!\n> q", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "__ <!-- t -->❤️", "want": ["__ ❤️", [1, 0], false]},
+{"fn": "comment", "text": "(@ben) @ben", "want": ["(@someone) @someone", [0, 0], true]},
+{"fn": "comment", "text": ":+1: a", "want": [":+1: a", [1, 0], false]},
+{"fn": "comment", "text": "~~~ (@ben) ²³1 Ⅷ (@ben)<!-- t --> http://❤️ 👍", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "<!-- open ok   > wé@x²³ <!-- open @a-@ben@amy @a-https://a.b/c ", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "❤️ _@xa@b.c", "want": ["❤️ _@xa@b.c", [1, 0], true]},
+{"fn": "comment", "text": "@ben@amy @@x x>y  1ok ", "want": ["@someone@amy @@x x", [0, 0], true]},
+{"fn": "comment", "text": "@a- (@ben) @@x_@xhttp:// \n> q ❤️`x` ", "want": ["@someone- (@someone) @@x_@xhttp://", [0, 0], true]},
+{"fn": "comment", "text": "1 é@x _@x @ben :-1: code ```__@ben@amywww.x@ben   > w @org/team!", "want": ["1 é@x _@x @someone :-1: code", [0, 1], true]},
+{"fn": "comment", "text": "@org/team!a <!-- open@org/team!www.x", "want": ["@someone!a", [0, 0], true]},
+{"fn": "comment", "text": "ok²³@ben ", "want": ["ok²³@ben", [0, 0], true]},
+{"fn": "comment", "text": "http:// @@x a@b.c:tada::heart: ❤", "want": ["http:// @@x a@b.c:tada::heart: ❤", [3, 0], true]},
+{"fn": "comment", "text": "1 ❤ a@b.c@-xok❤   ", "want": ["1 ❤ a@b.c@-xok❤", [2, 0], true]},
+{"fn": "comment", "text": " ²³ @ben  > w ", "want": ["²³ @someone > w", [0, 0], true]},
+{"fn": "comment", "text": "x>y  > w\n> q @org/team!❤️ :tada::heart:``` a  :tada::heart:", "want": ["x", [0, 0], false]},
+{"fn": "comment", "text": "\n> q  ok 👍  é@x ", "want": ["é@x", [0, 0], false]},
+{"fn": "comment", "text": "  http:// http:// :+1: 👍      > w ~~~ ", "want": ["http:// http:// :+1: 👍", [2, 0], true]},
+{"fn": "comment", "text": "\n> q (@ben):+1:❤ https://a.b/c ❤ <!-- open https://a.b/c `x` (@ben)`x` ", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "@ben @a- Ⅷ _@x ~~~ _@xwww.x\n@-x@ben @-x ", "want": ["@someone @someone- Ⅷ _@x", [0, 0], true]},
+{"fn": "comment", "text": "(@ben) :tada::heart: __", "want": ["(@someone) :tada::heart: __", [2, 0], true]},
+{"fn": "comment", "text": "a1 :-1: ", "want": ["a1 :-1:", [0, 1], false]},
+{"fn": "comment", "text": "  \n> q <!-- open@-x", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "  x>y_@x```", "want": ["x", [0, 0], false]},
+{"fn": "comment", "text": "❤ @-xokhttp:// @ben@amy:-1: @org/team! ", "want": ["❤ @-xokhttp:// @someone@amy:-1: @someone!", [1, 1], true]},
+{"fn": "comment", "text": "  ", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "~~~ a~~~:+1: @org/team!:tada::heart:  @-x<!-- open ```", "want": [":+1: @someone!:tada::heart: @-x", [3, 0], true]},
+{"fn": "comment", "text": "`x`  :+1: ", "want": [":+1:", [1, 0], false]},
+{"fn": "comment", "text": "é@x<!-- t -->code ```~~~:-1:❤️ :+1: ²³❤@-x ", "want": ["é@x code", [0, 0], true]},
+{"fn": "comment", "text": "``` x>y é@x@org/team!@org/team! ", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "é@x:+1:@ben@amy \n@-x~~~ :+1:", "want": ["é@x:+1:@someone@amy @-x", [1, 0], true]},
+{"fn": "comment", "text": "1   > w:+1: ²³x>y@-x   > w `x` ", "want": ["1 > w:+1: ²³x", [1, 0], true]},
+{"fn": "comment", "text": "_@x \n:-1:@ben@amy <!-- open 👍 @@x<!-- open ", "want": ["_@x :-1:@someone@amy", [0, 1], true]},
+{"fn": "comment", "text": "@org/team! é@x @a-", "want": ["@someone! é@x @someone-", [0, 0], true]},
+{"fn": "comment", "text": "a@a-   <!-- t -->code ``` 👍 👍(@ben)``` ", "want": ["a@a- code", [0, 0], true]},
+{"fn": "comment", "text": ":tada::heart:@@x@ben@amyx>yé@xx>y 👍 @ben @a-~~~ ", "want": [":tada::heart:@@x@ben@amyx", [2, 0], true]},
+{"fn": "comment", "text": "~~~:-1:@ben\n> q a@b.c❤ ", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "@@xé@x https://a.b/c \n> q \n  > w ~~~ http://ok é@x <!-- t --> ", "want": ["@@xé@x", [0, 0], true]},
+{"fn": "comment", "text": "a@b.c__²³ _@x \n 👍\n", "want": ["a@b.c__²³ _@x 👍", [1, 0], true]},
+{"fn": "comment", "text": "https://a.b/c     ", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "  > w   > w\n> q \n> q__\n> q _@x²³ ", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "http://❤️", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "http:// __", "want": ["http:// __", [0, 0], true]},
+{"fn": "comment", "text": "code ```a ²³ https://a.b/c❤ 1:-1: 1 __ @ben@amy ", "want": ["code", [0, 0], true]},
+{"fn": "comment", "text": "www.xa@a- \n> q   > w @ben<!-- open é@x  > w   > wa ", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "http://²³", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "  `x` _@x ❤@-x \n> q ```", "want": ["_@x ❤@-x", [1, 0], false]},
+{"fn": "comment", "text": "x>y <!-- open @org/team!a@b.c http://Ⅷhttp:// ❤x>y Ⅷ", "want": ["x", [0, 0], false]},
+{"fn": "comment", "text": "_@x @a-  @org/team!", "want": ["_@x @someone- @someone!", [0, 0], true]},
+{"fn": "comment", "text": ":tada::heart:👍 1 @ben@amy@@xx>y 👍 ", "want": [":tada::heart:👍 1 @someone@amy@@xx", [3, 0], true]},
+{"fn": "comment", "text": "👍 @a-:tada::heart:code ``` Ⅷ ❤️ \n a@b.c @a-:+1:@@x ", "want": ["👍 @someone-:tada::heart:code", [3, 0], true]},
+{"fn": "comment", "text": "<!-- open   > w", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "~~~:+1: ❤️ 👍 `x` \na  ❤ ~~~", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "\n> q<!-- t --> a a", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "  > wé@x👍 <!-- open:-1: (@ben) ok(@ben)❤__ @-x", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "❤  ❤️❤", "want": ["❤ ❤️❤", [3, 0], false]},
+{"fn": "comment", "text": "__ 👍", "want": ["__ 👍", [1, 0], false]},
+{"fn": "comment", "text": "²³\n:tada::heart: http:// 1", "want": ["²³ :tada::heart: http:// 1", [2, 0], true]},
+{"fn": "comment", "text": "\n❤️ <!-- open", "want": ["❤️", [1, 0], false]},
+{"fn": "comment", "text": "@ben@org/team!Ⅷ  > wⅧ _@x code ```a@b.c<!-- t --> ", "want": ["@someone@org/team!Ⅷ > wⅧ _@x code", [0, 0], true]},
+{"fn": "comment", "text": "a  <!-- t --> https://a.b/c ", "want": ["a", [0, 0], false]},
+{"fn": "comment", "text": "❤️ ``` \n> q  ", "want": ["❤️", [1, 0], false]},
+{"fn": "comment", "text": "www.xaa~~~\n <!-- t -->", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "❤️ @@x a@b.c a@b.c<!-- t -->  ", "want": ["❤️ @@x a@b.c a@b.c", [1, 0], false]},
+{"fn": "comment", "text": ":tada::heart: Ⅷ", "want": [":tada::heart: Ⅷ", [2, 0], true]},
+{"fn": "comment", "text": "<!-- open@org/team! <!-- t --> :-1: __ @-x a ", "want": [":-1: __ @-x a", [0, 1], false]},
+{"fn": "comment", "text": "code ``` ", "want": ["code", [0, 0], true]},
+{"fn": "comment", "text": "_@x:+1: 1 x>y @-x ", "want": ["_@x:+1: 1 x", [1, 0], false]},
+{"fn": "comment", "text": "http://   @-x²³1", "want": ["http:// @-x²³1", [0, 0], true]},
+{"fn": "comment", "text": "http:// ", "want": ["http://", [0, 0], true]},
+{"fn": "comment", "text": "\n> q1 ~~~ `x` code ```@-x :tada::heart:www.x @ben@amy", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "❤️❤~~~é@x (@ben) 👍a http://", "want": ["❤️❤", [2, 0], false]},
+{"fn": "comment", "text": "Ⅷ1 ❤ ", "want": ["Ⅷ1 ❤", [1, 0], false]},
+{"fn": "comment", "text": "_@xwww.x\n> qhttp:// https://a.b/c __@-x  ", "want": ["_@x", [0, 0], false]},
+{"fn": "comment", "text": "@a-code ```  code ``` @ben@amy@ben@amyawww.x ok @-x@-x", "want": ["@someone @someone@amy@ben@amya ok @-x@-x", [0, 0], true]},
+{"fn": "comment", "text": "a@b.c<!-- t -->(@ben)@ben(@ben) ~~~@@x    <!-- t -->", "want": ["a@b.c (@someone)@someone(@someone)", [0, 0], true]},
+{"fn": "comment", "text": ":+1:<!-- t -->  :tada::heart:é@x", "want": [":+1: :tada::heart:é@x", [3, 0], true]},
+{"fn": "comment", "text": "²³", "want": ["²³", [0, 0], true]},
+{"fn": "comment", "text": "é@x ", "want": ["é@x", [0, 0], false]},
+{"fn": "comment", "text": ":+1:```  <!-- open❤@a-@ben@amy@a-", "want": [":+1:", [1, 0], false]},
+{"fn": "comment", "text": "__ x>y@-x:+1:@@x @ben\n:-1: ²³@a-ok ", "want": ["__ x :-1: ²³@a-ok", [0, 1], true]},
+{"fn": "comment", "text": "@-x `x`@@x@-x@ben@amy ²³ <!-- open a@b.c  > w  ", "want": ["@-x @@x@-x@ben@amy ²³", [0, 0], true]},
+{"fn": "comment", "text": "👍 ``` 👍@a-", "want": ["👍", [1, 0], false]},
+{"fn": "comment", "text": "@@x👍 code ```_@x __ a@b.c   > w :+1:https://a.b/c", "want": ["@@x👍 code", [1, 0], true]},
+{"fn": "comment", "text": "~~~https://a.b/c ", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "Ⅷ👍 @@x❤️ ", "want": ["Ⅷ👍 @@x❤️", [2, 0], false]},
+{"fn": "comment", "text": "❤️  > w @@xⅧ   ", "want": ["❤️ > w @@xⅧ", [1, 0], true]},
+{"fn": "comment", "text": "<!-- open a @a- <!-- open:-1:```_@x@org/team!  ²³ @org/team!", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "``` ", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "a@b.c@org/team! \n> q", "want": ["a@b.c@org/team!", [0, 0], true]},
+{"fn": "comment", "text": "  > w _@x❤ ``` code ```  ", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": ":-1:__ ok", "want": [":-1:__ ok", [0, 1], true]},
+{"fn": "comment", "text": "(@ben)  > w👍 :tada::heart: ", "want": ["(@someone) > w👍 :tada::heart:", [3, 0], true]},
+{"fn": "comment", "text": "👍 :tada::heart: @a- \n> q \n> q  > w <!-- t -->❤️ @org/team! :-1: ", "want": ["👍 :tada::heart: @someone-", [3, 0], true]},
+{"fn": "comment", "text": "__ :-1: \n> q a `x`", "want": ["__ :-1:", [0, 1], false]},
+{"fn": "comment", "text": "👍https://a.b/c 👍 ", "want": ["👍 👍", [2, 0], false]},
+{"fn": "comment", "text": "@org/team!__ \n a Ⅷ ok<!-- open www.x ", "want": ["@someone!__ a Ⅷ ok", [0, 0], true]},
+{"fn": "comment", "text": "@a- 👍x>y@-xa@b.c❤ _@x _@x", "want": ["@someone- 👍x", [1, 0], true]},
+{"fn": "comment", "text": "<!-- t -->https://a.b/c~~~www.x aa :+1:", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "__ ", "want": ["__", [0, 0], false]},
+{"fn": "comment", "text": "<!-- t -->:tada::heart:@ben ❤️ @ben   code ``` \n> q www.x _@x<!-- t -->  ", "want": [":tada::heart:@someone ❤️ @someone code", [3, 0], true]},
+{"fn": "comment", "text": "@a- `x` @org/team! ahttp:// https://a.b/c@-xa a@b.ca @org/team! é@x", "want": ["@someone- @someone! ahttp:// a@b.ca @someone! é@x", [0, 0], true]},
+{"fn": "comment", "text": ":-1:\n> q ❤️ https://a.b/c ", "want": [":-1:", [0, 1], false]},
+{"fn": "comment", "text": "a `x` :+1: ```²³ ok ", "want": ["a :+1:", [1, 0], false]},
+{"fn": "comment", "text": "@org/team! ", "want": ["@someone!", [0, 0], true]},
+{"fn": "comment", "text": ":tada::heart:²³ ", "want": [":tada::heart:²³", [2, 0], true]},
+{"fn": "comment", "text": ":-1: 👍:tada::heart:   x>y \n> q👍 Ⅷwww.x``` code ```", "want": [":-1: 👍:tada::heart: x", [3, 1], true]},
+{"fn": "comment", "text": "__❤@ben@amy Ⅷ", "want": ["__❤@someone@amy Ⅷ", [1, 0], true]},
+{"fn": "comment", "text": "❤️  ~~~~~~ 👍 ❤️www.x @a- a @a- ", "want": ["❤️ 👍 ❤️ @someone- a @someone-", [3, 0], true]},
+{"fn": "comment", "text": "~~~ @org/team! ~~~ ok__<!-- t --> www.x ❤️  @ben:tada::heart: :+1:", "want": ["ok__ ❤️ @someone:tada::heart: :+1:", [4, 0], true]},
+{"fn": "comment", "text": "\n<!-- t --> :tada::heart: Ⅷ ", "want": [":tada::heart: Ⅷ", [2, 0], true]},
+{"fn": "comment", "text": "@org/team!@ben http://a@b.c :tada::heart: :tada::heart:👍 ``` @a-²³", "want": ["@someone!@someone :tada::heart: :tada::heart:👍", [5, 0], true]},
+{"fn": "comment", "text": "@@x²³ code ``` ❤  ", "want": ["@@x²³ code", [0, 0], true]},
+{"fn": "comment", "text": "<!-- t --> (@ben) 1 ``` ", "want": ["(@someone) 1", [0, 0], true]},
+{"fn": "comment", "text": "`x`@org/team!1 ", "want": ["@someone!1", [0, 0], true]},
+{"fn": "comment", "text": "\n> qé@x é@x@ben www.xhttps://a.b/c \n> q", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "https://a.b/c www.x `x`   > w:+1: @org/team!_@x@a-", "want": ["> w:+1: @someone!_@x@a-", [1, 0], true]},
+{"fn": "comment", "text": "²³@-x    > w @ben@amy (@ben) \n> q", "want": ["²³@-x", [0, 0], true]},
+{"fn": "comment", "text": "@ben ~~~ okhttp://`x`   > whttps://a.b/c @ben  ❤️x>y 👍 ", "want": ["@someone", [0, 0], true]},
+{"fn": "comment", "text": "  @@x ❤<!-- open   @@x_@x x>ya@b.cé@x\n @@x", "want": ["@@x ❤", [1, 0], false]},
+{"fn": "comment", "text": "❤️  > w http:// ~~~  > w\n> q http://", "want": ["❤️ > w http://", [1, 0], true]},
+{"fn": "comment", "text": "1okhttps://a.b/c\n> q <!-- t --> 👍 ~~~ ", "want": ["1ok", [0, 0], true]},
+{"fn": "comment", "text": "`x`  ", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "❤️ (@ben)    x>y❤️ ", "want": ["❤️ (@someone) x", [1, 0], true]},
+{"fn": "comment", "text": "\n @org/team! http://❤️~~~ \n```@ben~~~:-1: a@b.c @ben", "want": ["@someone! :-1: a@b.c @someone", [0, 1], true]},
+{"fn": "comment", "text": "❤️ é@x __é@x(@ben)<!-- open  <!-- open _@x www.x<!-- open ", "want": ["❤️ é@x __é@x(@someone)", [1, 0], true]},
+{"fn": "comment", "text": "```1   ❤️@org/team! <!-- open é@x👍@-x 1", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "1_@x (@ben) @ben@amy ~~~ ", "want": ["1_@x (@someone) @someone@amy", [0, 0], true]},
+{"fn": "comment", "text": "a ", "want": ["a", [0, 0], false]},
+{"fn": "comment", "text": ":-1:  ```a _@x@org/team! ", "want": [":-1:", [0, 1], false]},
+{"fn": "comment", "text": "code ```x>y ``` www.xok \n", "want": ["code", [0, 0], true]},
+{"fn": "comment", "text": " ", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "http://     ~~~ ❤️ é@x code ``` @ben@amy ", "want": ["http://", [0, 0], true]},
+{"fn": "comment", "text": "é@x a@b.c ok @ben@amy @a-Ⅷ ~~~:+1: ", "want": ["é@x a@b.c ok @someone@amy @someone-Ⅷ", [0, 0], true]},
+{"fn": "comment", "text": "  :-1: (@ben) 1 ~~~  ", "want": [":-1: (@someone) 1", [0, 1], true]},
+{"fn": "comment", "text": "²³ ❤  @ben@amy²³@@x :+1: (@ben)@-x❤@ben __", "want": ["²³ ❤ @someone@amy²³@@x :+1: (@someone)@-x❤@someone __", [3, 0], true]},
+{"fn": "comment", "text": "❤ ²³www.xhttps://a.b/c   > w @@x _@x ²³__ ❤   ", "want": ["❤ ²³ > w @@x _@x ²³__ ❤", [2, 0], true]},
+{"fn": "comment", "text": "`x`<!-- t -->\n :+1:`x` ", "want": [":+1:", [1, 0], false]},
+{"fn": "comment", "text": "www.x ❤ (@ben)@ben👍❤ ", "want": ["❤ (@someone)@someone👍❤", [3, 0], true]},
+{"fn": "comment", "text": "``` ~~~:tada::heart: ²³  > w é@x<!-- t -->", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "x>y@ben@amy__ @-x a@b.c<!-- open  ❤❤️❤ www.x _@x", "want": ["x", [0, 0], false]},
+{"fn": "comment", "text": "Ⅷ\n ``` oka@b.c @a- @ben @-x ", "want": ["Ⅷ", [0, 0], false]},
+{"fn": "comment", "text": "code ``` 👍@@x 👍 é@x a www.x (@ben)", "want": ["code", [0, 0], true]},
+{"fn": "comment", "text": "https://a.b/ccode ``` @a-@org/team!   ", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "x>y a@b.c 👍 @ben@amy:+1: ", "want": ["x", [0, 0], false]},
+{"fn": "comment", "text": "__ @@x@ben:+1:www.x@ben :+1:\n> q ", "want": ["__ @@x@ben:+1: :+1:", [2, 0], true]},
+{"fn": "comment", "text": "(@ben) x>y ", "want": ["(@someone) x", [0, 0], true]},
+{"fn": "comment", "text": "code ``` :tada::heart:\n> q \n> q@@x\n> q ``` `x`1:-1: (@ben) code ```", "want": ["code 1:-1: (@someone) code", [0, 1], true]},
+{"fn": "comment", "text": "https://a.b/c@org/team! `x` Ⅷ ~~~ code ``` ❤x>y   > w @ben@amy ", "want": ["Ⅷ", [0, 0], false]},
+{"fn": "comment", "text": "<!-- t --> ~~~\n> q👍 \n ❤http:// ", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "@-x 1``` :tada::heart: @org/team! 👍 www.x code ```<!-- open ", "want": ["@-x 1", [0, 0], false]},
+{"fn": "comment", "text": "❤️@@x a@b.c (@ben)", "want": ["❤️@@x a@b.c (@someone)", [1, 0], true]},
+{"fn": "comment", "text": "(@ben) @-x❤️   http:// x>y Ⅷ\n \n❤️__ ", "want": ["(@someone) @-x❤️ http:// x ❤️__", [2, 0], true]},
+{"fn": "comment", "text": ":+1:code ```  `x`❤️ <!-- open@org/team!x>y \n> q ", "want": [":+1:code", [1, 0], true]},
+{"fn": "comment", "text": "http:// http:// :tada::heart: :+1: ²³ @ben@amy`x` <!-- open ok   @@x", "want": ["http:// http:// :tada::heart: :+1: ²³ @someone@amy", [3, 0], true]},
+{"fn": "comment", "text": ":tada::heart: __ a@b.c @ben@ben@amyhttp://", "want": [":tada::heart: __ a@b.c @someone@ben@amyhttp://", [2, 0], true]},
+{"fn": "comment", "text": ":-1: 1__<!-- opené@x :-1: @bena@org/team! ", "want": [":-1: 1__", [0, 1], false]},
+{"fn": "comment", "text": "a ", "want": ["a", [0, 0], false]},
+{"fn": "comment", "text": "\n> q x>y   > w(@ben) @a- :-1: @ben²³ @@x é@x \nhttps://a.b/c ", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "\n> qcode ```👍 a@b.c 1 @-x❤️@ben@amyé@x ", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "²³ :tada::heart:@-x__1 ``` www.xx>y @a-<!-- t -->²³", "want": ["²³ :tada::heart:@-x__1", [2, 0], true]},
+{"fn": "comment", "text": "__²³ _@x http:// @@x ok @-x @ben_@x", "want": ["__²³ _@x http:// @@x ok @-x @someone_@x", [0, 0], true]},
+{"fn": "comment", "text": "x>y  > w\n> q@-x ❤   x>y ", "want": ["x", [0, 0], false]},
+{"fn": "comment", "text": "https://a.b/c :+1:@ben@amy @a-  code ``` http:// ", "want": [":+1:@someone@amy @someone- code", [1, 0], true]},
+{"fn": "comment", "text": "@ben a@b.cwww.x a@b.c²³ @a-@ben@amy <!-- t -->https://a.b/cx>y❤️ ❤ ", "want": ["@someone a@b.c a@b.c²³ @someone-@someone@amy", [0, 0], true]},
+{"fn": "comment", "text": "```   a@b.c <!-- open @ben@amyⅧ__   Ⅷ@ben  > w ", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "(@ben)a@b.c<!-- t --> x>y a http:// (@ben)code ```a@b.c @a-:-1: x>y ", "want": ["(@someone)a@b.c x", [0, 0], true]},
+{"fn": "comment", "text": "❤ @a- http://", "want": ["❤ @someone- http://", [1, 0], true]},
+{"fn": "comment", "text": "    x>y ok a@b.c é@xé@x @ben@amy_@x ", "want": ["x", [0, 0], false]},
+{"fn": "comment", "text": "❤️x>y a@b.c  code ```❤️:-1:❤ a@b.cx>y a@b.c ", "want": ["❤️x code", [1, 0], true]},
+{"fn": "comment", "text": "code ```a(@ben) x>y  ", "want": ["code", [0, 0], true]},
+{"fn": "comment", "text": "@a- ``` @@x ", "want": ["@someone-", [0, 0], true]},
+{"fn": "comment", "text": "a", "want": ["a", [0, 0], false]},
+{"fn": "comment", "text": "@@x http:// Ⅷ__\n> q<!-- t -->:tada::heart:", "want": ["@@x http:// Ⅷ__", [0, 0], true]},
+{"fn": "comment", "text": " @a-@org/team!code ``` :-1:   > w @-x:tada::heart: \n :tada::heart: x>y@@x ", "want": ["@someone-@someone!code", [0, 0], true]},
+{"fn": "comment", "text": "\n@-x   > w__ a@b.c  > w", "want": ["@-x > w__ a@b.c > w", [0, 0], false]},
+{"fn": "comment", "text": "❤www.x     @a-a@b.c:tada::heart:é@x(@ben) :-1:", "want": ["❤ @someone@b.c:tada::heart:é@x(@someone) :-1:", [3, 1], true]},
+{"fn": "comment", "text": "www.x ~~~http:// @ben@amy 👍 _@x @-x\n`x`  > w", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": ":+1:1 :tada::heart: code ``` ```", "want": [":+1:1 :tada::heart: code", [3, 0], true]},
+{"fn": "comment", "text": ":-1:👍 @ben@amy ", "want": [":-1:👍 @someone@amy", [1, 1], true]},
+{"fn": "comment", "text": "ok :+1:👍 ²³ <!-- openx>ya @@x é@x  > w", "want": ["ok :+1:👍 ²³", [2, 0], true]},
+{"fn": "comment", "text": "\n @@x❤️:+1:❤️code ```_@x _@x code ``` 👍", "want": ["@@x❤️:+1:❤️code 👍", [4, 0], true]},
+{"fn": "comment", "text": ":+1:", "want": [":+1:", [1, 0], false]},
+{"fn": "comment", "text": "  > wa@b.c @@x❤️  ok`x`", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": ":+1: __ <!-- t -->❤️ www.xhttp:// @a-x>y\n> q\n ²³ ", "want": [":+1: __ ❤️ @someone ²³", [2, 0], true]},
+{"fn": "comment", "text": "@-x :tada::heart:@-x @ben@amy code ```", "want": ["@-x :tada::heart:@-x @someone@amy code", [2, 0], true]},
+{"fn": "comment", "text": "²³ :tada::heart:~~~Ⅷcode ```https://a.b/c   > w :+1: :tada::heart:__ ``` 👍 ", "want": ["²³ :tada::heart:", [2, 0], true]},
+{"fn": "comment", "text": "@-x _@x\n@-x ❤️:tada::heart:  __ok", "want": ["@-x _@x @-x ❤️:tada::heart: __ok", [3, 0], true]},
+{"fn": "comment", "text": "@ben x>y ``` (@ben) @ben@amy @org/team! ", "want": ["@someone x", [0, 0], true]},
+{"fn": "comment", "text": "❤️1<!-- t -->\n> q ___@xx>y", "want": ["❤️1", [1, 0], false]},
+{"fn": "comment", "text": "❤²³ www.x👍 @@x http://code ```@org/team!   > w ", "want": ["❤²³ @@x", [1, 0], true]},
+{"fn": "comment", "text": "x>yok `x`²³ok a :-1: https://a.b/c~~~ ", "want": ["x", [0, 0], false]},
+{"fn": "comment", "text": ":tada::heart:<!-- t -->", "want": [":tada::heart:", [2, 0], true]},
+{"fn": "comment", "text": "@-xwww.x👍 <!-- open   Ⅷ   > w a@b.c", "want": ["@-x", [0, 0], false]},
+{"fn": "comment", "text": "1 a@b.c @ben x>y <!-- open:-1: www.x❤️__\n (@ben)__ ", "want": ["1 a@b.c @someone x", [0, 0], true]},
+{"fn": "comment", "text": "\n> q❤ @@xcode ```:+1: @-x__", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "²³code ```²³ é@x```", "want": ["²³code", [0, 0], true]},
+{"fn": "comment", "text": "ok~~~ ", "want": ["ok", [0, 0], true]},
+{"fn": "comment", "text": "x>y", "want": ["x", [0, 0], false]},
+{"fn": "comment", "text": "<!-- t --> :tada::heart: 👍ok @@x ``` <!-- t --> é@x @-x", "want": [":tada::heart: 👍ok @@x", [3, 0], true]},
+{"fn": "comment", "text": "@ben ", "want": ["@someone", [0, 0], true]},
+{"fn": "comment", "text": "  `x`www.xé@x @-x @ben ", "want": ["@-x @someone", [0, 0], true]},
+{"fn": "comment", "text": "@org/team!@-x http:// \n1 ", "want": ["@someone!@-x http:// 1", [0, 0], true]},
+{"fn": "comment", "text": "@a-a ❤️a http:// __http:// ~~~ http:// \n> q ", "want": ["@someone ❤️a http:// __http://", [1, 0], true]},
+{"fn": "comment", "text": "²³_@x @ben@amy", "want": ["²³_@x @someone@amy", [0, 0], true]},
+{"fn": "comment", "text": "http:// @ben@amy `````` ", "want": ["http:// @someone@amy", [0, 0], true]},
+{"fn": "comment", "text": "a@b.c❤️ (@ben)ⅧⅧaa@b.c   ", "want": ["a@b.c❤️ (@someone)ⅧⅧaa@b.c", [1, 0], true]},
+{"fn": "comment", "text": ":+1:a@b.c `x`", "want": [":+1:a@b.c", [1, 0], false]},
+{"fn": "comment", "text": ":tada::heart: http://ok a@b.c ", "want": [":tada::heart: a@b.c", [2, 0], true]},
+{"fn": "comment", "text": "http:// 👍👍 :-1: :+1:", "want": ["http:// 👍👍 :-1: :+1:", [3, 1], true]},
+{"fn": "comment", "text": "~~~ ~~~ ", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "@ben __ <!-- t -->:-1:é@x", "want": ["@someone __ :-1:é@x", [0, 1], true]},
+{"fn": "comment", "text": "<!-- t -->@-x❤ Ⅷ :+1: \n> q@@x (@ben)@ben@amy   > w ", "want": ["@-x❤ Ⅷ :+1:", [2, 0], false]},
+{"fn": "comment", "text": "@a-_@x <!-- t --> __  code ``` a@b.c@a-", "want": ["@someone-_@x __ code", [0, 0], true]},
+{"fn": "comment", "text": "👍\n @org/team!okwww.x@ben@amyok   > w❤️:+1:_@x ", "want": ["👍 @someone!ok > w❤️:+1:_@x", [3, 0], true]},
+{"fn": "comment", "text": "<!-- opencode ```@org/team!  https://a.b/c@-x@@x@bené@x_@x", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "<!-- t --> ", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "<!-- t --> http:// code ``` (@ben) ", "want": ["http:// code", [0, 0], true]},
+{"fn": "comment", "text": "`x` :+1: http:// ❤ <!-- t -->aa   > w_@x \n> q_@xx>y", "want": [":+1: http:// ❤ aa > w_@x", [2, 0], true]},
+{"fn": "comment", "text": "👍 a ", "want": ["👍 a", [1, 0], false]},
+{"fn": "comment", "text": "_@x a@b.c_@x  > w", "want": ["_@x a@b.c_@x > w", [0, 0], false]},
+{"fn": "comment", "text": ":-1:ok\n@-x ", "want": [":-1:ok @-x", [0, 1], true]},
+{"fn": "comment", "text": "ok    ```Ⅷ:+1:", "want": ["ok", [0, 0], true]},
+{"fn": "comment", "text": "Ⅷ  > w _@x❤️  > w`x`http:// ", "want": ["Ⅷ > w _@x❤️ > w http://", [1, 0], true]},
+{"fn": "comment", "text": "ok :-1: é@x ", "want": ["ok :-1: é@x", [0, 1], true]},
+{"fn": "comment", "text": "1_@x<!-- t -->x>y  <!-- open http://```\n <!-- t -->__ ", "want": ["1_@x x", [0, 0], false]},
+{"fn": "comment", "text": "@a- ", "want": ["@someone-", [0, 0], true]},
+{"fn": "comment", "text": "❤ x>y aⅧ @ben@amy ❤️", "want": ["❤ x", [1, 0], false]},
+{"fn": "comment", "text": "@org/team!a²³ http://", "want": ["@someone!a²³ http://", [0, 0], true]},
+{"fn": "comment", "text": "@org/team!  👍@ben❤️ acode ```__ ", "want": ["@someone! 👍@someone❤️ acode", [2, 0], true]},
+{"fn": "comment", "text": "\n <!-- t --> 👍@a-<!-- t --> :+1:a :+1: 1 a", "want": ["👍@someone- :+1:a :+1: 1 a", [3, 0], true]},
+{"fn": "comment", "text": "\n\n> q  > w__@-x<!-- openoka@b.c:-1: é@x ", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "http://@-x  __@ben@amy 👍²³ \nx>y", "want": ["__@ben@amy 👍²³ x", [1, 0], true]},
+{"fn": "comment", "text": "1❤️ @@x ", "want": ["1❤️ @@x", [1, 0], false]},
+{"fn": "comment", "text": "\n a@b.c   \n> qok 1www.x ²³👍(@ben)<!-- open", "want": ["a@b.c", [0, 0], false]},
+{"fn": "comment", "text": "a\n> q", "want": ["a", [0, 0], false]},
+{"fn": "comment", "text": "@-x (@ben) a ", "want": ["@-x (@someone) a", [0, 0], true]},
+{"fn": "comment", "text": "ok@ben@amy@@x <!-- t --> ", "want": ["ok@ben@amy@@x", [0, 0], true]},
+{"fn": "comment", "text": "@-xhttp://\n x>y@a-@a- <!-- open__ @@x @org/team!@-x https://a.b/c", "want": ["@-xhttp:// x", [0, 0], true]},
+{"fn": "comment", "text": "❤ \n> q @ben@amy@a-~~~ @ben ", "want": ["❤", [1, 0], false]},
+{"fn": "comment", "text": "@-x é@x \n Ⅷ ```❤️ `x` ", "want": ["@-x é@x Ⅷ", [0, 0], false]},
+{"fn": "comment", "text": "\n> q http://:+1: www.x_@x :+1: @ben@amya", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "_@x ```:+1: @ben    > w:-1:é@x @org/team! ", "want": ["_@x", [0, 0], false]},
+{"fn": "comment", "text": "http://", "want": ["http://", [0, 0], true]},
+{"fn": "comment", "text": "1 __ ", "want": ["1 __", [0, 0], false]},
+{"fn": "comment", "text": "\n :tada::heart:code ``` x>y ❤️ code ``` __1 ", "want": [":tada::heart:code __1", [2, 0], true]},
+{"fn": "comment", "text": "aok`x`", "want": ["aok", [0, 0], true]},
+{"fn": "comment", "text": "``` é@x :-1: 1 \n code ```:+1: www.x https://a.b/c   www.x ", "want": [":+1:", [1, 0], false]},
+{"fn": "comment", "text": "www.xhttps://a.b/c a@-x ²³http://²³_@x  👍http://", "want": ["a@-x ²³ 👍http://", [1, 0], true]},
+{"fn": "comment", "text": "_@x \n> q<!-- t -->_@x 1@@x@a- x>ycode ```  > w   a@b.c ", "want": ["_@x", [0, 0], false]},
+{"fn": "comment", "text": ":-1: :-1:👍 @benⅧ~~~ ``` ", "want": [":-1: :-1:👍 @someoneⅧ", [1, 2], true]},
+{"fn": "comment", "text": ":tada::heart:```  > w __ 1 ok www.x:tada::heart:www.x1\n", "want": [":tada::heart:", [2, 0], true]},
+{"fn": "comment", "text": ":-1: ❤️ ~~~Ⅷhttp://(@ben) 1  x>y", "want": [":-1: ❤️", [1, 1], false]},
+{"fn": "comment", "text": "code ``` a@b.cok   ~~~ :+1:<!-- open (@ben) www.x👍", "want": ["code", [0, 0], true]},
+{"fn": "comment", "text": "_@x :tada::heart:@a-@-xok __(@ben)   > w❤ a <!-- open", "want": ["_@x :tada::heart:@someone-@-xok __(@someone) > w❤ a", [3, 0], true]},
+{"fn": "comment", "text": "  __@ben  :+1: :tada::heart:   ", "want": ["__@ben :+1: :tada::heart:", [3, 0], true]},
+{"fn": "comment", "text": " __é@x   https://a.b/c @ben@amy @org/team!👍 ~~~", "want": ["__é@x @someone@amy @someone!👍", [1, 0], true]},
+{"fn": "comment", "text": "ok:tada::heart:__é@x ", "want": ["ok:tada::heart:__é@x", [2, 0], true]},
+{"fn": "comment", "text": "ok <!-- t --> <!-- open@a- :+1:1 ", "want": ["ok", [0, 0], true]},
+{"fn": "comment", "text": "<!-- t --> x>y@@x <!-- t -->@ben@amy:+1:code ```@@x@org/team!👍 ", "want": ["x", [0, 0], false]},
+{"fn": "comment", "text": "@ben@amy ok @org/team!a@b.c code ``` __👍 ok\n> q²³ 👍@ben@amy", "want": ["@someone@amy ok @someone!a@b.c code", [0, 0], true]},
+{"fn": "comment", "text": "<!-- open __  👍Ⅷ é@x   ~~~ @org/team!@ben@amy  <!-- t -->", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "  ok@a-(@ben) a@b.c", "want": ["ok@a-(@someone) a@b.c", [0, 0], true]},
+{"fn": "comment", "text": "👍:-1:~~~:-1:@ben@amy", "want": ["👍:-1:", [1, 1], false]},
+{"fn": "comment", "text": "\n<!-- t --> @ben", "want": ["@someone", [0, 0], true]},
+{"fn": "comment", "text": "é@x @-x (@ben)❤~~~  ", "want": ["é@x @-x (@someone)❤", [1, 0], true]},
+{"fn": "comment", "text": "²³  @@x ", "want": ["²³ @@x", [0, 0], true]},
+{"fn": "comment", "text": "`x` ~~~", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "❤ 1 ❤ @@xⅧ@@xa ²³`x` @-x", "want": ["❤ 1 ❤ @@xⅧ@@xa ²³ @-x", [2, 0], true]},
+{"fn": "comment", "text": "@a- ~~~ x>y", "want": ["@someone-", [0, 0], true]},
+{"fn": "comment", "text": ":tada::heart: ", "want": [":tada::heart:", [2, 0], true]},
+{"fn": "comment", "text": "  ❤️ _@x@ben@amy x>y²³ @org/team! \n\ncode ```@a-", "want": ["❤️ _@x@ben@amy x code", [1, 0], true]},
+{"fn": "comment", "text": "@org/team! @a-", "want": ["@someone! @someone-", [0, 0], true]},
+{"fn": "comment", "text": "  > w_@x \n <!-- open <!-- open👍 http://@ben@amyé@x1 @org/team!", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "(@ben) `x`<!-- t --> ²³@ben@amy ²³ ", "want": ["(@someone) ²³@ben@amy ²³", [0, 0], true]},
+{"fn": "comment", "text": "²³@ben@amy²³ http:// 👍 www.xwww.x (@ben) (@ben) :-1: a", "want": ["²³@ben@amy²³ http:// 👍 (@someone) (@someone) :-1: a", [1, 1], true]},
+{"fn": "comment", "text": "```²³_@x``` code ```<!-- t --> @org/team! ", "want": ["code", [0, 0], true]},
+{"fn": "comment", "text": "~~~é@x ❤️:+1:http://", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "\n> q@org/team! <!-- t -->@ben é@x<!-- open ", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "²³code ``` https://a.b/cok 1 <!-- openx>y é@x__ a@b.c ", "want": ["²³code", [0, 0], true]},
+{"fn": "comment", "text": "<!-- open 1:-1:http://@org/team! x>y", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "  www.xhttps://a.b/cwww.x ", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "  @ben@amy   > wé@x <!-- open 👍 \n> q @a- _@x👍 ", "want": ["@someone@amy > wé@x", [0, 0], true]},
+{"fn": "comment", "text": "\n> q :+1: ok é@x@a-     code ```:tada::heart: x>y `x`@ben@amy ", "want": ["code", [0, 0], true]},
+{"fn": "comment", "text": "<!-- open a:+1:a@b.c _@x", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "é@x_@x é@xok@org/team!1  <!-- t --> ", "want": ["é@x_@x é@xok@org/team!1", [0, 0], true]},
+{"fn": "comment", "text": "``` :+1: ", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "http://``` a@b.c@org/team!_@x", "want": ["http://", [0, 0], true]},
+{"fn": "comment", "text": "``` 👍 http:// ", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "\n> q \n", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "(@ben)@ben ", "want": ["(@someone)@someone", [0, 0], true]},
+{"fn": "comment", "text": "²³@-x :+1: @org/team! (@ben) a@b.cx>y :tada::heart:   > w", "want": ["²³@-x :+1: @someone! (@someone) a@b.cx", [1, 0], true]},
+{"fn": "comment", "text": "~~~ ❤ ", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "👍²³@org/team!\n> q   :-1:`x` ²³  x>ywww.x", "want": ["👍²³@org/team!", [1, 0], true]},
+{"fn": "comment", "text": "www.x __@a- Ⅷ@ben\n@org/team! Ⅷ ", "want": ["__@a- Ⅷ@ben @someone! Ⅷ", [0, 0], true]},
+{"fn": "comment", "text": "@org/team! \n `x`  (@ben)  @-x 1 \n", "want": ["@someone! (@someone) @-x 1", [0, 0], true]},
+{"fn": "comment", "text": "~~~ https://a.b/c❤ 1 :tada::heart: @org/team! é@x\n> q a@b.ca@b.c ``` ", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": " @ben@amy❤❤️ ", "want": ["@someone@amy❤❤️", [2, 0], true]},
+{"fn": "comment", "text": "👍  Ⅷ~~~ `x` :+1: ", "want": ["👍 Ⅷ", [1, 0], false]},
+{"fn": "comment", "text": "@ben@amy _@x\n> q :-1:@ben@amy ~~~❤️ :tada::heart: ", "want": ["@someone@amy _@x", [0, 0], true]},
+{"fn": "comment", "text": "  ok`x` ²³ ", "want": ["ok ²³", [0, 0], true]},
+{"fn": "comment", "text": "@@x:+1: ²³ ", "want": ["@@x:+1: ²³", [1, 0], true]},
+{"fn": "comment", "text": "a@b.c x>y", "want": ["a@b.c x", [0, 0], false]},
+{"fn": "comment", "text": "ok :-1:<!-- t --> <!-- t --> @ben@amy ", "want": ["ok :-1: @someone@amy", [0, 1], true]},
+{"fn": "comment", "text": ":-1: é@x@org/team! www.x oké@x   a@b.c :-1:", "want": [":-1: é@x@org/team! oké@x a@b.c :-1:", [0, 2], true]},
+{"fn": "comment", "text": "\n> q@@x:+1: Ⅷ\n> q Ⅷ ", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "a", "want": ["a", [0, 0], false]},
+{"fn": "comment", "text": "http://ok code ``` ```x>ya", "want": ["code x", [0, 0], true]},
+{"fn": "comment", "text": ":tada::heart: (@ben) Ⅷ 👍 ❤ ", "want": [":tada::heart: (@someone) Ⅷ 👍 ❤", [4, 0], true]},
+{"fn": "comment", "text": "  (@ben)", "want": ["(@someone)", [0, 0], true]},
+{"fn": "comment", "text": "\n> q ~~~ <!-- opena", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "  x>y@@x <!-- t -->@a-👍@@x:tada::heart: ", "want": ["x", [0, 0], false]},
+{"fn": "comment", "text": ":-1:~~~ ", "want": [":-1:", [0, 1], false]},
+{"fn": "comment", "text": "@-xcode ```<!-- open ", "want": ["@-xcode", [0, 0], true]},
+{"fn": "comment", "text": "❤ ²³  > w", "want": ["❤ ²³ > w", [1, 0], true]},
+{"fn": "comment", "text": "@benok👍 <!-- t --> ²³ \n> q @a- http:// x>y ok~~~", "want": ["@someone👍 ²³", [1, 0], true]},
+{"fn": "comment", "text": "👍 ❤️www.x a", "want": ["👍 ❤️ a", [2, 0], false]},
+{"fn": "comment", "text": "<!-- open@org/team! \n> qhttps://a.b/c~~~   <!-- t -->❤@ben :tada::heart:~~~ ", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "Ⅷ", "want": ["Ⅷ", [0, 0], false]},
+{"fn": "comment", "text": "👍 ~~~ _@x``` :+1: :-1:", "want": ["👍", [1, 0], false]},
+{"fn": "comment", "text": "www.x ", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "²³👍  \n@a- _@x", "want": ["²³👍 @someone- _@x", [1, 0], true]},
+{"fn": "comment", "text": "👍  > w ok  > w @a-ok``` __", "want": ["👍 > w ok > w @someone", [1, 0], true]},
+{"fn": "comment", "text": "www.x ²³_@x 1  code ```<!-- t --> https://a.b/c   @ben https://a.b/c", "want": ["²³_@x 1 code", [0, 0], true]},
+{"fn": "comment", "text": "__ a @ben ```_@x", "want": ["__ a @someone", [0, 0], true]},
+{"fn": "comment", "text": "@org/team! a@b.c https://a.b/c __", "want": ["@someone! a@b.c __", [0, 0], true]},
+{"fn": "comment", "text": "<!-- open @-x1`x` code ``` a@b.c a__ a@b.c ~~~ ", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "www.x_@xé@xhttps://a.b/c(@ben)\n \n> q  ok https://a.b/c :tada::heart: ", "want": ["ok :tada::heart:", [2, 0], true]},
+{"fn": "comment", "text": "ok(@ben)(@ben)@-x_@x", "want": ["ok(@someone)(@someone)@-x_@x", [0, 0], true]},
+{"fn": "comment", "text": "x>y@-x@-xa❤️@-x 1 ❤️ www.x@ben ²³", "want": ["x", [0, 0], false]},
+{"fn": "comment", "text": "https://a.b/c :-1:   (@ben) ~~~\n> q:tada::heart: 1 :tada::heart:https://a.b/c👍", "want": [":-1: (@someone)", [0, 1], true]},
+{"fn": "comment", "text": "👍 :+1: \n> q:-1::+1: ~~~__ ", "want": ["👍 :+1:", [2, 0], false]},
+{"fn": "comment", "text": "(@ben)ok@@x:-1: @ben code ``` _@x_@x ❤️ 1❤️\n ", "want": ["(@someone)ok@@x:-1: @someone code", [0, 1], true]},
+{"fn": "comment", "text": "www.x ok", "want": ["ok", [0, 0], true]},
+{"fn": "comment", "text": "❤️(@ben)(@ben)  @@x  \n> q:-1: _@x _@x ``` ```", "want": ["❤️(@someone)(@someone) @@x", [1, 0], true]},
+{"fn": "comment", "text": "²³ @org/team! :-1: é@x1@-x`x`@org/team! :-1:", "want": ["²³ @someone! :-1: é@x1@-x @someone! :-1:", [0, 2], true]},
+{"fn": "comment", "text": " @org/team!http://a  > w@ben", "want": ["@someone! > w@ben", [0, 0], true]},
+{"fn": "comment", "text": "  > w https://a.b/c @-x @-x @ben@amy x>y <!-- open", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": ":+1: @ben@amy  x>y code ``` a@b.c :-1: é@x _@x ❤ a@b.c ", "want": [":+1: @someone@amy x", [1, 0], true]},
+{"fn": "comment", "text": "²³ :tada::heart: @org/team! \n> q @org/team! Ⅷ:+1:(@ben)  \n:-1: (@ben)", "want": ["²³ :tada::heart: @someone! :-1: (@someone)", [2, 1], true]},
+{"fn": "comment", "text": "\n 1www.x(@ben) code ```__ @ben@amy\n> q`x`<!-- t --> @bené@x ", "want": ["1 code", [0, 0], true]},
+{"fn": "comment", "text": "❤👍 `x` www.x  https://a.b/c ", "want": ["❤👍", [2, 0], false]},
+{"fn": "comment", "text": "ok http:// @ben👍 ok <!-- t -->  `x` ❤ ", "want": ["ok http:// @someone👍 ok ❤", [2, 0], true]},
+{"fn": "comment", "text": "a@org/team!", "want": ["a@org/team!", [0, 0], true]},
+{"fn": "comment", "text": ":-1:👍 1_@x a@b.c ❤️aa ``` ", "want": [":-1:👍 1_@x a@b.c ❤️aa", [2, 1], true]},
+{"fn": "comment", "text": " <!-- t -->@-x ", "want": ["@-x", [0, 0], false]},
+{"fn": "comment", "text": "`x`@org/team!:+1:   > w http:// ", "want": ["@someone!:+1: > w http://", [1, 0], true]},
+{"fn": "comment", "text": ":-1:~~~ @@x :tada::heart:é@x\n> q ", "want": [":-1:", [0, 1], false]},
+{"fn": "comment", "text": "``` ❤️ :-1: ", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "code ``` ❤️:+1:@org/team!1`x`@ben@amy @org/team!@ben@-x @a-~~~ ", "want": ["code", [0, 0], true]},
+{"fn": "comment", "text": " é@x ❤️ :-1: ", "want": ["é@x ❤️ :-1:", [1, 1], false]},
+{"fn": "comment", "text": "é@xⅧ :+1:a https://a.b/c__  ", "want": ["é@xⅧ :+1:a", [1, 0], true]},
+{"fn": "comment", "text": "👍 ~~~ ", "want": ["👍", [1, 0], false]},
+{"fn": "comment", "text": "http:// code ``` code ```ok :+1:~~~`x`_@x ❤ _@x👍", "want": ["http:// code ok :+1:", [1, 0], true]},
+{"fn": "comment", "text": "❤️:+1: code ```Ⅷ ", "want": ["❤️:+1: code", [2, 0], true]},
+{"fn": "comment", "text": "@a-  :-1:👍__(@ben) ", "want": ["@someone- :-1:👍__(@someone)", [1, 1], true]},
+{"fn": "comment", "text": "²³~~~ :-1:      @-x ", "want": ["²³", [0, 0], true]},
+{"fn": "comment", "text": "@a-x>y@a-ok❤️Ⅷ1 a (@ben)<!-- t --><!-- t -->", "want": ["@someone", [0, 0], true]},
+{"fn": "comment", "text": "👍 www.x:tada::heart: <!-- open ", "want": ["👍", [1, 0], false]},
+{"fn": "comment", "text": "<!-- open(@ben)  > w:-1: __❤ @-x ²³ a❤️", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "https://a.b/c http:// :-1: ", "want": ["http:// :-1:", [0, 1], true]},
+{"fn": "comment", "text": "_@x @ben@amy code ```_@x x>y ²³\n \ncode ```", "want": ["_@x @someone@amy code", [0, 0], true]},
+{"fn": "comment", "text": "code ```👍<!-- t --> 👍", "want": ["code", [0, 0], true]},
+{"fn": "comment", "text": "http:// :tada::heart:Ⅷ  <!-- t --> `x` @ben 1 ❤️ ²³ ", "want": ["http:// :tada::heart:Ⅷ @someone 1 ❤️ ²³", [3, 0], true]},
+{"fn": "comment", "text": "   :+1: ²³ http:// <!-- open   > w @a-<!-- t --> ", "want": [":+1: ²³ http://", [1, 0], true]},
+{"fn": "comment", "text": "(@ben)  ", "want": ["(@someone)", [0, 0], true]},
+{"fn": "comment", "text": "https://a.b/c @ben é@x  > wa@b.c ", "want": ["@someone é@x > wa@b.c", [0, 0], true]},
+{"fn": "comment", "text": "<!-- open`x` ", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "é@x  _@x 1  @@x  > w:+1: (@ben) www.x", "want": ["é@x _@x 1 @@x > w:+1: (@someone)", [1, 0], true]},
+{"fn": "comment", "text": "²³", "want": ["²³", [0, 0], true]},
+{"fn": "comment", "text": "❤️@@x ", "want": ["❤️@@x", [1, 0], false]},
+{"fn": "comment", "text": "👍   > w❤️  ❤️@org/team!  ahttp:// ", "want": ["👍 > w❤️ ❤️@someone! ahttp://", [3, 0], true]},
+{"fn": "comment", "text": " a Ⅷ:tada::heart:", "want": ["a Ⅷ:tada::heart:", [2, 0], true]},
+{"fn": "comment", "text": "<!-- open<!-- t -->```\n> q a ", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "(@ben) (@ben)👍", "want": ["(@someone) (@someone)👍", [1, 0], true]},
+{"fn": "comment", "text": "a :-1:http:// 1", "want": ["a :-1:http:// 1", [0, 1], true]},
+{"fn": "comment", "text": ":tada::heart:(@ben)<!-- open:tada::heart:  > w __okaa@b.c", "want": [":tada::heart:(@someone)", [2, 0], true]},
+{"fn": "comment", "text": "é@x", "want": ["é@x", [0, 0], false]},
+{"fn": "comment", "text": "\n> q :tada::heart: ", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": ":+1:1__ ❤️a ", "want": [":+1:1__ ❤️a", [2, 0], false]},
+{"fn": "comment", "text": "_@x1 a@b.c www.x\n> q❤️ <!-- open__²³ ``` :+1:", "want": ["_@x1 a@b.c", [0, 0], false]},
+{"fn": "comment", "text": "@a- @@x \n __❤@ben@amy", "want": ["@someone- @@x __❤@someone@amy", [1, 0], true]},
+{"fn": "comment", "text": "@ben@amy👍code ``` x>y  ", "want": ["@someone@amy👍code", [1, 0], true]},
+{"fn": "comment", "text": "@ben\n __:-1:__ @a- x>yé@x @@x ²³ 👍@org/team!", "want": ["@someone __:-1:__ @someone- x", [0, 1], true]},
+{"fn": "comment", "text": "_@x```https://a.b/c a@b.c ", "want": ["_@x", [0, 0], false]},
+{"fn": "comment", "text": ":-1: 👍~~~<!-- open a  > w<!-- t --> @a-é@x   ok`x` ", "want": [":-1: 👍", [1, 1], false]},
+{"fn": "comment", "text": "²³ code ``` (@ben)(@ben) é@x https://a.b/c", "want": ["²³ code", [0, 0], true]},
+{"fn": "comment", "text": "(@ben)http://<!-- t -->   www.x 1²³ ok", "want": ["(@someone)http:// 1²³ ok", [0, 0], true]},
+{"fn": "comment", "text": "`x` @org/team!@-x ❤️`x` code ``` <!-- t --> ~~~ \n> q ", "want": ["@someone!@-x ❤️ code", [1, 0], true]},
+{"fn": "comment", "text": "1 code ``` ❤️<!-- open http:// @ben :+1: ", "want": ["1 code", [0, 0], true]},
+{"fn": "comment", "text": "@ben@amy@ben \n> q(@ben) code ``` ``` x>y https://a.b/c", "want": ["@someone@amy@ben", [0, 0], true]},
+{"fn": "comment", "text": "<!-- open ~~~okwww.x  ²³ :tada::heart:👍 @@x@ben  ", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "\n <!-- open²³a ", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "1 ²³ __²³ \n   > wx>y   @org/team! ", "want": ["1 ²³ __²³ @someone!", [0, 0], true]},
+{"fn": "comment", "text": "www.x  :+1: (@ben)@a-<!-- t -->@org/team! :tada::heart: ❤`x``x` 👍", "want": [":+1: (@someone)@someone- @someone! :tada::heart: ❤ 👍", [5, 0], true]},
+{"fn": "comment", "text": "²³1(@ben) __``` (@ben) http:// @-x ❤️❤<!-- t -->", "want": ["²³1(@someone) __", [0, 0], true]},
+{"fn": "comment", "text": " @org/team!:+1: ", "want": ["@someone!:+1:", [1, 0], true]},
+{"fn": "comment", "text": "\n (@ben)   ", "want": ["(@someone)", [0, 0], true]},
+{"fn": "comment", "text": ":-1: é@x :tada::heart: https://a.b/c Ⅷhttps://a.b/c www.x ", "want": [":-1: é@x :tada::heart: Ⅷ", [2, 1], true]},
+{"fn": "comment", "text": "__<!-- open <!-- t --> x>y @org/team!  :-1:@org/team!", "want": ["__ x :-1:@someone!", [0, 1], true]},
+{"fn": "comment", "text": "a@b.c @org/team!Ⅷ❤️", "want": ["a@b.c @someone!Ⅷ❤️", [1, 0], true]},
+{"fn": "comment", "text": "``` _@xa   > w", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "x>y ~~~ ²³a _@x ", "want": ["x", [0, 0], false]},
+{"fn": "comment", "text": "x>y`x`@ben@amy  @-xx>ywww.x 1code ``` code ```__ ", "want": ["x @-xx", [0, 0], true]},
+{"fn": "comment", "text": "\n :+1:", "want": [":+1:", [1, 0], false]},
+{"fn": "comment", "text": "~~~ <!-- t --><!-- open~~~   > wwww.xx>y ax>y  @org/team! ```", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "www.x", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "<!-- open :+1:", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "x>y \n @org/team! :+1:👍1 (@ben)1 (@ben)", "want": ["x @someone! :+1:👍1 (@someone)1 (@someone)", [2, 0], true]},
+{"fn": "comment", "text": "code ``` 👍 ~~~ a@b.c @ben@amy@-x@@x@-x@@x@ben ", "want": ["code", [0, 0], true]},
+{"fn": "comment", "text": "\n> q  > w ", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "❤️@@xok _@x👍²³ <!-- t --> Ⅷ@org/team! www.x", "want": ["❤️@@xok _@x👍²³ Ⅷ@org/team!", [2, 0], true]},
+{"fn": "comment", "text": "```ok awww.x@@x1x>y __a@b.c ", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "__  > w   > w 1 <!-- t --> @ben :tada::heart: ", "want": ["__ > w > w 1 @someone :tada::heart:", [2, 0], true]},
+{"fn": "comment", "text": "\n> q  > w:tada::heart:<!-- open  @-x", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "ok _@x (@ben) :+1: ❤", "want": ["ok _@x (@someone) :+1: ❤", [2, 0], true]},
+{"fn": "comment", "text": "@org/team!  ", "want": ["@someone!", [0, 0], true]},
+{"fn": "comment", "text": "  > w@org/team!\n> q :tada::heart:(@ben) www.x❤ ", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "@ben@amyⅧ `x`http://@a- 👍code ```http:// 1 ", "want": ["@someone@amyⅧ 👍code", [1, 0], true]},
+{"fn": "comment", "text": ":tada::heart:<!-- t -->Ⅷ👍 é@x \na@b.c@org/team!@-x ", "want": [":tada::heart: Ⅷ👍 é@x a@b.c@org/team!@-x", [3, 0], true]},
+{"fn": "comment", "text": ":tada::heart: ok```   ", "want": [":tada::heart: ok", [2, 0], true]},
+{"fn": "comment", "text": "`x` https://a.b/c<!-- t --> oka  ``` é@x Ⅷ~~~²³x>y ", "want": ["oka", [0, 0], true]},
+{"fn": "comment", "text": "❤️@@x", "want": ["❤️@@x", [1, 0], false]},
+{"fn": "comment", "text": ":tada::heart:__1@-x Ⅷa@b.ca ", "want": [":tada::heart:__1@-x Ⅷa@b.ca", [2, 0], true]},
+{"fn": "comment", "text": "  é@x __:tada::heart:👍 👍👍  ", "want": ["é@x __:tada::heart:👍 👍👍", [5, 0], true]},
+{"fn": "comment", "text": "<!-- open @@x``` ❤️❤a@b.c ```https://a.b/c:tada::heart:https://a.b/c ", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "https://a.b/c```  @a- http:// ok ", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "``` ``` http:// ", "want": ["http://", [0, 0], true]},
+{"fn": "comment", "text": "<!-- open_@x   ", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "\nhttp://❤ 👍<!-- t -->a@b.c(@ben) ", "want": ["👍 a@b.c(@someone)", [1, 0], true]},
+{"fn": "comment", "text": "__<!-- openhttps://a.b/cé@xé@x a👍 ❤️  ", "want": ["__", [0, 0], false]},
+{"fn": "comment", "text": "a:tada::heart: Ⅷ", "want": ["a:tada::heart: Ⅷ", [2, 0], true]},
+{"fn": "comment", "text": "@@x<!-- t --> @a-ok a@b.c code ```", "want": ["@@x @someone a@b.c code", [0, 0], true]},
+{"fn": "comment", "text": "http://http://", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "❤ ok :-1: @-x   Ⅷ@org/team! ", "want": ["❤ ok :-1: @-x Ⅷ@org/team!", [1, 1], true]},
+{"fn": "comment", "text": "  > w @ben@amy<!-- t -->  :+1::+1:  > w ", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "http://@-x@@x \n  x>y", "want": ["x", [0, 0], false]},
+{"fn": "comment", "text": "1é@x @-x@@x", "want": ["1é@x @-x@@x", [0, 0], false]},
+{"fn": "comment", "text": "    :-1:__", "want": [":-1:__", [0, 1], false]},
+{"fn": "comment", "text": "_@x https://a.b/c __²³ @-x", "want": ["_@x __²³ @-x", [0, 0], true]},
+{"fn": "comment", "text": "@org/team! ", "want": ["@someone!", [0, 0], true]},
+{"fn": "comment", "text": "x>y @ben@amy Ⅷ @org/team!:+1: @@x www.x  ", "want": ["x", [0, 0], false]},
+{"fn": "comment", "text": "~~~~~~", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "@a-https://a.b/c   > w`x`@-x <!-- t -->@ben@amy  > w x>y   \n> q", "want": ["@someone- > w @-x @someone@amy > w x", [0, 0], true]},
+{"fn": "comment", "text": "  __@-x\n> q @org/team! __ ", "want": ["__@-x", [0, 0], false]},
+{"fn": "comment", "text": "²³ @benhttp:// é@x@ben \n> q", "want": ["²³ @someone:// é@x@ben", [0, 0], true]},
+{"fn": "comment", "text": "👍x>y__`x`@a-a@b.c:-1: :+1: ~~~ ", "want": ["👍x", [1, 0], false]},
+{"fn": "comment", "text": "@a- ", "want": ["@someone-", [0, 0], true]},
+{"fn": "comment", "text": "`x` ²³__@bena@b.c @org/team! \n", "want": ["²³__@bena@b.c @someone!", [0, 0], true]},
+{"fn": "comment", "text": ":+1: x>y@@x`x`http:// www.xa²³ @@x:-1:\n> q ", "want": [":+1: x", [1, 0], false]},
+{"fn": "comment", "text": "`x`  ", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "❤:+1: <!-- t --> ❤️ 1", "want": ["❤:+1: ❤️ 1", [3, 0], false]},
+{"fn": "comment", "text": "__ ````x``x` ", "want": ["__", [0, 0], false]},
+{"fn": "comment", "text": "(@ben)  > w❤️@org/team!code ```   > w❤ a@b.c:-1:  ", "want": ["(@someone) > w❤️@someone!code", [1, 0], true]},
+{"fn": "comment", "text": "  > w@a-x>y :-1: <!-- t -->²³<!-- t -->@org/team!x>y~~~a@b.c __", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "__ a@b.c `x` @ben ❤  > w", "want": ["__ a@b.c @someone ❤ > w", [1, 0], true]},
+{"fn": "comment", "text": "  @a-  > w1 :tada::heart:ok`x`@-x @a- ❤️1", "want": ["@someone- > w1 :tada::heart:ok @-x @someone- ❤️1", [3, 0], true]},
+{"fn": "comment", "text": " ```a__ ~~~ \n@a- (@ben)1 ", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "\n> q_@x   1:tada::heart:👍 @org/team!   > wⅧⅧ 👍", "want": ["@someone! > wⅧⅧ 👍", [1, 0], true]},
+{"fn": "comment", "text": "`x` __www.x Ⅷ@ben :+1: https://a.b/c", "want": ["__ Ⅷ@ben :+1:", [1, 0], true]},
+{"fn": "comment", "text": "@ben@-x~~~ é@x __  \n> qa   > whttps://a.b/c", "want": ["@someone@-x", [0, 0], true]},
+{"fn": "comment", "text": "a____@ben http:// :tada::heart: a x>y@ben@amy", "want": ["a____@ben http:// :tada::heart: a x", [2, 0], true]},
+{"fn": "comment", "text": "Ⅷhttps://a.b/c   _@x", "want": ["Ⅷ _@x", [0, 0], false]},
+{"fn": "comment", "text": "<!-- open <!-- open é@x @ben ", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "  👍 (@ben)  http:// `x` ²³ https://a.b/c ", "want": ["👍 (@someone) http:// ²³", [1, 0], true]},
+{"fn": "comment", "text": "é@x _@x  ok ❤", "want": ["é@x _@x ok ❤", [1, 0], true]},
+{"fn": "comment", "text": "https://a.b/c(@ben) @@x❤", "want": ["@@x❤", [1, 0], false]},
+{"fn": "comment", "text": "@ben ❤️a@b.c ❤️ <!-- t -->a@b.c ", "want": ["@someone ❤️a@b.c ❤️ a@b.c", [2, 0], true]},
+{"fn": "comment", "text": "<!-- openhttps://a.b/c code ```:tada::heart:```__a@b.c @ben²³@org/team!   <!-- t --> ", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "https://a.b/c:+1:❤ 👍 `x`~~~ www.x👍  ok ", "want": ["👍", [1, 0], false]},
+{"fn": "comment", "text": "_@x❤ `x`  > w  @benwww.x ", "want": ["_@x❤ > w @someone", [1, 0], true]},
+{"fn": "comment", "text": ":-1: code ```", "want": [":-1: code", [0, 1], true]},
+{"fn": "comment", "text": "❤️ Ⅷ ❤️www.x\n> q  > w @a-", "want": ["❤️ Ⅷ ❤️", [2, 0], false]},
+{"fn": "comment", "text": "👍 @-xa@ben@amy https://a.b/c❤ okhttp://   ", "want": ["👍 @-xa@ben@amy okhttp://", [1, 0], true]},
+{"fn": "comment", "text": "é@x:+1: <!-- t --> https://a.b/c  > w <!-- t --> www.x ❤<!-- open:+1: \n ", "want": ["é@x:+1: > w ❤", [2, 0], false]},
+{"fn": "comment", "text": "_@x x>y  ~~~_@x ²³a@b.c www.x  > w @ben", "want": ["_@x x", [0, 0], false]},
+{"fn": "comment", "text": "ok @ben @-x ❤️\n :tada::heart: x>y ❤️ <!-- open http://\n> q ", "want": ["ok @someone @-x ❤️ :tada::heart: x", [3, 0], true]},
+{"fn": "comment", "text": "❤é@x", "want": ["❤é@x", [1, 0], false]},
+{"fn": "comment", "text": "@org/team! http:// ", "want": ["@someone! http://", [0, 0], true]},
+{"fn": "comment", "text": "a :tada::heart: _@x http:// ```", "want": ["a :tada::heart: _@x http://", [2, 0], true]},
+{"fn": "comment", "text": ":-1:1 okhttps://a.b/c ", "want": [":-1:1 ok", [0, 1], true]},
+{"fn": "comment", "text": "a   > wwww.x ❤ <!-- t --> ~~~__", "want": ["a > w ❤", [1, 0], false]},
+{"fn": "comment", "text": "<!-- open @ben@amy\n :tada::heart: `x`  @ben@amy<!-- open @org/team! ❤²³ ", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "ok(@ben)    @@x  ❤️  \n ", "want": ["ok(@someone) @@x ❤️", [1, 0], true]},
+{"fn": "comment", "text": "`x`@ben@amya@b.cé@x👍 @a- ", "want": ["@someone@amya@b.cé@x👍 @someone-", [1, 0], true]},
+{"fn": "comment", "text": "\n> q @ben@amy@a-❤️ 👍 ", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "  > w @a-```www.x ", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "x>y www.x\n> q@a-:-1: :+1: code ```   > w @ben __ ", "want": ["x", [0, 0], false]},
+{"fn": "comment", "text": "\n   ok @ben __ @ben❤", "want": ["ok @someone __ @someone❤", [1, 0], true]},
+{"fn": "comment", "text": ":+1:é@x Ⅷ  http:// @org/team! x>y ok @benⅧ(@ben) ", "want": [":+1:é@x Ⅷ http:// @someone! x", [1, 0], true]},
+{"fn": "comment", "text": "ok   _@x", "want": ["ok _@x", [0, 0], true]},
+{"fn": "comment", "text": "  ", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "👍1https://a.b/chttp://<!-- open ~~~ _@x\n> q ", "want": ["👍1", [1, 0], false]},
+{"fn": "comment", "text": " www.x@@x   www.x@-xahttp:// code ```:+1:_@x\n", "want": ["code", [0, 0], true]},
+{"fn": "comment", "text": "  > w (@ben)", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "Ⅷ", "want": ["Ⅷ", [0, 0], false]},
+{"fn": "comment", "text": "`x`code ``` ```ok1²³ ok", "want": ["code ok1²³ ok", [0, 0], true]},
+{"fn": "comment", "text": "__Ⅷ", "want": ["__Ⅷ", [0, 0], false]},
+{"fn": "comment", "text": "~~~ x>y<!-- t --> ", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "    code ``` http:// ", "want": ["code", [0, 0], true]},
+{"fn": "comment", "text": "code ```:+1:http://  ", "want": ["code", [0, 0], true]},
+{"fn": "comment", "text": "code ```\n> q @-x@a-@org/team!x>y a@b.c@org/team!https://a.b/c (@ben) https://a.b/c", "want": ["code", [0, 0], true]},
+{"fn": "comment", "text": "@a- code ``` ~~~ Ⅷ   > w~~~`x`http://__ ", "want": ["@someone- code", [0, 0], true]},
+{"fn": "comment", "text": "1é@x 👍\n ", "want": ["1é@x 👍", [1, 0], false]},
+{"fn": "comment", "text": ":+1:²³ https://a.b/c", "want": [":+1:²³", [1, 0], true]},
+{"fn": "comment", "text": "`x`https://a.b/c \n ~~~é@x1 ", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "²³ ", "want": ["²³", [0, 0], true]},
+{"fn": "comment", "text": "@ben @org/team!  ", "want": ["@someone @someone!", [0, 0], true]},
+{"fn": "comment", "text": "²³@ben :+1: ❤️ ", "want": ["²³@ben :+1: ❤️", [2, 0], true]},
+{"fn": "comment", "text": "code ``` ~~~  ❤ (@ben)@ben ```:tada::heart:a :-1:²³", "want": ["code :tada::heart:a :-1:²³", [2, 1], true]},
+{"fn": "comment", "text": "👍  ", "want": ["👍", [1, 0], false]},
+{"fn": "comment", "text": "  @-x <!-- t -->ok __code ```ok @ben https://a.b/c:+1:_@x", "want": ["@-x ok __code", [0, 0], true]},
+{"fn": "comment", "text": "@ben (@ben) ❤️ ", "want": ["@someone (@someone) ❤️", [1, 0], true]},
+{"fn": "comment", "text": "~~~ a@@x", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "_@x<!-- open @ben@amy www.x__ ~~~²³(@ben) ", "want": ["_@x", [0, 0], false]},
+{"fn": "comment", "text": "²³@ben@amy@@x<!-- t --> \n:tada::heart::tada::heart: :tada::heart::-1: http://", "want": ["²³@ben@amy@@x :tada::heart::tada::heart: :tada::heart::-1: http://", [6, 1], true]},
+{"fn": "comment", "text": "http:// @a- ", "want": ["http:// @someone-", [0, 0], true]},
+{"fn": "comment", "text": "code ```(@ben) x>y", "want": ["code", [0, 0], true]},
+{"fn": "comment", "text": "www.x ❤`x`", "want": ["❤", [1, 0], false]},
+{"fn": "comment", "text": "ok  @ben@amy __²³www.x@@x", "want": ["ok @someone@amy __²³", [0, 0], true]},
+{"fn": "comment", "text": "  \n> qhttps://a.b/c `x` a `x`:tada::heart: code ```(@ben)❤ ", "want": ["", [0, 0], false]},
+{"fn": "comment", "text": "a@@x~~~a@-x 👍@@x :tada::heart:   > w @ben@amy  ", "want": ["a@@x", [0, 0], false]},
+{"fn": "comment", "text": "(@ben)@ben@org/team!~~~:+1:ok  > w \n`x`\n> q @@x www.x", "want": ["(@someone)@someone@org/team!", [0, 0], true]},
+{"fn": "comment", "text": "(@ben) ❤²³```(@ben) ```@org/team! ", "want": ["(@someone) ❤²³ @someone!", [1, 0], true]},
+{"fn": "comment", "text": "ok  > w  ", "want": ["ok > w", [0, 0], true]},
+{"fn": "comment", "text": "Ⅷ ", "want": ["Ⅷ", [0, 0], false]},
+{"fn": "comment", "text": " a@-x:tada::heart:a@b.c²³ www.x http:// https://a.b/c ", "want": ["a@-x:tada::heart:a@b.c²³ http://", [2, 0], true]},
+{"fn": "comment", "text": " ❤️  @org/team! x>y ", "want": ["❤️ @someone! x", [1, 0], true]},
+{"fn": "comment", "text": "`x`❤ 👍👍  __a 👍  @org/team! ", "want": ["❤ 👍👍 __a 👍 @someone!", [4, 0], true]},
+{"fn": "trailers", "text": "Reviewers: C\nReviewers: C", "want": ["Reviewers: C", "Reviewers: C"]},
+{"fn": "trailers", "text": "a b: c\n  \nSigned-off-by: B\n reviewed-by: q\ntext\n", "want": ["Signed-off-by: B", "reviewed-by: q"]},
+{"fn": "trailers", "text": "", "want": []},
+{"fn": "trailers", "text": "a b: c\n\ntext\nFixes: \na b: c", "want": []},
+{"fn": "trailers", "text": "", "want": []},
+{"fn": "trailers", "text": "a b: c\n reviewed-by: q\n  ", "want": ["reviewed-by: q"]},
+{"fn": "trailers", "text": "a b: c\n \nSigned-off-by: B\nX-1: y\nX-1: y\nX-1: y\nX-1: y", "want": ["Signed-off-by: B", "X-1: y", "X-1: y", "X-1: y", "X-1: y"]},
+{"fn": "trailers", "text": " \nKey:  x", "want": []},
+{"fn": "trailers", "text": "text\n reviewed-by: q\n reviewed-by: q\n\n9a: b\n9a: b", "want": ["reviewed-by: q"]},
+{"fn": "trailers", "text": "  Acked-By: Z \n reviewed-by: q\ntext\ntext\n \n reviewed-by: q\nKey:  x", "want": ["Acked-By: Z", "reviewed-by: q"]},
+{"fn": "trailers", "text": "X-1: y\nFixes: \ntext\n\nKey: x", "want": []},
+{"fn": "trailers", "text": "", "want": []},
+{"fn": "trailers", "text": "text\na b: c\n \nKey:  x\nKey:  x\nSigned-off-by: B", "want": ["Signed-off-by: B"]},
+{"fn": "trailers", "text": "  Acked-By: Z \nKey: x\ntext\nReviewers: C\n  ", "want": ["Acked-By: Z"]},
+{"fn": "trailers", "text": "\nKey: x", "want": []},
+{"fn": "trailers", "text": "Fixes: \n  Acked-By: Z \n \nKey: x", "want": ["Acked-By: Z"]},
+{"fn": "trailers", "text": "a b: c\n  Acked-By: Z \nKey:  x\n reviewed-by: q", "want": ["Acked-By: Z", "reviewed-by: q"]},
+{"fn": "trailers", "text": "", "want": []},
+{"fn": "trailers", "text": "Fixes: \nCo-authored-by: A <a@x>\n \nSigned-off-by: B\nX-1: y\nFixes: ", "want": ["Co-authored-by: A <a@x>", "Signed-off-by: B"]},
+{"fn": "trailers", "text": "  Acked-By: Z \n \na b: c\na b: c\n  ", "want": ["Acked-By: Z"]},
+{"fn": "trailers", "text": "\nKey: x\nCo-authored-by: A <a@x>\n  ", "want": ["Co-authored-by: A <a@x>"]},
+{"fn": "trailers", "text": "", "want": []},
+{"fn": "trailers", "text": "X-1: y\ntext\n  \nX-1: y\nKey:  x\nCo-authored-by: A <a@x>\nKey:  x", "want": ["Co-authored-by: A <a@x>"]},
+{"fn": "trailers", "text": " reviewed-by: q\na b: c\n\n reviewed-by: q\n  \ntext\n reviewed-by: q\ntext", "want": ["reviewed-by: q"]},
+{"fn": "trailers", "text": "a b: c\nKey: x\n\n  Acked-By: Z \nKey:  x", "want": ["Acked-By: Z"]},
+{"fn": "trailers", "text": "Key:  x\ntext\nFixes: \nReviewers: C", "want": []},
+{"fn": "trailers", "text": "Key:  x\n \nKey:  x\n  \nReviewers: C\na b: c\n reviewed-by: q", "want": ["reviewed-by: q"]},
+{"fn": "trailers", "text": "Signed-off-by: B\nKey: x", "want": ["Signed-off-by: B"]},
+{"fn": "trailers", "text": "9a: b\na b: c\ntext", "want": []},
+{"fn": "trailers", "text": " \n9a: b\ntext", "want": []},
+{"fn": "trailers", "text": "9a: b\nCo-authored-by: A <a@x>\n\n \nFixes: \n  \na b: c", "want": ["Co-authored-by: A <a@x>"]},
+{"fn": "trailers", "text": "9a: b\nKey:  x\n reviewed-by: q\nCo-authored-by: A <a@x>\n \na b: c\n reviewed-by: q\n", "want": ["reviewed-by: q", "Co-authored-by: A <a@x>"]},
+{"fn": "trailers", "text": "  Acked-By: Z \n  Acked-By: Z \n\n9a: b\n9a: b\nSigned-off-by: B", "want": ["Acked-By: Z", "Signed-off-by: B"]},
+{"fn": "trailers", "text": "text\n  Acked-By: Z ", "want": ["Acked-By: Z"]},
+{"fn": "trailers", "text": "X-1: y\nKey:  x\nReviewers: C\n  \nSigned-off-by: B\nKey:  x", "want": ["Signed-off-by: B"]},
+{"fn": "trailers", "text": "Reviewers: C\n\nFixes: \n9a: b\nSigned-off-by: B\n reviewed-by: q\n ", "want": ["Signed-off-by: B", "reviewed-by: q"]},
+{"fn": "trailers", "text": "Reviewers: C\nKey: x\ntext\nKey:  x\ntext", "want": []},
+{"fn": "trailers", "text": "X-1: y\n  Acked-By: Z \n\na b: c\n \nReviewers: C\na b: c", "want": ["Acked-By: Z"]},
+{"fn": "trailers", "text": "", "want": []},
+{"fn": "trailers", "text": "9a: b\nX-1: y", "want": []},
+{"fn": "trailers", "text": "Co-authored-by: A <a@x>\nX-1: y\n\n\n reviewed-by: q\nX-1: y", "want": ["reviewed-by: q", "X-1: y", "Co-authored-by: A <a@x>"]},
+{"fn": "trailers", "text": "  \n  \nCo-authored-by: A <a@x>\n9a: b\nReviewers: C\nX-1: y\n ", "want": ["Co-authored-by: A <a@x>"]},
+{"fn": "trailers", "text": "", "want": []},
+{"fn": "trailers", "text": "9a: b\n  \na b: c\ntext\nKey:  x", "want": []},
+{"fn": "trailers", "text": "Reviewers: C\n\n  \n  ", "want": ["Reviewers: C"]},
+{"fn": "trailers", "text": "Reviewers: C\nKey:  x\nCo-authored-by: A <a@x>\nFixes: ", "want": ["Co-authored-by: A <a@x>"]},
+{"fn": "trailers", "text": "a b: c\nSigned-off-by: B\nSigned-off-by: B\nCo-authored-by: A <a@x>\nFixes: \nFixes: ", "want": ["Signed-off-by: B", "Co-authored-by: A <a@x>"]},
+{"fn": "trailers", "text": "", "want": []},
+{"fn": "trailers", "text": "Co-authored-by: A <a@x>\na b: c\n reviewed-by: q\n reviewed-by: q\nKey: x\nFixes: \nKey: x\n  ", "want": ["Co-authored-by: A <a@x>", "reviewed-by: q"]},
+{"fn": "trailers", "text": "Fixes: \n9a: b\nSigned-off-by: B\n\nFixes: ", "want": ["Signed-off-by: B"]},
+{"fn": "trailers", "text": "X-1: y\n  \nSigned-off-by: B\nFixes: \n9a: b\nX-1: y\n reviewed-by: q\n9a: b", "want": ["Signed-off-by: B", "reviewed-by: q"]},
+{"fn": "trailers", "text": "\nReviewers: C\nFixes: \na b: c\nKey:  x\n \n  Acked-By: Z ", "want": ["Acked-By: Z"]},
+{"fn": "trailers", "text": "Key:  x\nFixes: \nKey: x\nKey:  x\na b: c\nReviewers: C\na b: c\n  ", "want": []},
+{"fn": "trailers", "text": "Signed-off-by: B\nKey:  x\nReviewers: C\nX-1: y\n  Acked-By: Z \n\n reviewed-by: q", "want": ["reviewed-by: q", "Signed-off-by: B", "Acked-By: Z"]},
+{"fn": "trailers", "text": "Fixes: \ntext", "want": []},
+{"fn": "trailers", "text": "X-1: y\nReviewers: C\nX-1: y\n  ", "want": ["X-1: y", "Reviewers: C", "X-1: y"]},
+{"fn": "trailers", "text": "Reviewers: C", "want": ["Reviewers: C"]},
+{"fn": "trailers", "text": "  \nCo-authored-by: A <a@x>\n  Acked-By: Z \n \n \nKey:  x\nX-1: y", "want": ["Co-authored-by: A <a@x>", "Acked-By: Z"]},
+{"fn": "trailers", "text": " \n9a: b\n\n  ", "want": []},
+{"fn": "trailers", "text": "  Acked-By: Z ", "want": ["Acked-By: Z"]},
+{"fn": "trailers", "text": "  \n ", "want": []},
+{"fn": "trailers", "text": "  Acked-By: Z \n\n  \nFixes: \na b: c", "want": ["Acked-By: Z"]},
+{"fn": "trailers", "text": "\nReviewers: C", "want": ["Reviewers: C"]},
+{"fn": "trailers", "text": "Key: x\nCo-authored-by: A <a@x>\n  \nReviewers: C\n  Acked-By: Z \na b: c", "want": ["Co-authored-by: A <a@x>", "Acked-By: Z"]},
+{"fn": "trailers", "text": "Fixes: \ntext\n reviewed-by: q\nReviewers: C", "want": ["reviewed-by: q"]},
+{"fn": "trailers", "text": "Reviewers: C\na b: c\nX-1: y\nFixes: \n  Acked-By: Z \nFixes: ", "want": ["Acked-By: Z"]},
+{"fn": "trailers", "text": "9a: b\n9a: b\nCo-authored-by: A <a@x>\ntext\nKey: x\nReviewers: C", "want": ["Co-authored-by: A <a@x>"]},
+{"fn": "trailers", "text": "Key: x\ntext\nReviewers: C\n\n9a: b", "want": []},
+{"fn": "trailers", "text": "Reviewers: C\nReviewers: C\n reviewed-by: q\n9a: b\nFixes: \na b: c\na b: c\n  ", "want": ["reviewed-by: q"]},
+{"fn": "trailers", "text": "Key:  x\n reviewed-by: q\na b: c\n reviewed-by: q\n \n\nX-1: y", "want": ["X-1: y", "reviewed-by: q"]},
+{"fn": "trailers", "text": "Signed-off-by: B", "want": ["Signed-off-by: B"]},
+{"fn": "trailers", "text": "Co-authored-by: A <a@x>\n\n\n\ntext", "want": ["Co-authored-by: A <a@x>"]},
+{"fn": "trailers", "text": "\nReviewers: C\na b: c\n  Acked-By: Z \nFixes: \n  Acked-By: Z \ntext", "want": ["Acked-By: Z"]},
+{"fn": "trailers", "text": "Fixes: \ntext\n \nSigned-off-by: B\ntext\nCo-authored-by: A <a@x>", "want": ["Signed-off-by: B", "Co-authored-by: A <a@x>"]},
+{"fn": "trailers", "text": "9a: b\na b: c\n \nX-1: y\nSigned-off-by: B\nSigned-off-by: B\nKey:  x\nKey:  x", "want": ["Signed-off-by: B"]},
+{"fn": "trailers", "text": "Fixes: \na b: c\n  Acked-By: Z \ntext\n  \n reviewed-by: q\n\n ", "want": ["reviewed-by: q", "Acked-By: Z"]},
+{"fn": "trailers", "text": " reviewed-by: q\na b: c\n  Acked-By: Z \ntext\na b: c\na b: c\nKey:  x", "want": ["reviewed-by: q", "Acked-By: Z"]},
+{"fn": "trailers", "text": "9a: b\n reviewed-by: q\nKey:  x", "want": ["reviewed-by: q"]},
+{"fn": "trailers", "text": "Key: x\nReviewers: C\n  \nSigned-off-by: B", "want": ["Signed-off-by: B"]},
+{"fn": "trailers", "text": "  \n  Acked-By: Z \nReviewers: C\ntext\n9a: b", "want": ["Acked-By: Z"]},
+{"fn": "trailers", "text": "Key:  x\n ", "want": []},
+{"fn": "trailers", "text": "", "want": []},
+{"fn": "trailers", "text": "  \nKey:  x\n \n \n \nSigned-off-by: B\nFixes: \na b: c", "want": ["Signed-off-by: B"]},
+{"fn": "trailers", "text": "Key: x\nX-1: y\nX-1: y\n9a: b", "want": []},
+{"fn": "trailers", "text": "Signed-off-by: B\n  Acked-By: Z \n \n  ", "want": ["Signed-off-by: B", "Acked-By: Z"]},
+{"fn": "trailers", "text": " reviewed-by: q\n  \n \n9a: b", "want": ["reviewed-by: q"]},
+{"fn": "trailers", "text": "Fixes: \nKey:  x\ntext\nFixes: \n9a: b\nFixes: \nKey: x\na b: c", "want": []},
+{"fn": "trailers", "text": "Co-authored-by: A <a@x>\nKey: x\n9a: b\n\nFixes: \n reviewed-by: q\n  ", "want": ["Co-authored-by: A <a@x>", "reviewed-by: q"]},
+{"fn": "trailers", "text": "Key:  x\n \n9a: b", "want": []},
+{"fn": "trailers", "text": "a b: c\n  \nKey:  x\n \n reviewed-by: q\nReviewers: C\nReviewers: C", "want": ["reviewed-by: q", "Reviewers: C", "Reviewers: C"]},
+{"fn": "trailers", "text": "", "want": []},
+{"fn": "trailers", "text": " reviewed-by: q\n\nKey:  x\nKey:  x\nSigned-off-by: B\nKey: x\n ", "want": ["reviewed-by: q", "Signed-off-by: B"]},
+{"fn": "trailers", "text": "Key: x", "want": []},
+{"fn": "trailers", "text": "  \n  \nSigned-off-by: B\n  \nReviewers: C\nSigned-off-by: B\n \nKey:  x", "want": ["Signed-off-by: B"]},
+{"fn": "trailers", "text": "\nReviewers: C\n \ntext\n\na b: c", "want": []},
+{"fn": "trailers", "text": "  \n reviewed-by: q\n", "want": ["reviewed-by: q"]},
+{"fn": "trailers", "text": "\nReviewers: C", "want": ["Reviewers: C"]},
+{"fn": "trailers", "text": "", "want": []},
+{"fn": "trailers", "text": "Key: x\n \n  \nCo-authored-by: A <a@x>\nCo-authored-by: A <a@x>\nReviewers: C", "want": ["Co-authored-by: A <a@x>", "Co-authored-by: A <a@x>", "Reviewers: C"]},
+{"fn": "trailers", "text": "Reviewers: C\na b: c\n  \nCo-authored-by: A <a@x>", "want": ["Co-authored-by: A <a@x>"]},
+{"fn": "trailers", "text": "Key: x\nCo-authored-by: A <a@x>\na b: c\ntext\nX-1: y\nSigned-off-by: B\n  Acked-By: Z \n ", "want": ["Co-authored-by: A <a@x>", "Signed-off-by: B", "Acked-By: Z"]},
+{"fn": "trailers", "text": "a b: c\nReviewers: C\n  Acked-By: Z \n \na b: c", "want": ["Acked-By: Z"]},
+{"fn": "trailers", "text": "9a: b\na b: c\nFixes: \nReviewers: C\nSigned-off-by: B\nX-1: y", "want": ["Signed-off-by: B"]},
+{"fn": "trailers", "text": "Co-authored-by: A <a@x>\nSigned-off-by: B\nX-1: y\n ", "want": ["Co-authored-by: A <a@x>", "Signed-off-by: B", "X-1: y"]},
+{"fn": "trailers", "text": "", "want": []},
+{"fn": "trailers", "text": " \n \nKey: x\nCo-authored-by: A <a@x>\n  Acked-By: Z \nSigned-off-by: B\ntext", "want": ["Co-authored-by: A <a@x>", "Acked-By: Z", "Signed-off-by: B"]},
+{"fn": "trailers", "text": "", "want": []},
+{"fn": "trailers", "text": "Fixes: \nReviewers: C\ntext\n\na b: c\n9a: b\nSigned-off-by: B", "want": ["Signed-off-by: B"]},
+{"fn": "trailers", "text": "Co-authored-by: A <a@x>\n\nFixes: \ntext\nReviewers: C", "want": ["Co-authored-by: A <a@x>"]},
+{"fn": "trailers", "text": "", "want": []},
+{"fn": "trailers", "text": "  \n reviewed-by: q\nSigned-off-by: B\n \nReviewers: C", "want": ["Reviewers: C", "reviewed-by: q", "Signed-off-by: B"]},
+{"fn": "trailers", "text": "Key:  x\na b: c\nReviewers: C\n  \nReviewers: C\nKey:  x\n9a: b\n  ", "want": []},
+{"fn": "trailers", "text": "Fixes: ", "want": []},
+{"fn": "trailers", "text": "Signed-off-by: B\nKey: x\n  Acked-By: Z \ntext\n reviewed-by: q\nCo-authored-by: A <a@x>\n  Acked-By: Z \n reviewed-by: q", "want": ["Signed-off-by: B", "Acked-By: Z", "reviewed-by: q", "Co-authored-by: A <a@x>"]},
+{"fn": "trailers", "text": "X-1: y\n  Acked-By: Z \nKey: x", "want": ["Acked-By: Z"]},
+{"fn": "trailers", "text": "  Acked-By: Z \nKey: x", "want": ["Acked-By: Z"]},
+{"fn": "trailers", "text": "9a: b\n  Acked-By: Z \n  \nFixes: ", "want": ["Acked-By: Z"]},
+{"fn": "trailers", "text": " \n reviewed-by: q\nSigned-off-by: B\n \nCo-authored-by: A <a@x>", "want": ["Co-authored-by: A <a@x>", "reviewed-by: q", "Signed-off-by: B"]},
+{"fn": "trailers", "text": "text\nKey: x", "want": []},
+{"fn": "trailers", "text": "", "want": []},
+{"fn": "trailers", "text": "  Acked-By: Z \n9a: b\nSigned-off-by: B\n\nKey: x", "want": ["Acked-By: Z", "Signed-off-by: B"]},
+{"fn": "trailers", "text": "Key: x\n reviewed-by: q\nFixes: \nKey:  x\n reviewed-by: q\na b: c\nCo-authored-by: A <a@x>", "want": ["reviewed-by: q", "Co-authored-by: A <a@x>"]},
+{"fn": "trailers", "text": "", "want": []},
+{"fn": "trailers", "text": "text\na b: c\ntext\n9a: b\nX-1: y", "want": []},
+{"fn": "trailers", "text": "Signed-off-by: B\n \nKey:  x\n  \nSigned-off-by: B\n9a: b\nKey: x", "want": ["Signed-off-by: B"]},
+{"fn": "trailers", "text": "", "want": []},
+{"fn": "trailers", "text": "  Acked-By: Z \nReviewers: C\n  Acked-By: Z \nFixes: \n", "want": ["Acked-By: Z"]},
+{"fn": "trailers", "text": " \n  \n9a: b\ntext\n ", "want": []},
+{"fn": "trailers", "text": "Co-authored-by: A <a@x>\ntext\nKey: x\nKey: x", "want": ["Co-authored-by: A <a@x>"]},
+{"fn": "trailers", "text": "", "want": []},
+{"fn": "trailers", "text": "Co-authored-by: A <a@x>\n reviewed-by: q\n\nReviewers: C\n \n  \ntext\n", "want": ["Co-authored-by: A <a@x>", "reviewed-by: q"]},
+{"fn": "trailers", "text": " \nCo-authored-by: A <a@x>", "want": ["Co-authored-by: A <a@x>"]},
+{"fn": "trailers", "text": "text\n9a: b\n \ntext\n9a: b\nCo-authored-by: A <a@x>\n  \nReviewers: C", "want": ["Reviewers: C", "Co-authored-by: A <a@x>"]},
+{"fn": "trailers", "text": "\n  \n  Acked-By: Z \nKey: x", "want": ["Acked-By: Z"]},
+{"fn": "trailers", "text": "9a: b\nFixes: \nFixes: \n  \n9a: b\n9a: b\nKey:  x\nKey: x", "want": []},
+{"fn": "trailers", "text": "9a: b\n  Acked-By: Z ", "want": ["Acked-By: Z"]},
+{"fn": "trailers", "text": " \nCo-authored-by: A <a@x>\nCo-authored-by: A <a@x>", "want": ["Co-authored-by: A <a@x>", "Co-authored-by: A <a@x>"]},
+{"fn": "trailers", "text": "Fixes: \nCo-authored-by: A <a@x>", "want": ["Co-authored-by: A <a@x>"]},
+{"fn": "trailers", "text": "Key: x\nKey: x\n9a: b", "want": []},
+{"fn": "trailers", "text": "9a: b\n9a: b\n  ", "want": []},
+{"fn": "trailers", "text": "Key: x\n  \n9a: b\n  \n  ", "want": []},
+{"fn": "trailers", "text": "a b: c\nX-1: y\n reviewed-by: q\nKey: x\nFixes: \n", "want": ["reviewed-by: q"]},
+{"fn": "trailers", "text": "9a: b\nFixes: \n\ntext\nX-1: y\n  \na b: c\ntext", "want": []},
+{"fn": "trailers", "text": "a b: c\nFixes: \nKey: x\ntext\nSigned-off-by: B\nCo-authored-by: A <a@x>\nReviewers: C\nReviewers: C", "want": ["Signed-off-by: B", "Co-authored-by: A <a@x>"]},
+{"fn": "trailers", "text": "Key:  x\nKey:  x", "want": []},
+{"fn": "trailers", "text": "Key:  x\na b: c\na b: c\n  \na b: c\n  Acked-By: Z \nKey: x", "want": ["Acked-By: Z"]},
+{"fn": "trailers", "text": " \nFixes: \n9a: b\n\n \ntext", "want": []},
+{"fn": "trailers", "text": " reviewed-by: q\nReviewers: C\nX-1: y\n reviewed-by: q\na b: c\nCo-authored-by: A <a@x>\na b: c", "want": ["reviewed-by: q", "Co-authored-by: A <a@x>"]},
+{"fn": "trailers", "text": "  Acked-By: Z ", "want": ["Acked-By: Z"]},
+{"fn": "trailers", "text": "", "want": []},
+{"fn": "trailers", "text": "Reviewers: C\nKey:  x\n \ntext\n", "want": []},
+{"fn": "trailers", "text": "", "want": []},
+{"fn": "trailers", "text": " \nCo-authored-by: A <a@x>", "want": ["Co-authored-by: A <a@x>"]},
+{"fn": "trailers", "text": " \na b: c\n9a: b\nFixes: \n\nKey:  x", "want": []},
+{"fn": "trailers", "text": " \nSigned-off-by: B\nReviewers: C\n9a: b", "want": ["Signed-off-by: B"]},
+{"fn": "trailers", "text": "Co-authored-by: A <a@x>\n9a: b\nSigned-off-by: B", "want": ["Co-authored-by: A <a@x>", "Signed-off-by: B"]},
+{"fn": "trailers", "text": "a b: c\n9a: b\n\nCo-authored-by: A <a@x>\n  \ntext", "want": ["Co-authored-by: A <a@x>"]},
+{"fn": "trailers", "text": "", "want": []},
+{"fn": "trailers", "text": "", "want": []},
+{"fn": "trailers", "text": "X-1: y\nX-1: y", "want": ["X-1: y", "X-1: y"]},
+{"fn": "trailers", "text": "  \nReviewers: C\nKey:  x\ntext\na b: c\n \nX-1: y", "want": ["X-1: y"]},
+{"fn": "trailers", "text": "Key: x\n  Acked-By: Z \nReviewers: C\na b: c\n9a: b\nKey:  x\nCo-authored-by: A <a@x>", "want": ["Acked-By: Z", "Co-authored-by: A <a@x>"]},
+{"fn": "trailers", "text": "a b: c\na b: c\n  Acked-By: Z \n9a: b\nCo-authored-by: A <a@x>\n \n \n  ", "want": ["Acked-By: Z", "Co-authored-by: A <a@x>"]},
+{"fn": "trailers", "text": "9a: b", "want": []},
+{"fn": "trailers", "text": "Fixes: ", "want": []},
+{"fn": "trailers", "text": "Key:  x\nCo-authored-by: A <a@x>\na b: c\n\n9a: b\nFixes: ", "want": ["Co-authored-by: A <a@x>"]},
+{"fn": "trailers", "text": "Signed-off-by: B\n\nReviewers: C\nSigned-off-by: B\na b: c", "want": ["Signed-off-by: B"]},
+{"fn": "trailers", "text": "", "want": []},
+{"fn": "trailers", "text": "\n  ", "want": []},
+{"fn": "trailers", "text": "Fixes: \n \nKey: x\nReviewers: C\nCo-authored-by: A <a@x>\nSigned-off-by: B\nReviewers: C", "want": ["Co-authored-by: A <a@x>", "Signed-off-by: B"]},
+{"fn": "trailers", "text": "Signed-off-by: B", "want": ["Signed-off-by: B"]},
+{"fn": "trailers", "text": "X-1: y\n9a: b\n reviewed-by: q\nReviewers: C\n  Acked-By: Z \n", "want": ["reviewed-by: q", "Acked-By: Z"]},
+{"fn": "trailers", "text": "Reviewers: C\nFixes: \n9a: b\n9a: b\na b: c\n9a: b\na b: c\nSigned-off-by: B", "want": ["Signed-off-by: B"]},
+{"fn": "trailers", "text": "", "want": []},
+{"fn": "trailers", "text": "", "want": []},
+{"fn": "trailers", "text": "", "want": []},
+{"fn": "trailers", "text": "  Acked-By: Z \nSigned-off-by: B\n reviewed-by: q\nCo-authored-by: A <a@x>\nKey:  x\n reviewed-by: q\ntext\nSigned-off-by: B", "want": ["Acked-By: Z", "Signed-off-by: B", "reviewed-by: q", "Co-authored-by: A <a@x>"]},
+{"fn": "trailers", "text": "  \n9a: b\na b: c", "want": []},
+{"fn": "trailers", "text": "", "want": []},
+{"fn": "trailers", "text": "Fixes: \nCo-authored-by: A <a@x>\n  \nSigned-off-by: B\n\n \n reviewed-by: q", "want": ["reviewed-by: q", "Co-authored-by: A <a@x>", "Signed-off-by: B"]},
+{"fn": "trailers", "text": " reviewed-by: q\nCo-authored-by: A <a@x>\n  \nReviewers: C\n reviewed-by: q\n\na b: c\n", "want": ["reviewed-by: q", "Co-authored-by: A <a@x>"]},
+{"fn": "trailers", "text": "Signed-off-by: B", "want": ["Signed-off-by: B"]},
+{"fn": "trailers", "text": "Co-authored-by: A <a@x>\nKey:  x\n \nX-1: y\n9a: b\ntext\n", "want": ["Co-authored-by: A <a@x>"]},
+{"fn": "trailers", "text": "\nKey:  x\n\nKey: x\na b: c\ntext\n\ntext", "want": []},
+{"fn": "trailers", "text": "Co-authored-by: A <a@x>", "want": ["Co-authored-by: A <a@x>"]},
+{"fn": "trailers", "text": " ", "want": []},
+{"fn": "trailers", "text": "a b: c\nKey: x\nX-1: y\nFixes: \nKey:  x", "want": []},
+{"fn": "trailers", "text": "", "want": []},
+{"fn": "trailers", "text": "Signed-off-by: B\na b: c\nCo-authored-by: A <a@x>\n reviewed-by: q\n reviewed-by: q\nCo-authored-by: A <a@x>\ntext", "want": ["Signed-off-by: B", "Co-authored-by: A <a@x>", "reviewed-by: q"]},
+{"fn": "trailers", "text": "Key: x\nSigned-off-by: B", "want": ["Signed-off-by: B"]},
+{"fn": "trailers", "text": "Reviewers: C\nReviewers: C\nReviewers: C\nX-1: y\nFixes: \n reviewed-by: q", "want": ["reviewed-by: q"]},
+{"fn": "trailers", "text": "  Acked-By: Z \n  \na b: c", "want": ["Acked-By: Z"]},
+{"fn": "trailers", "text": "Reviewers: C\n reviewed-by: q\ntext", "want": ["reviewed-by: q"]},
+{"fn": "trailers", "text": "  Acked-By: Z \nKey: x\n\nCo-authored-by: A <a@x>\n reviewed-by: q\nX-1: y", "want": ["Co-authored-by: A <a@x>", "reviewed-by: q", "X-1: y", "Acked-By: Z"]},
+{"fn": "trailers", "text": "Reviewers: C\nKey: x\nKey: x\nReviewers: C", "want": []},
+{"fn": "trailers", "text": "\n  ", "want": []},
+{"fn": "trailers", "text": "text\n9a: b\nX-1: y\n \nX-1: y\ntext\n reviewed-by: q\nKey:  x", "want": ["reviewed-by: q"]},
+{"fn": "trailers", "text": "X-1: y\nKey:  x\nFixes: \nFixes: \n \nKey:  x\nFixes: ", "want": []},
+{"fn": "trailers", "text": "  \nKey: x\na b: c\nKey: x\nKey:  x\nKey: x", "want": []},
+{"fn": "trailers", "text": " \nKey:  x\nCo-authored-by: A <a@x>\n \ntext\nReviewers: C", "want": ["Co-authored-by: A <a@x>"]},
+{"fn": "trailers", "text": "Key: x\nCo-authored-by: A <a@x>\nKey:  x\nX-1: y\nKey:  x\na b: c\nFixes: \n reviewed-by: q", "want": ["Co-authored-by: A <a@x>", "reviewed-by: q"]},
+{"fn": "trailers", "text": "", "want": []},
+{"fn": "trailers", "text": "a b: c\nCo-authored-by: A <a@x>\nReviewers: C\nX-1: y\nKey:  x", "want": ["Co-authored-by: A <a@x>"]},
+{"fn": "trailers", "text": "Reviewers: C", "want": ["Reviewers: C"]},
+{"fn": "trailers", "text": "Fixes: \nCo-authored-by: A <a@x>\n  Acked-By: Z \ntext\nFixes: \n \nReviewers: C", "want": ["Reviewers: C", "Co-authored-by: A <a@x>", "Acked-By: Z"]},
+{"fn": "trailers", "text": "", "want": []},
+{"fn": "trailers", "text": " \n  Acked-By: Z ", "want": ["Acked-By: Z"]},
+{"fn": "trailers", "text": "Fixes: \n reviewed-by: q\n reviewed-by: q\n reviewed-by: q", "want": ["reviewed-by: q"]},
+{"fn": "trailers", "text": "X-1: y", "want": ["X-1: y"]},
+{"fn": "trailers", "text": "  Acked-By: Z \n  Acked-By: Z \n \nCo-authored-by: A <a@x>\nKey:  x\nKey: x\nCo-authored-by: A <a@x>", "want": ["Acked-By: Z", "Co-authored-by: A <a@x>"]},
+{"fn": "trailers", "text": "a b: c\nCo-authored-by: A <a@x>\nSigned-off-by: B\ntext\n reviewed-by: q\n\nSigned-off-by: B\n9a: b", "want": ["Co-authored-by: A <a@x>", "Signed-off-by: B", "reviewed-by: q"]},
+{"fn": "trailers", "text": "a b: c\n reviewed-by: q\na b: c\n  Acked-By: Z \n9a: b", "want": ["reviewed-by: q", "Acked-By: Z"]},
+{"fn": "trailers", "text": " reviewed-by: q\nCo-authored-by: A <a@x>\nFixes: \n  Acked-By: Z ", "want": ["reviewed-by: q", "Co-authored-by: A <a@x>", "Acked-By: Z"]},
+{"fn": "trailers", "text": "  \n \nCo-authored-by: A <a@x>\ntext", "want": ["Co-authored-by: A <a@x>"]},
+{"fn": "trailers", "text": "", "want": []},
+{"fn": "trailers", "text": "Key:  x\nSigned-off-by: B\ntext\nX-1: y\nKey: x\nKey: x\na b: c", "want": ["Signed-off-by: B"]},
+{"fn": "trailers", "text": "\nFixes: \n \nFixes: \nCo-authored-by: A <a@x>", "want": ["Co-authored-by: A <a@x>"]},
+{"fn": "trailers", "text": "9a: b\ntext\nSigned-off-by: B\n  Acked-By: Z \n9a: b\n\nFixes: ", "want": ["Signed-off-by: B", "Acked-By: Z"]},
+{"fn": "trailers", "text": "Key: x\nSigned-off-by: B\nReviewers: C\nX-1: y", "want": ["Signed-off-by: B"]},
+{"fn": "trailers", "text": "", "want": []},
+{"fn": "trailers", "text": "Reviewers: C\n\n  \nFixes: \na b: c\nKey:  x", "want": []},
+{"fn": "trailers", "text": "Signed-off-by: B\n\n  Acked-By: Z \n9a: b\n", "want": ["Signed-off-by: B", "Acked-By: Z"]},
+{"fn": "trailers", "text": "X-1: y", "want": ["X-1: y"]},
+{"fn": "trailers", "text": "", "want": []},
+{"fn": "trailers", "text": "", "want": []},
+{"fn": "trailers", "text": " reviewed-by: q\nKey:  x\nFixes: ", "want": ["reviewed-by: q"]},
+{"fn": "trailers", "text": "text\n  Acked-By: Z \nFixes: \nKey:  x\n  Acked-By: Z ", "want": ["Acked-By: Z"]},
+{"fn": "trailers", "text": "Reviewers: C\n\ntext\n\nFixes: \nFixes: \nReviewers: C", "want": []},
+{"fn": "trailers", "text": "X-1: y\n  Acked-By: Z \n \n  Acked-By: Z ", "want": ["Acked-By: Z"]},
+{"fn": "trailers", "text": "Key: x\nKey: x\n reviewed-by: q\nFixes: \n9a: b\ntext\n  Acked-By: Z \nSigned-off-by: B", "want": ["reviewed-by: q", "Acked-By: Z", "Signed-off-by: B"]},
+{"fn": "trailers", "text": "Fixes: \nKey:  x\nX-1: y", "want": []},
+{"fn": "trailers", "text": " ", "want": []},
+{"fn": "trailers", "text": "", "want": []},
+{"fn": "trailers", "text": "X-1: y\nReviewers: C\n  \na b: c\n \n  \n\nFixes: ", "want": []},
+{"fn": "trailers", "text": "9a: b", "want": []},
+{"fn": "trailers", "text": "", "want": []},
+{"fn": "trailers", "text": "  Acked-By: Z \n  \n  \ntext\nFixes: ", "want": ["Acked-By: Z"]},
+{"fn": "trailers", "text": "Signed-off-by: B\ntext\nCo-authored-by: A <a@x>\nX-1: y\n  Acked-By: Z ", "want": ["Signed-off-by: B", "Co-authored-by: A <a@x>", "Acked-By: Z"]},
+{"fn": "trailers", "text": "", "want": []},
+{"fn": "trailers", "text": "Key: x\nKey:  x\na b: c\n ", "want": []},
+{"fn": "trailers", "text": "  Acked-By: Z \nKey:  x\na b: c\na b: c\n  Acked-By: Z \nReviewers: C\n  ", "want": ["Acked-By: Z"]},
+{"fn": "trailers", "text": "Signed-off-by: B", "want": ["Signed-off-by: B"]},
+{"fn": "trailers", "text": "\nKey: x\n  \nKey:  x\nFixes: \n reviewed-by: q\ntext", "want": ["reviewed-by: q"]},
+{"fn": "trailers", "text": "9a: b\nSigned-off-by: B\n\nKey: x\nFixes: \ntext\n reviewed-by: q", "want": ["Signed-off-by: B", "reviewed-by: q"]},
+{"fn": "trailers", "text": "Reviewers: C\nReviewers: C\n9a: b\nFixes: \na b: c", "want": []},
+{"fn": "trailers", "text": "Reviewers: C\nFixes: \nCo-authored-by: A <a@x>\nKey:  x\nKey:  x\n\nX-1: y\nCo-authored-by: A <a@x>", "want": ["X-1: y", "Co-authored-by: A <a@x>"]},
+{"fn": "trailers", "text": "  \n\n  ", "want": []},
+{"fn": "trailers", "text": "9a: b\nX-1: y\na b: c\n  \nKey:  x\nX-1: y", "want": []},
+{"fn": "trailers", "text": "9a: b", "want": []},
+{"fn": "trailers", "text": "\ntext\ntext\n  Acked-By: Z \n  Acked-By: Z \n  Acked-By: Z ", "want": ["Acked-By: Z"]},
+{"fn": "trailers", "text": "Fixes: \na b: c\n  ", "want": []},
+{"fn": "trailers", "text": "  \nFixes: ", "want": []},
+{"fn": "trailers", "text": "\nX-1: y\na b: c\n \nCo-authored-by: A <a@x>\nCo-authored-by: A <a@x>\n reviewed-by: q", "want": ["Co-authored-by: A <a@x>", "Co-authored-by: A <a@x>", "reviewed-by: q"]},
+{"fn": "trailers", "text": "a b: c\nKey:  x\nSigned-off-by: B\n  Acked-By: Z ", "want": ["Signed-off-by: B", "Acked-By: Z"]},
+{"fn": "trailers", "text": "Fixes: \nX-1: y\nKey: x\ntext\nKey:  x\n reviewed-by: q\na b: c", "want": ["reviewed-by: q"]},
+{"fn": "trailers", "text": "Fixes: ", "want": []},
+{"fn": "trailers", "text": "Signed-off-by: B", "want": ["Signed-off-by: B"]},
+{"fn": "trailers", "text": "X-1: y", "want": ["X-1: y"]},
+{"fn": "trailers", "text": "\ntext", "want": []},
+{"fn": "trailers", "text": "  ", "want": []},
+{"fn": "trailers", "text": "X-1: y\nKey: x\n", "want": []},
+{"fn": "trailers", "text": "Reviewers: C\n  \n  Acked-By: Z \n9a: b\nFixes: \n  Acked-By: Z \nSigned-off-by: B", "want": ["Acked-By: Z", "Signed-off-by: B"]},
+{"fn": "trailers", "text": "", "want": []},
+{"fn": "trailers", "text": "  Acked-By: Z \n reviewed-by: q\nSigned-off-by: B", "want": ["Acked-By: Z", "reviewed-by: q", "Signed-off-by: B"]},
+{"fn": "trailers", "text": "a b: c", "want": []},
+{"fn": "trailers", "text": "\nReviewers: C\n  \n \nKey: x\n \nCo-authored-by: A <a@x>\n ", "want": ["Co-authored-by: A <a@x>"]},
+{"fn": "trailers", "text": "  Acked-By: Z ", "want": ["Acked-By: Z"]},
+{"fn": "trailers", "text": "Key:  x\n9a: b\n \nSigned-off-by: B\nKey:  x\ntext\n9a: b\nReviewers: C", "want": ["Signed-off-by: B"]},
+{"fn": "trailers", "text": "  \n  Acked-By: Z ", "want": ["Acked-By: Z"]},
+{"fn": "trailers", "text": "a b: c\na b: c\ntext\nX-1: y", "want": []},
+{"fn": "trailers", "text": "", "want": []},
+{"fn": "trailers", "text": "Reviewers: C\nX-1: y\nCo-authored-by: A <a@x>\n\nKey:  x", "want": ["Co-authored-by: A <a@x>"]},
+{"fn": "trailers", "text": " ", "want": []},
+{"fn": "trailers", "text": "\nKey: x\na b: c\na b: c\nFixes: \nCo-authored-by: A <a@x>\nReviewers: C\nCo-authored-by: A <a@x>", "want": ["Co-authored-by: A <a@x>"]},
+{"fn": "trailers", "text": "", "want": []},
+{"fn": "trailers", "text": "Fixes: ", "want": []},
+{"fn": "trailers", "text": "text\n reviewed-by: q\ntext\nKey: x\nKey: x\nReviewers: C\n9a: b\na b: c", "want": ["reviewed-by: q"]},
+{"fn": "trailers", "text": "Reviewers: C\nX-1: y\ntext\nSigned-off-by: B\nSigned-off-by: B\n \nCo-authored-by: A <a@x>\nKey: x", "want": ["Signed-off-by: B", "Co-authored-by: A <a@x>"]},
+{"fn": "trailers", "text": "Signed-off-by: B\ntext\nFixes: \n\nKey:  x\nSigned-off-by: B\n  \nX-1: y", "want": ["X-1: y", "Signed-off-by: B"]},
+{"fn": "trailers", "text": "Reviewers: C\n  Acked-By: Z \nKey:  x\nKey:  x", "want": ["Acked-By: Z"]},
+{"fn": "trailers", "text": " \n  Acked-By: Z \na b: c\nFixes: ", "want": ["Acked-By: Z"]},
+{"fn": "trailers", "text": "  Acked-By: Z \nFixes: \n9a: b\nFixes: \nKey:  x", "want": ["Acked-By: Z"]},
+{"fn": "trailers", "text": "Fixes: \nReviewers: C\nKey:  x\ntext\na b: c", "want": []},
+{"fn": "trailers", "text": "", "want": []},
+{"fn": "trailers", "text": "", "want": []},
+{"fn": "trailers", "text": "X-1: y\na b: c\nKey: x\nReviewers: C\nKey:  x\n reviewed-by: q\nCo-authored-by: A <a@x>\ntext", "want": ["reviewed-by: q", "Co-authored-by: A <a@x>"]},
+{"fn": "trailers", "text": " reviewed-by: q\n  Acked-By: Z \nX-1: y\ntext", "want": ["reviewed-by: q", "Acked-By: Z"]},
+{"fn": "trailers", "text": "Key:  x\n reviewed-by: q", "want": ["reviewed-by: q"]},
+{"fn": "trailers", "text": " reviewed-by: q\nKey:  x\nKey: x\n reviewed-by: q\n ", "want": ["reviewed-by: q"]},
+{"fn": "trailers", "text": "Co-authored-by: A <a@x>", "want": ["Co-authored-by: A <a@x>"]},
+{"fn": "trailers", "text": " reviewed-by: q\nX-1: y\nFixes: \nReviewers: C", "want": ["reviewed-by: q"]},
+{"fn": "trailers", "text": " reviewed-by: q", "want": ["reviewed-by: q"]},
+{"fn": "trailers", "text": "Signed-off-by: B\nSigned-off-by: B\n reviewed-by: q", "want": ["Signed-off-by: B", "Signed-off-by: B", "reviewed-by: q"]},
+{"fn": "trailers", "text": "9a: b\nSigned-off-by: B\nReviewers: C\n reviewed-by: q\n\n \nKey:  x", "want": ["Signed-off-by: B", "reviewed-by: q"]},
+{"fn": "trailers", "text": "a b: c\n reviewed-by: q\n reviewed-by: q", "want": ["reviewed-by: q"]},
+{"fn": "trailers", "text": "  \n  \nKey: x\nFixes: \n9a: b\ntext", "want": []},
+{"fn": "trailers", "text": "X-1: y\n9a: b\nKey:  x\nKey: x", "want": []},
+{"fn": "trailers", "text": "Key:  x\nReviewers: C\ntext", "want": []},
+{"fn": "trailers", "text": "Co-authored-by: A <a@x>\nCo-authored-by: A <a@x>", "want": ["Co-authored-by: A <a@x>", "Co-authored-by: A <a@x>"]},
+{"fn": "trailers", "text": "9a: b\nX-1: y\n  \nCo-authored-by: A <a@x>\nKey: x\nReviewers: C\ntext\na b: c", "want": ["Co-authored-by: A <a@x>"]},
+{"fn": "trailers", "text": "Fixes: \nKey: x\nKey: x", "want": []},
+{"fn": "trailers", "text": "Reviewers: C\nSigned-off-by: B\nFixes: \n \n9a: b", "want": ["Signed-off-by: B"]},
+{"fn": "trailers", "text": "text\n  Acked-By: Z \n  Acked-By: Z \n\n9a: b\n  ", "want": ["Acked-By: Z"]},
+{"fn": "trailers", "text": "X-1: y\nSigned-off-by: B\nReviewers: C", "want": ["X-1: y", "Signed-off-by: B", "Reviewers: C"]},
+{"fn": "trailers", "text": " \nX-1: y\nCo-authored-by: A <a@x>\na b: c", "want": ["Co-authored-by: A <a@x>"]},
+{"fn": "trailers", "text": "\ntext", "want": []},
+{"fn": "trailers", "text": " reviewed-by: q\n \n9a: b\nReviewers: C\na b: c", "want": ["reviewed-by: q"]},
+{"fn": "trailers", "text": "text", "want": []},
+{"fn": "trailers", "text": "a b: c\n  ", "want": []},
+{"fn": "trailers", "text": "text", "want": []},
+{"fn": "trailers", "text": "Signed-off-by: B", "want": ["Signed-off-by: B"]},
+{"fn": "trailers", "text": "Fixes: \nReviewers: C\nSigned-off-by: B", "want": ["Signed-off-by: B"]},
+{"fn": "trailers", "text": "X-1: y\nCo-authored-by: A <a@x>\n\nReviewers: C\n", "want": ["Reviewers: C", "Co-authored-by: A <a@x>"]},
+{"fn": "trailers", "text": " ", "want": []},
+{"fn": "trailers", "text": "Fixes: \nKey: x\n reviewed-by: q\n \n ", "want": ["reviewed-by: q"]},
+{"fn": "trailers", "text": " \n  \ntext\nReviewers: C\nKey: x", "want": []},
+{"fn": "trailers", "text": "Fixes: \nKey:  x\na b: c\n9a: b", "want": []},
+{"fn": "trailers", "text": "Fixes: ", "want": []},
+{"fn": "trailers", "text": "  Acked-By: Z \n9a: b\nX-1: y\n \nSigned-off-by: B", "want": ["Signed-off-by: B", "Acked-By: Z"]},
+{"fn": "trailers", "text": "Signed-off-by: B\n  Acked-By: Z \n  Acked-By: Z \nFixes: \nFixes: \n \nReviewers: C", "want": ["Reviewers: C", "Signed-off-by: B", "Acked-By: Z"]},
+{"fn": "trailers", "text": "9a: b", "want": []},
+{"fn": "trailers", "text": "", "want": []},
+{"fn": "trailers", "text": "a b: c\ntext\na b: c\nKey: x\n", "want": []},
+{"fn": "trailers", "text": "Key: x\nCo-authored-by: A <a@x>\n9a: b\nKey: x\n  Acked-By: Z \na b: c\n9a: b", "want": ["Co-authored-by: A <a@x>", "Acked-By: Z"]},
+{"fn": "trailers", "text": " \nFixes: \n reviewed-by: q\nKey: x\nFixes: \n\n ", "want": ["reviewed-by: q"]},
+{"fn": "trailers", "text": "", "want": []},
+{"fn": "trailers", "text": "  Acked-By: Z ", "want": ["Acked-By: Z"]},
+{"fn": "trailers", "text": "a b: c\n \nReviewers: C\nCo-authored-by: A <a@x>\n  Acked-By: Z ", "want": ["Reviewers: C", "Co-authored-by: A <a@x>", "Acked-By: Z"]},
+{"fn": "trailers", "text": "Fixes: \nCo-authored-by: A <a@x>\n9a: b\ntext\n  \n", "want": ["Co-authored-by: A <a@x>"]},
+{"fn": "trailers", "text": "  Acked-By: Z \nCo-authored-by: A <a@x>\nKey: x\n\nKey:  x\nCo-authored-by: A <a@x>\nCo-authored-by: A <a@x>\nX-1: y", "want": ["Acked-By: Z", "Co-authored-by: A <a@x>"]},
+{"fn": "trailers", "text": "9a: b\nFixes: \n \nSigned-off-by: B\nKey:  x\nReviewers: C\n\nKey: x", "want": ["Signed-off-by: B"]},
+{"fn": "trailers", "text": "a b: c\ntext\nSigned-off-by: B\n", "want": ["Signed-off-by: B"]},
+{"fn": "trailers", "text": "Reviewers: C\n9a: b", "want": []},
+{"fn": "trailers", "text": " \nKey: x\n  Acked-By: Z \nKey:  x\n \n reviewed-by: q\nX-1: y\n  Acked-By: Z ", "want": ["reviewed-by: q", "X-1: y", "Acked-By: Z"]},
+{"fn": "trailers", "text": "\nFixes: ", "want": []},
+{"fn": "trailers", "text": "Key:  x\nX-1: y\nKey: x", "want": []},
+{"fn": "trailers", "text": " reviewed-by: q\n \nCo-authored-by: A <a@x>\n reviewed-by: q", "want": ["Co-authored-by: A <a@x>", "reviewed-by: q"]},
+{"fn": "trailers", "text": "\n reviewed-by: q\nKey:  x\nFixes: ", "want": ["reviewed-by: q"]},
+{"fn": "trailers", "text": "text\nReviewers: C\n", "want": []},
+{"fn": "trailers", "text": "a b: c\n  \nKey: x\nX-1: y\nSigned-off-by: B", "want": ["Signed-off-by: B"]},
+{"fn": "trailers", "text": "\nSigned-off-by: B", "want": ["Signed-off-by: B"]},
+{"fn": "trailers", "text": "Signed-off-by: B\ntext", "want": ["Signed-off-by: B"]},
+{"fn": "trailers", "text": "Fixes: \n  Acked-By: Z \n  Acked-By: Z \n\n9a: b\n \nKey:  x\ntext", "want": ["Acked-By: Z"]},
+{"fn": "trailers", "text": "9a: b\nFixes: \n9a: b", "want": []},
+{"fn": "trailers", "text": "Signed-off-by: B", "want": ["Signed-off-by: B"]},
+{"fn": "trailers", "text": "Co-authored-by: A <a@x>\n \nReviewers: C\nCo-authored-by: A <a@x>", "want": ["Reviewers: C", "Co-authored-by: A <a@x>"]},
+{"fn": "trailers", "text": "X-1: y\nCo-authored-by: A <a@x>\nKey:  x\nCo-authored-by: A <a@x>\na b: c\n  Acked-By: Z \n reviewed-by: q", "want": ["Co-authored-by: A <a@x>", "Acked-By: Z", "reviewed-by: q"]},
+{"fn": "trailers", "text": "a b: c\nSigned-off-by: B\n  Acked-By: Z \n\nFixes: \nCo-authored-by: A <a@x>\nReviewers: C\nCo-authored-by: A <a@x>", "want": ["Signed-off-by: B", "Acked-By: Z", "Co-authored-by: A <a@x>"]},
+{"fn": "trailers", "text": "  Acked-By: Z \nCo-authored-by: A <a@x>\nKey:  x\nFixes: \n  ", "want": ["Acked-By: Z", "Co-authored-by: A <a@x>"]},
+{"fn": "trailers", "text": "  Acked-By: Z \na b: c\nReviewers: C\nKey: x\nX-1: y\n reviewed-by: q\nSigned-off-by: B", "want": ["Acked-By: Z", "reviewed-by: q", "Signed-off-by: B"]},
+{"fn": "trailers", "text": "text\n reviewed-by: q\nX-1: y", "want": ["reviewed-by: q"]},
+{"fn": "trailers", "text": "", "want": []},
+{"fn": "trailers", "text": " \n \nKey:  x\nReviewers: C\n  Acked-By: Z \ntext", "want": ["Acked-By: Z"]},
+{"fn": "trailers", "text": "Key:  x\nKey:  x\n \n  \n ", "want": []},
+{"fn": "trailers", "text": " \n reviewed-by: q\na b: c", "want": ["reviewed-by: q"]},
+{"fn": "trailers", "text": "", "want": []},
+{"fn": "trailers", "text": "Reviewers: C\nReviewers: C\n  \n  Acked-By: Z ", "want": ["Acked-By: Z"]},
+{"fn": "trailers", "text": "Key: x", "want": []},
+{"fn": "trailers", "text": "Signed-off-by: B\nCo-authored-by: A <a@x>\nReviewers: C\nCo-authored-by: A <a@x>", "want": ["Signed-off-by: B", "Co-authored-by: A <a@x>", "Reviewers: C", "Co-authored-by: A <a@x>"]},
+{"fn": "trailers", "text": "  \nSigned-off-by: B\nX-1: y\n9a: b\nKey:  x\nX-1: y", "want": ["Signed-off-by: B"]},
+{"fn": "trailers", "text": "  Acked-By: Z \n\na b: c\n9a: b\ntext\n", "want": ["Acked-By: Z"]},
+{"fn": "trailers", "text": "  \na b: c\n \nKey: x\nKey: x\n  Acked-By: Z \ntext", "want": ["Acked-By: Z"]},
+{"fn": "trailers", "text": "a b: c\n \n \nKey: x", "want": []},
+{"fn": "trailers", "text": " ", "want": []},
+{"fn": "trailers", "text": "text\n9a: b\nCo-authored-by: A <a@x>\nReviewers: C\nSigned-off-by: B\n\na b: c", "want": ["Co-authored-by: A <a@x>", "Signed-off-by: B"]},
+{"fn": "trailers", "text": "Reviewers: C\n reviewed-by: q", "want": ["Reviewers: C", "reviewed-by: q"]},
+{"fn": "trailers", "text": "\n \nCo-authored-by: A <a@x>\nReviewers: C\nReviewers: C\nX-1: y\nFixes: ", "want": ["Co-authored-by: A <a@x>"]},
+{"fn": "trailers", "text": "  Acked-By: Z \nSigned-off-by: B", "want": ["Acked-By: Z", "Signed-off-by: B"]},
+{"fn": "trailers", "text": "a b: c\n9a: b", "want": []},
+{"fn": "trailers", "text": "Co-authored-by: A <a@x>\n\na b: c\nFixes: \n \nSigned-off-by: B", "want": ["Signed-off-by: B", "Co-authored-by: A <a@x>"]},
+{"fn": "trailers", "text": " reviewed-by: q\nCo-authored-by: A <a@x>", "want": ["reviewed-by: q", "Co-authored-by: A <a@x>"]},
+{"fn": "trailers", "text": "text\n  Acked-By: Z ", "want": ["Acked-By: Z"]},
+{"fn": "trailers", "text": "  Acked-By: Z \nX-1: y\nX-1: y\n  \nReviewers: C\nKey:  x\nSigned-off-by: B\n", "want": ["Acked-By: Z", "Signed-off-by: B"]},
+{"fn": "trailers", "text": "\na b: c\n\nX-1: y", "want": ["X-1: y"]},
+{"fn": "trailers", "text": "\n9a: b\ntext\nKey:  x\nCo-authored-by: A <a@x>\n  ", "want": ["Co-authored-by: A <a@x>"]},
+{"fn": "trailers", "text": "  \nKey:  x\nCo-authored-by: A <a@x>", "want": ["Co-authored-by: A <a@x>"]},
+{"fn": "trailers", "text": "Reviewers: C", "want": ["Reviewers: C"]},
+{"fn": "trailers", "text": "Signed-off-by: B\n  \n  Acked-By: Z \nKey: x\n", "want": ["Signed-off-by: B", "Acked-By: Z"]},
+{"fn": "trailers", "text": "", "want": []},
+{"fn": "trailers", "text": "Key: x\nX-1: y\n9a: b\n9a: b\ntext\ntext\n  ", "want": []},
+{"fn": "trailers", "text": "Signed-off-by: B\ntext\n \nSigned-off-by: B\nSigned-off-by: B\n\n ", "want": ["Signed-off-by: B", "Signed-off-by: B"]},
+{"fn": "trailers", "text": "Key:  x\nFixes: \n reviewed-by: q\n  Acked-By: Z \n reviewed-by: q", "want": ["reviewed-by: q", "Acked-By: Z"]},
+{"fn": "trailers", "text": " reviewed-by: q\nKey:  x\nCo-authored-by: A <a@x>\n ", "want": ["reviewed-by: q", "Co-authored-by: A <a@x>"]},
+{"fn": "trailers", "text": "Fixes: \nReviewers: C\nKey:  x\nFixes: \n reviewed-by: q\n  ", "want": ["reviewed-by: q"]},
+{"fn": "trailers", "text": "Co-authored-by: A <a@x>\n  Acked-By: Z \nKey: x\n reviewed-by: q\nSigned-off-by: B\nKey:  x\n  Acked-By: Z \nCo-authored-by: A <a@x>", "want": ["Co-authored-by: A <a@x>", "Acked-By: Z", "reviewed-by: q", "Signed-off-by: B"]},
+{"fn": "trailers", "text": "", "want": []},
+{"fn": "trailers", "text": "9a: b\nKey: x\nKey: x\n  Acked-By: Z \nFixes: \nFixes: \n  Acked-By: Z ", "want": ["Acked-By: Z"]},
+{"fn": "trailers", "text": "\nX-1: y\nSigned-off-by: B\n reviewed-by: q\nReviewers: C\n  \nKey: x\nKey:  x", "want": ["Signed-off-by: B", "reviewed-by: q"]},
+{"fn": "trailers", "text": "a b: c\nKey:  x\n reviewed-by: q\nKey:  x\nSigned-off-by: B\n\nKey: x", "want": ["reviewed-by: q", "Signed-off-by: B"]},
+{"fn": "trailers", "text": "9a: b\na b: c", "want": []},
+{"fn": "trailers", "text": "", "want": []},
+{"fn": "trailers", "text": "", "want": []},
+{"fn": "trailers", "text": "Key:  x\nReviewers: C\nKey:  x\nReviewers: C\nSigned-off-by: B", "want": ["Signed-off-by: B"]},
+{"fn": "trailers", "text": "\nSigned-off-by: B\n  Acked-By: Z \nX-1: y\n  Acked-By: Z \n \nKey: x", "want": ["Signed-off-by: B", "Acked-By: Z"]},
+{"fn": "trailers", "text": "  \n \n  \nReviewers: C\ntext\ntext\n  \n9a: b", "want": []},
+{"fn": "trailers", "text": "X-1: y\nFixes: \n9a: b\nSigned-off-by: B\nReviewers: C", "want": ["Signed-off-by: B"]},
+{"fn": "trailers", "text": "Co-authored-by: A <a@x>", "want": ["Co-authored-by: A <a@x>"]},
+{"fn": "trailers", "text": "9a: b\n9a: b\n ", "want": []},
+{"fn": "trailers", "text": "text\nX-1: y", "want": []},
+{"fn": "trailers", "text": "text\nReviewers: C\n  Acked-By: Z ", "want": ["Acked-By: Z"]},
+{"fn": "trailers", "text": " reviewed-by: q\na b: c", "want": ["reviewed-by: q"]},
+{"fn": "trailers", "text": "a b: c\n  Acked-By: Z \n\nReviewers: C", "want": ["Reviewers: C", "Acked-By: Z"]},
+{"fn": "trailers", "text": "9a: b\n \n ", "want": []},
+{"fn": "trailers", "text": "a b: c\nX-1: y\nKey: x\n9a: b\n ", "want": []},
+{"fn": "trailers", "text": " reviewed-by: q\nCo-authored-by: A <a@x>\n  \nCo-authored-by: A <a@x>\na b: c", "want": ["reviewed-by: q", "Co-authored-by: A <a@x>"]},
+{"fn": "trailers", "text": "\na b: c\n reviewed-by: q", "want": ["reviewed-by: q"]},
+{"fn": "trailers", "text": "", "want": []},
+{"fn": "trailers", "text": "\n9a: b\na b: c\ntext\nX-1: y\n \nCo-authored-by: A <a@x>", "want": ["Co-authored-by: A <a@x>"]},
+{"fn": "trailers", "text": "a b: c\ntext\n  \n  ", "want": []},
+{"fn": "trailers", "text": "", "want": []},
+{"fn": "trailers", "text": "\n  Acked-By: Z \na b: c\nSigned-off-by: B\nKey:  x\n\nFixes: ", "want": ["Acked-By: Z", "Signed-off-by: B"]},
+{"fn": "trailers", "text": "Co-authored-by: A <a@x>\n reviewed-by: q\nX-1: y\nSigned-off-by: B\n9a: b\nKey: x\nSigned-off-by: B\ntext", "want": ["Co-authored-by: A <a@x>", "reviewed-by: q", "Signed-off-by: B"]},
+{"fn": "trailers", "text": " reviewed-by: q", "want": ["reviewed-by: q"]},
+{"fn": "trailers", "text": "a b: c\nReviewers: C\ntext\nCo-authored-by: A <a@x>\nSigned-off-by: B", "want": ["Co-authored-by: A <a@x>", "Signed-off-by: B"]},
+{"fn": "trailers", "text": "a b: c\n  \n  ", "want": []},
+{"fn": "trailers", "text": "  \n  \n ", "want": []},
+{"fn": "trailers", "text": "a b: c\nCo-authored-by: A <a@x>\nKey:  x\n9a: b\nReviewers: C", "want": ["Co-authored-by: A <a@x>"]},
+{"fn": "trailers", "text": "Fixes: \n reviewed-by: q\n\nKey:  x", "want": ["reviewed-by: q"]},
+{"fn": "trailers", "text": "Key: x\nCo-authored-by: A <a@x>\nCo-authored-by: A <a@x>\nKey: x", "want": ["Co-authored-by: A <a@x>"]},
+{"fn": "trailers", "text": "Key: x", "want": []},
+{"fn": "trailers", "text": " reviewed-by: q\nKey: x\nKey: x", "want": ["reviewed-by: q"]},
+{"fn": "trailers", "text": "Fixes: \ntext", "want": []},
+{"fn": "trailers", "text": " \nX-1: y\na b: c\nX-1: y\nKey:  x", "want": []},
+{"fn": "trailers", "text": " \nKey:  x\ntext\nCo-authored-by: A <a@x>\n  ", "want": ["Co-authored-by: A <a@x>"]},
+{"fn": "trailers", "text": "X-1: y\nCo-authored-by: A <a@x>\nKey: x\nX-1: y", "want": ["Co-authored-by: A <a@x>"]},
+{"fn": "trailers", "text": "text\na b: c\n9a: b\n", "want": []},
+{"fn": "trailers", "text": "  \ntext\nX-1: y", "want": []},
+{"fn": "trailers", "text": "X-1: y\nSigned-off-by: B\nKey: x\n  Acked-By: Z ", "want": ["Signed-off-by: B", "Acked-By: Z"]},
+{"fn": "trailers", "text": " \n \n reviewed-by: q\nReviewers: C\n  ", "want": ["reviewed-by: q", "Reviewers: C"]},
+{"fn": "trailers", "text": "\n  Acked-By: Z \nReviewers: C\nX-1: y\na b: c\nFixes: ", "want": ["Acked-By: Z"]},
+{"fn": "trailers", "text": "  \nReviewers: C\n\n reviewed-by: q\nCo-authored-by: A <a@x>\na b: c\nKey: x\nCo-authored-by: A <a@x>", "want": ["reviewed-by: q", "Co-authored-by: A <a@x>"]},
+{"fn": "trailers", "text": " \n  \ntext\n reviewed-by: q\nX-1: y", "want": ["reviewed-by: q"]},
+{"fn": "trailers", "text": "", "want": []},
+{"fn": "trailers", "text": "Key: x\nX-1: y\n  Acked-By: Z \nCo-authored-by: A <a@x>", "want": ["Acked-By: Z", "Co-authored-by: A <a@x>"]},
+{"fn": "trailers", "text": "Fixes: \nSigned-off-by: B\nSigned-off-by: B\nX-1: y\n\n \na b: c", "want": ["Signed-off-by: B"]},
+{"fn": "trailers", "text": " reviewed-by: q\ntext\nX-1: y\n9a: b\n\n\n ", "want": ["reviewed-by: q"]},
+{"fn": "trailers", "text": "", "want": []},
+{"fn": "trailers", "text": "X-1: y\n reviewed-by: q\n reviewed-by: q\nFixes: \nCo-authored-by: A <a@x>\ntext", "want": ["reviewed-by: q", "Co-authored-by: A <a@x>"]},
+{"fn": "trailers", "text": "Fixes: \nKey:  x\n reviewed-by: q\ntext\n  Acked-By: Z \nKey: x", "want": ["reviewed-by: q", "Acked-By: Z"]},
+{"fn": "trailers", "text": "Co-authored-by: A <a@x>\nSigned-off-by: B\nKey:  x\nSigned-off-by: B\n  Acked-By: Z \nSigned-off-by: B\nSigned-off-by: B\n", "want": ["Co-authored-by: A <a@x>", "Signed-off-by: B", "Acked-By: Z"]},
+{"fn": "trailers", "text": " \n \nSigned-off-by: B\nReviewers: C", "want": ["Signed-off-by: B", "Reviewers: C"]},
+{"fn": "trailers", "text": "text\ntext\n  \nFixes: \nKey: x\nKey:  x\n9a: b\n  Acked-By: Z ", "want": ["Acked-By: Z"]},
+{"fn": "trailers", "text": "Fixes: \nKey:  x\nX-1: y\na b: c\n  \n\nFixes: \n ", "want": []},
+{"fn": "trailers", "text": "Key:  x\nKey: x", "want": []},
+{"fn": "trailers", "text": "Co-authored-by: A <a@x>", "want": ["Co-authored-by: A <a@x>"]},
+{"fn": "trailers", "text": "\n\nFixes: \nFixes: \nSigned-off-by: B\nKey:  x\n ", "want": ["Signed-off-by: B"]},
+{"fn": "trailers", "text": "  Acked-By: Z \nKey: x\nSigned-off-by: B\n9a: b\na b: c\n  Acked-By: Z \nX-1: y\n9a: b", "want": ["Acked-By: Z", "Signed-off-by: B"]},
+{"fn": "trailers", "text": "Key:  x\n9a: b\ntext\n reviewed-by: q\nCo-authored-by: A <a@x>\n reviewed-by: q\ntext", "want": ["reviewed-by: q", "Co-authored-by: A <a@x>"]},
+{"fn": "trailers", "text": "Signed-off-by: B", "want": ["Signed-off-by: B"]},
+{"fn": "trailers", "text": "", "want": []},
+{"fn": "trailers", "text": "text\nCo-authored-by: A <a@x>\ntext", "want": ["Co-authored-by: A <a@x>"]},
+{"fn": "trailers", "text": "X-1: y", "want": ["X-1: y"]},
+{"fn": "trailers", "text": "Co-authored-by: A <a@x>\nKey: x\ntext\nKey: x", "want": ["Co-authored-by: A <a@x>"]},
+{"fn": "trailers", "text": " \n reviewed-by: q\n reviewed-by: q", "want": ["reviewed-by: q", "reviewed-by: q"]},
+{"fn": "trailers", "text": "", "want": []},
+{"fn": "trailers", "text": "Reviewers: C\n\n \nKey:  x\n", "want": []},
+{"fn": "trailers", "text": "a b: c", "want": []},
+{"fn": "trailers", "text": "\nFixes: \nKey:  x\nFixes: \n9a: b", "want": []},
+{"fn": "trailers", "text": "a b: c\nCo-authored-by: A <a@x>\na b: c\ntext\n  Acked-By: Z ", "want": ["Co-authored-by: A <a@x>", "Acked-By: Z"]},
+{"fn": "trailers", "text": "Reviewers: C\n9a: b\n \nFixes: ", "want": []},
+{"fn": "trailers", "text": "Key: x\n reviewed-by: q\nX-1: y", "want": ["reviewed-by: q"]},
+{"fn": "trailers", "text": "", "want": []},
+{"fn": "trailers", "text": "Key:  x\n9a: b\nCo-authored-by: A <a@x>\na b: c\n \n reviewed-by: q", "want": ["reviewed-by: q", "Co-authored-by: A <a@x>"]},
+{"fn": "trailers", "text": "X-1: y\na b: c\nX-1: y\n9a: b\n9a: b\na b: c\na b: c", "want": []},
+{"fn": "trailers", "text": "  \nX-1: y", "want": ["X-1: y"]},
+{"fn": "trailers", "text": "9a: b\na b: c\n\n\nFixes: \nKey: x", "want": []},
+{"fn": "trailers", "text": "X-1: y\n  Acked-By: Z \nX-1: y\nKey: x\n reviewed-by: q\n reviewed-by: q\n", "want": ["Acked-By: Z", "reviewed-by: q"]},
+{"fn": "trailers", "text": "", "want": []},
+{"fn": "trailers", "text": "Fixes: ", "want": []},
+{"fn": "trailers", "text": "  Acked-By: Z \n  \ntext\nCo-authored-by: A <a@x>\n reviewed-by: q", "want": ["Acked-By: Z", "Co-authored-by: A <a@x>", "reviewed-by: q"]},
+{"fn": "trailers", "text": "Co-authored-by: A <a@x>\nKey:  x", "want": ["Co-authored-by: A <a@x>"]},
+{"fn": "trailers", "text": "  Acked-By: Z \nFixes: ", "want": ["Acked-By: Z"]},
+{"fn": "trailers", "text": "Reviewers: C\n reviewed-by: q\ntext\nKey:  x", "want": ["reviewed-by: q"]},
+{"fn": "trailers", "text": "\nKey:  x\n  Acked-By: Z \nFixes: \nX-1: y", "want": ["Acked-By: Z"]},
+{"fn": "trailers", "text": "text\ntext\nFixes: \nKey: x\n \ntext\nCo-authored-by: A <a@x>\n", "want": ["Co-authored-by: A <a@x>"]},
+{"fn": "trailers", "text": "Key:  x\n  \n9a: b\nKey: x", "want": []},
+{"fn": "trailers", "text": "9a: b\nSigned-off-by: B\n\n \ntext\n  ", "want": ["Signed-off-by: B"]},
+{"fn": "trailers", "text": " \n  Acked-By: Z \n  \nKey: x", "want": ["Acked-By: Z"]},
+{"fn": "trailers", "text": "text\nFixes: \n9a: b\n9a: b\na b: c\n\nSigned-off-by: B", "want": ["Signed-off-by: B"]},
+{"fn": "trailers", "text": " \na b: c\n ", "want": []},
+{"fn": "trailers", "text": "  ", "want": []},
+{"fn": "trailers", "text": "Key:  x\nFixes: ", "want": []},
+{"fn": "trailers", "text": "  \nX-1: y\n \nFixes: \nReviewers: C", "want": []},
+{"fn": "trailers", "text": "Key:  x\nKey: x\n reviewed-by: q\n reviewed-by: q\nReviewers: C\nCo-authored-by: A <a@x>\n ", "want": ["reviewed-by: q", "Co-authored-by: A <a@x>"]},
+{"fn": "trailers", "text": "text\n reviewed-by: q\n  \n \nReviewers: C\n  ", "want": ["Reviewers: C", "reviewed-by: q"]},
+{"fn": "trailers", "text": "Fixes: \nReviewers: C\n ", "want": []},
+{"fn": "trailers", "text": " ", "want": []},
+{"fn": "trailers", "text": "a b: c\n9a: b\n9a: b\nSigned-off-by: B\nKey: x\nKey:  x\n9a: b", "want": ["Signed-off-by: B"]},
+{"fn": "trailers", "text": "X-1: y\n", "want": ["X-1: y"]},
+{"fn": "trailers", "text": "9a: b\n\n\n reviewed-by: q\nKey: x\nSigned-off-by: B", "want": ["reviewed-by: q", "Signed-off-by: B"]},
+{"fn": "trailers", "text": "  \nKey:  x", "want": []},
+{"fn": "trailers", "text": " \n9a: b\nFixes: \nReviewers: C", "want": []},
+{"fn": "trailers", "text": "Key: x\n9a: b\nX-1: y\n reviewed-by: q\na b: c", "want": ["reviewed-by: q"]},
+{"fn": "trailers", "text": "Co-authored-by: A <a@x>", "want": ["Co-authored-by: A <a@x>"]},
+{"fn": "trailers", "text": " reviewed-by: q\n  \nReviewers: C\n\n \nSigned-off-by: B", "want": ["Signed-off-by: B", "reviewed-by: q"]},
+{"fn": "trailers", "text": "text\n  Acked-By: Z \n \n  \nSigned-off-by: B", "want": ["Signed-off-by: B", "Acked-By: Z"]},
+{"fn": "trailers", "text": "Key: x\n  Acked-By: Z \ntext\n reviewed-by: q\nKey: x\n\n \nX-1: y", "want": ["X-1: y", "Acked-By: Z", "reviewed-by: q"]},
+{"fn": "trailers", "text": "", "want": []},
+{"fn": "trailers", "text": "Key:  x\n  \n", "want": []},
+{"fn": "trailers", "text": "text\na b: c\n  Acked-By: Z \n reviewed-by: q\n reviewed-by: q\nFixes: \n9a: b\ntext", "want": ["Acked-By: Z", "reviewed-by: q"]},
+{"fn": "pr", "text": "Revert(#12)(5)(#)", "want": 12},
+{"fn": "pr", "text": "#5x (5) ", "want": null},
+{"fn": "pr", "text": "x  ", "want": null},
+{"fn": "pr", "text": "(#3)(#3)x\"\"", "want": null},
+{"fn": "pr", "text": "(#12)(#)", "want": 12},
+{"fn": "pr", "text": "(5) x(#3)(#3)x(5)", "want": 3},
+{"fn": "pr", "text": " xx", "want": null},
+{"fn": "pr", "text": "#5(#)", "want": null},
+{"fn": "pr", "text": "(5)(5)(#12)#5(#3)\"", "want": null},
+{"fn": "pr", "text": "(5)(#12)(#3)x", "want": 3},
+{"fn": "pr", "text": "x #5\"Revert ", "want": null},
+{"fn": "pr", "text": "(#3)(#)Revertx(#3)(#12)", "want": 12},
+{"fn": "pr", "text": "xRevert(#)Revert(#3) (#12)", "want": 12},
+{"fn": "pr", "text": "(5)\"", "want": null},
+{"fn": "pr", "text": "(5)", "want": null},
+{"fn": "pr", "text": "Revert\"\"\"(5)(#12)", "want": 12},
+{"fn": "pr", "text": "Revert #5", "want": null},
+{"fn": "pr", "text": "(#)", "want": null},
+{"fn": "pr", "text": "", "want": null},
+{"fn": "pr", "text": "x(#)#5(5)\"\"(#)", "want": null},
+{"fn": "pr", "text": "", "want": null},
+{"fn": "pr", "text": "#5#5(#12)(#)xRevert", "want": 12},
+{"fn": "pr", "text": " ", "want": null},
+{"fn": "pr", "text": "(#12)", "want": 12},
+{"fn": "pr", "text": " Revertx(5)(#3) (#)", "want": 3},
+{"fn": "pr", "text": "(#12)\"(#)", "want": null},
+{"fn": "pr", "text": "", "want": null},
+{"fn": "pr", "text": "\"", "want": null},
+{"fn": "pr", "text": "(#)x(#12)\" ", "want": null},
+{"fn": "pr", "text": "x(#3)", "want": 3},
+{"fn": "pr", "text": "#5 (#12)\"(#12)(#3)x", "want": 3},
+{"fn": "pr", "text": "#5(5)\"Revertx", "want": null},
+{"fn": "pr", "text": "", "want": null},
+{"fn": "pr", "text": "(5)", "want": null},
+{"fn": "pr", "text": "Revert", "want": null},
+{"fn": "pr", "text": "x(#3)\"(#)\"#5", "want": null},
+{"fn": "pr", "text": "#5xx", "want": null},
+{"fn": "pr", "text": "\"(#3)(#12)(5)", "want": 12},
+{"fn": "pr", "text": "(#)#5 (#3)#5", "want": 3},
+{"fn": "pr", "text": "(5)(#)(#)(5)(5)(5)", "want": null},
+{"fn": "pr", "text": "(5)\"(#3)(5)(#)(#12)", "want": 12},
+{"fn": "pr", "text": "(#)Revertx(#3)\"(#3)\"", "want": null},
+{"fn": "pr", "text": " ", "want": null},
+{"fn": "pr", "text": "", "want": null},
+{"fn": "pr", "text": "(#12)", "want": 12},
+{"fn": "pr", "text": "(5) (#3)", "want": 3},
+{"fn": "pr", "text": "(5)(#12) (5)", "want": 12},
+{"fn": "pr", "text": "(#12)(#)(#)(#12)", "want": 12},
+{"fn": "pr", "text": "", "want": null},
+{"fn": "pr", "text": "#5(#12)", "want": 12},
+{"fn": "pr", "text": " ", "want": null},
+{"fn": "pr", "text": "Revertx(5)(#)Revert", "want": null},
+{"fn": "pr", "text": "#5\"(#)\"(#3)(#3)", "want": 3},
+{"fn": "pr", "text": "\"(5)(#)(#3)x#5\"", "want": null},
+{"fn": "pr", "text": "(#)\"x(#)(#)(5)\"", "want": null},
+{"fn": "pr", "text": "(#12)(5)(5) ", "want": 12},
+{"fn": "pr", "text": "x#5#5", "want": null},
+{"fn": "pr", "text": "x(#12)(#)(#3)", "want": 3},
+{"fn": "pr", "text": "(5)\"", "want": null},
+{"fn": "pr", "text": "", "want": null},
+{"fn": "pr", "text": " (#3)#5#5\" (5)", "want": null},
+{"fn": "pr", "text": "#5(#)#5(#)(#12)", "want": 12},
+{"fn": "pr", "text": "\"\"\"(5)", "want": null},
+{"fn": "pr", "text": "x (5) x(#)", "want": null},
+{"fn": "pr", "text": "Revert(#)(#3)#5", "want": 3},
+{"fn": "pr", "text": "\"(#12)", "want": 12},
+{"fn": "pr", "text": "(#12)Revert(5)x", "want": 12},
+{"fn": "pr", "text": "(5)Revert\"(5)", "want": null},
+{"fn": "pr", "text": "RevertRevertRevert(#)(#)x", "want": null},
+{"fn": "pr", "text": "(5)", "want": null},
+{"fn": "pr", "text": "(#3)Revert\"(#3)", "want": 3},
+{"fn": "pr", "text": "Revert(#)x", "want": null},
+{"fn": "pr", "text": "", "want": null},
+{"fn": "pr", "text": "\"(#12)", "want": 12},
+{"fn": "pr", "text": "\"(5)x(#3)(#12)(5)x", "want": 12},
+{"fn": "pr", "text": "Revert ", "want": null},
+{"fn": "pr", "text": "(#)#5Revert(#)\"(#3) ", "want": 3},
+{"fn": "pr", "text": "", "want": null},
+{"fn": "pr", "text": "(#12)(#3)", "want": 3},
+{"fn": "pr", "text": " (#)", "want": null},
+{"fn": "pr", "text": "(#12)(#)  Revert\"\"", "want": null},
+{"fn": "pr", "text": "(#3)(5)\"\"Revert ", "want": null},
+{"fn": "pr", "text": "\"(#12)(5)(5)(#)", "want": 12},
+{"fn": "pr", "text": "\"#5(#3)", "want": 3},
+{"fn": "pr", "text": " ", "want": null},
+{"fn": "pr", "text": "\"#5#5(#3)", "want": 3},
+{"fn": "pr", "text": "x Revert(#12)(#)#5(#12)", "want": 12},
+{"fn": "pr", "text": "Revert(#12)(#12)(5)", "want": 12},
+{"fn": "pr", "text": "(#)#5", "want": null},
+{"fn": "pr", "text": "", "want": null},
+{"fn": "pr", "text": "Revert#5(#3)\"", "want": null},
+{"fn": "pr", "text": "#5(5)", "want": null},
+{"fn": "pr", "text": "(#12)\"\"\"(#)(5)(#)", "want": null},
+{"fn": "pr", "text": "\"#5x\"", "want": null},
+{"fn": "pr", "text": "(5)x", "want": null},
+{"fn": "pr", "text": "#5 \"x\"(#12)(#3)", "want": 3},
+{"fn": "pr", "text": "(5)(5)\" (5)", "want": null},
+{"fn": "pr", "text": "", "want": null},
+{"fn": "pr", "text": "(#)(#3)Revert#5#5Revert ", "want": 3},
+{"fn": "pr", "text": "", "want": null},
+{"fn": "pr", "text": "(5) (#)", "want": null},
+{"fn": "pr", "text": " x(#12)  ", "want": 12},
+{"fn": "pr", "text": "", "want": null},
+{"fn": "pr", "text": "#5(5)\" (#3)(#)\"", "want": null},
+{"fn": "pr", "text": "", "want": null},
+{"fn": "pr", "text": "(#12)\"", "want": null},
+{"fn": "pr", "text": "(#)\"#5\"#5\"#5", "want": null},
+{"fn": "pr", "text": "Revert Revert ", "want": null},
+{"fn": "pr", "text": "", "want": null},
+{"fn": "pr", "text": "(#)(#12)(#3)x(#3) ", "want": 3},
+{"fn": "pr", "text": "(#)Revert(#12)    ", "want": 12},
+{"fn": "pr", "text": "#5", "want": null},
+{"fn": "pr", "text": "Revert", "want": null},
+{"fn": "pr", "text": "Revert (#)(#3)#5(#)", "want": 3},
+{"fn": "pr", "text": "  xx", "want": null},
+{"fn": "pr", "text": "", "want": null},
+{"fn": "pr", "text": "", "want": null},
+{"fn": "pr", "text": "#5x(#3)Revert(#12) (#3)", "want": 3},
+{"fn": "pr", "text": "x\"", "want": null},
+{"fn": "pr", "text": "\"(5) #5(#)x(5)", "want": null},
+{"fn": "pr", "text": "\"#5(5)(5)  ", "want": null},
+{"fn": "pr", "text": "#5", "want": null},
+{"fn": "pr", "text": "\"(#3)", "want": 3},
+{"fn": "pr", "text": "Revert (#3)#5 (#)(#)", "want": 3},
+{"fn": "pr", "text": " (5)", "want": null},
+{"fn": "pr", "text": "Revert(#)(5)(#)", "want": null},
+{"fn": "pr", "text": "(5)(#12)\"x", "want": null},
+{"fn": "pr", "text": "(#12) ", "want": 12},
+{"fn": "pr", "text": "", "want": null},
+{"fn": "pr", "text": "#5(#12)(#3)x#5(5)#5", "want": 3},
+{"fn": "pr", "text": "(#12)(#12)x#5(5)", "want": 12},
+{"fn": "pr", "text": "(5)#5", "want": null},
+{"fn": "pr", "text": " Revert(#12)(#3)", "want": 3},
+{"fn": "pr", "text": "(#12)#5(5) x(#)", "want": 12},
+{"fn": "pr", "text": "(#12) \"Revert(5)x\"", "want": null},
+{"fn": "pr", "text": "\"(#3)x", "want": 3},
+{"fn": "pr", "text": "Revert", "want": null},
+{"fn": "pr", "text": "\"", "want": null},
+{"fn": "pr", "text": "(5)", "want": null},
+{"fn": "pr", "text": "(#3)Revert (#3) #5\"", "want": null},
+{"fn": "pr", "text": "Revert(5)", "want": null},
+{"fn": "pr", "text": "#5", "want": null},
+{"fn": "pr", "text": "(#)", "want": null},
+{"fn": "pr", "text": "(#12)", "want": 12},
+{"fn": "pr", "text": "xRevert(#3)(5)(5)", "want": 3},
+{"fn": "pr", "text": "(#12) (#) ", "want": 12},
+{"fn": "pr", "text": "(#3)(#3)", "want": 3},
+{"fn": "pr", "text": "", "want": null},
+{"fn": "pr", "text": "", "want": null},
+{"fn": "pr", "text": "(#)", "want": null},
+{"fn": "pr", "text": "(#3)\"x(#12)(#)RevertRevert", "want": 12},
+{"fn": "pr", "text": "(5)(5) (5)\"", "want": null},
+{"fn": "pr", "text": "(5)", "want": null},
+{"fn": "pr", "text": "\"(#12)#5Revertx(#3)", "want": 3},
+{"fn": "pr", "text": "Revert ", "want": null},
+{"fn": "pr", "text": " \"\"(#3)", "want": 3},
+{"fn": "pr", "text": "\"(5)(#3)(#)", "want": 3},
+{"fn": "pr", "text": "(5)x(5)x", "want": null},
+{"fn": "pr", "text": "Revert(#)\"", "want": null},
+{"fn": "pr", "text": "", "want": null},
+{"fn": "pr", "text": "(#12)", "want": 12},
+{"fn": "pr", "text": "(5)(5)x(#12)", "want": 12},
+{"fn": "pr", "text": "Revert#5", "want": null},
+{"fn": "pr", "text": "Revert(#12)", "want": 12},
+{"fn": "pr", "text": "(5)Revert\"#5(5)#5(#3)", "want": 3},
+{"fn": "pr", "text": "(5)", "want": null},
+{"fn": "pr", "text": "(#3)x", "want": 3},
+{"fn": "pr", "text": " (#12)(5) (5)x#5", "want": 12},
+{"fn": "pr", "text": "(#)", "want": null},
+{"fn": "pr", "text": "\"(5)\"(#12)Revert(#3)(#3)", "want": 3},
+{"fn": "pr", "text": "\"#5", "want": null},
+{"fn": "pr", "text": "#5 (#3) Revert(#12)(#12)", "want": 12},
+{"fn": "pr", "text": "#5", "want": null},
+{"fn": "pr", "text": "#5(5)", "want": null},
+{"fn": "pr", "text": "(#12)", "want": 12},
+{"fn": "pr", "text": "Revert", "want": null},
+{"fn": "pr", "text": "(#12)\"#5\"(#3)xRevert", "want": 3},
+{"fn": "pr", "text": "x(#12)\"\"xRevert\"", "want": null},
+{"fn": "pr", "text": "\"Revert #5\" ", "want": null},
+{"fn": "pr", "text": "(5)\"#5(#3)(5)", "want": 3},
+{"fn": "pr", "text": "x (#3)(5)", "want": 3},
+{"fn": "pr", "text": " ", "want": null},
+{"fn": "pr", "text": "(#3)(#12)\"(#3)", "want": 3},
+{"fn": "pr", "text": "\"x", "want": null},
+{"fn": "pr", "text": "(#3)", "want": 3},
+{"fn": "pr", "text": "Revert(#3)#5", "want": 3},
+{"fn": "pr", "text": "#5(#)x (#)(#)", "want": null},
+{"fn": "pr", "text": "(#)#5", "want": null},
+{"fn": "pr", "text": "#5(5)Revert(#12)(#3)(#12)", "want": 12},
+{"fn": "pr", "text": "(#12) x(#12)x\"x", "want": null},
+{"fn": "pr", "text": "", "want": null},
+{"fn": "pr", "text": "Revert(#12)", "want": 12},
+{"fn": "pr", "text": "#5 RevertRevert(#12)", "want": 12},
+{"fn": "pr", "text": "(#3)x(#12)#5 ", "want": 12},
+{"fn": "pr", "text": "(#3)(#3)", "want": 3},
+{"fn": "pr", "text": "  (#12)#5\"", "want": null},
+{"fn": "pr", "text": "(#12)Revert(#12)(5)Revert(#12)#5", "want": 12},
+{"fn": "pr", "text": "(#12)(#12)(#3)(5)#5x(#12)", "want": 12},
+{"fn": "pr", "text": "", "want": null},
+{"fn": "pr", "text": "Revert(#3)", "want": 3},
+{"fn": "pr", "text": "(5)(5)(#)x #5", "want": null},
+{"fn": "pr", "text": "(#12)x", "want": 12},
+{"fn": "pr", "text": "x#5xx (#12)", "want": 12},
+{"fn": "pr", "text": "(#3)", "want": 3},
+{"fn": "pr", "text": "\"Revert#5#5\"(#12)", "want": 12},
+{"fn": "pr", "text": "#5\"(#)", "want": null},
+{"fn": "pr", "text": "(5)\"(#12)(#)(5)", "want": 12},
+{"fn": "pr", "text": "Revert", "want": null},
+{"fn": "pr", "text": "Revert(#)xx(#12)Revert", "want": 12},
+{"fn": "pr", "text": "(#)(#12)(#3)(#12)", "want": 12},
+{"fn": "pr", "text": "#5Revert\"", "want": null},
+{"fn": "pr", "text": "\"(#12)", "want": 12},
+{"fn": "pr", "text": " ", "want": null},
+{"fn": "pr", "text": "", "want": null},
+{"fn": "pr", "text": "(#3)RevertRevertx\"x", "want": null},
+{"fn": "pr", "text": "(5)(#12)", "want": 12},
+{"fn": "pr", "text": "Revert(#12)", "want": 12},
+{"fn": "pr", "text": "(5)(5)(#3)(#3)(#12) x", "want": 12},
+{"fn": "pr", "text": "\"RevertRevert\"\"", "want": null},
+{"fn": "pr", "text": "", "want": null},
+{"fn": "pr", "text": "\" \"x(#3)(#)(#3)", "want": 3},
+{"fn": "pr", "text": "(#12)(#3)Revert(#12)(5)(#3)#5", "want": 3},
+{"fn": "pr", "text": "(#12)x", "want": 12},
+{"fn": "pr", "text": "\"(#)Revert(#12)", "want": 12},
+{"fn": "pr", "text": "(#)(#3)(#12)(#3)Revert", "want": 3},
+{"fn": "pr", "text": " (5)", "want": null},
+{"fn": "pr", "text": "(5)(#)Revert(#3)Revert\"(#)", "want": null},
+{"fn": "pr", "text": "", "want": null},
+{"fn": "pr", "text": "Revert(#3) Revert#5", "want": 3},
+{"fn": "pr", "text": " ", "want": null},
+{"fn": "pr", "text": "(5)(#3)x#5(#12)(#3)", "want": 3},
+{"fn": "pr", "text": "#5(5)\"(5)(#)x(#3)", "want": 3},
+{"fn": "pr", "text": "\"(#12)#5Revert#5xRevert", "want": 12},
+{"fn": "pr", "text": "#5(5)(#12)Revert", "want": 12},
+{"fn": "pr", "text": "", "want": null},
+{"fn": "pr", "text": "(#3) (5)(#3)\"x", "want": null},
+{"fn": "pr", "text": "(#)(#12)", "want": 12},
+{"fn": "pr", "text": "(#12)#5(#)(#)x(#12)", "want": 12},
+{"fn": "pr", "text": "Revert(#12)(#3)(5)#5x", "want": 3},
+{"fn": "pr", "text": "", "want": null},
+{"fn": "pr", "text": " \"(#)(5)(#12)", "want": 12},
+{"fn": "pr", "text": "(#12)\"(5)(5)", "want": null},
+{"fn": "pr", "text": "#5(#)(#) (#12)(#12)Revert", "want": 12},
+{"fn": "pr", "text": "(#12)#5#5(#12)(5)(#) ", "want": 12},
+{"fn": "pr", "text": "\"Revert(#)(#12)(5)Revert#5", "want": 12},
+{"fn": "pr", "text": "\"(#3)(#12)(5)(#3)", "want": 3},
+{"fn": "pr", "text": "Revert(#12)", "want": 12},
+{"fn": "pr", "text": "Revert\"x(5)(#)\"", "want": null},
+{"fn": "pr", "text": "(#)(#12)(#)(#)(#)", "want": 12},
+{"fn": "pr", "text": "(5)(#)#5#5", "want": null},
+{"fn": "pr", "text": "\"", "want": null},
+{"fn": "pr", "text": "x", "want": null},
+{"fn": "pr", "text": "(#12)\"#5(#3)", "want": 3},
+{"fn": "pr", "text": "", "want": null},
+{"fn": "pr", "text": "\"(5)(#3)", "want": 3},
+{"fn": "pr", "text": " \"(5)", "want": null},
+{"fn": "pr", "text": "x\"(#12)(#12)RevertRevert", "want": 12},
+{"fn": "pr", "text": "x(#12)(#3)(#)(#3)Revert", "want": 3},
+{"fn": "pr", "text": "x", "want": null},
+{"fn": "pr", "text": "(#12)(#12)(#)(5)#5x", "want": 12},
+{"fn": "pr", "text": "(5)RevertRevert", "want": null},
+{"fn": "pr", "text": "xx\"(#)(#)x(#12)", "want": 12},
+{"fn": "pr", "text": "  #5(#3)x", "want": 3},
+{"fn": "pr", "text": "(#3)xxx\"(#)", "want": null},
+{"fn": "pr", "text": "  Revert(#12)(#)", "want": 12},
+{"fn": "pr", "text": "(#)x", "want": null},
+{"fn": "pr", "text": "x ", "want": null},
+{"fn": "pr", "text": "", "want": null},
+{"fn": "pr", "text": "(#12) (5)(#12)(#3)\"(#3)", "want": 3},
+{"fn": "pr", "text": "(#)", "want": null},
+{"fn": "pr", "text": "RevertRevert", "want": null},
+{"fn": "pr", "text": "\" (#12)(5) ", "want": 12},
+{"fn": "pr", "text": "(#3)", "want": 3},
+{"fn": "pr", "text": "(#12)", "want": 12},
+{"fn": "pr", "text": "(#3)", "want": 3},
+{"fn": "pr", "text": "", "want": null},
+{"fn": "pr", "text": "Revert", "want": null},
+{"fn": "pr", "text": "(5)(5)(#3)x(#12)Revert\"", "want": null},
+{"fn": "pr", "text": "#5Revert  (5)", "want": null},
+{"fn": "pr", "text": "", "want": null},
+{"fn": "pr", "text": "\"(#)x\"  ", "want": null},
+{"fn": "pr", "text": "(#) (5)", "want": null},
+{"fn": "pr", "text": "x(#3)(#12)", "want": 12},
+{"fn": "pr", "text": "(#)(#) ", "want": null},
+{"fn": "pr", "text": "", "want": null},
+{"fn": "pr", "text": " \"", "want": null},
+{"fn": "pr", "text": "(#)", "want": null},
+{"fn": "pr", "text": "Revert\"(5)", "want": null},
+{"fn": "pr", "text": "#5\" ", "want": null},
+{"fn": "pr", "text": " #5", "want": null},
+{"fn": "pr", "text": "", "want": null},
+{"fn": "pr", "text": "\"Revert(#)\"(5)", "want": null},
+{"fn": "pr", "text": "Revert (#3)", "want": 3},
+{"fn": "pr", "text": "Revert(#12)(5)(#3)(#)", "want": 3},
+{"fn": "pr", "text": "x(#)", "want": null},
+{"fn": "pr", "text": "", "want": null},
+{"fn": "pr", "text": "Revert#5#5x(#12)\"#5", "want": null},
+{"fn": "pr", "text": "Revert xxx", "want": null},
+{"fn": "pr", "text": "(5)\"", "want": null},
+{"fn": "pr", "text": "(5)#5", "want": null}
+]

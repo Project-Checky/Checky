@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted. Refined by 0322 (the texts call the number of a file functions plus decision points).
+Accepted. Refined by 0322 (the texts call the number of a file functions plus decision points). Superseded in part by 0355.
 
 ## Date
 

@@ -11,7 +11,7 @@ import { cn } from "@/lib/utils";
 import { ChangeTreemapTiles, type LandedLayout, type LandedTile } from "./ChangeTreemapTiles";
 import { typeName } from "./words";
 
-/** One module of the field `landed` of the facts (src/checky/kinds/stage5.py). */
+/** One module of the field `landed` of the facts (internal/kind/news.go). */
 export interface Landed {
   module: string;
   /** Lines of code at the newest snapshot. */

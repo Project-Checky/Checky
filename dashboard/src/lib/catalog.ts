@@ -2,7 +2,7 @@ import "server-only";
 
 import { execFile } from "node:child_process";
 
-import { askEnvironment, checkyRoot } from "./ask";
+import { askEnvironment, checkyProgram, checkyRoot } from "./ask";
 import { parseCatalogue } from "./board";
 import { reviewCommand } from "./review";
 import type { Manifest } from "./types";
@@ -24,7 +24,7 @@ interface Held {
 }
 
 function ask(): Promise<Catalogue | null> {
-  const [program = "uv", ...first] = reviewCommand();
+  const [program = checkyProgram(), ...first] = reviewCommand();
   // the same program as for a verdict, with the other command name
   const args = [...first.slice(0, -1), "catalog", "--pipeline"];
   return new Promise((resolve) => {

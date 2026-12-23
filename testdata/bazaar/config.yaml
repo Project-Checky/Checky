@@ -1,0 +1,132 @@
+# Example configuration of the golden data, see README.md. CHECKY_REPOS is the folder with the clone,
+# CHECKY_FIXTURE_CACHE the cache folder beside this file.
+name: bazaar
+display_name: Bazaar – Größen & Preise
+path: ${CHECKY_REPOS}/bazaar
+github: bazaar/bazaar
+default_ref: main
+history_since: '2024-01-01'
+cutoff: '2025-03-01'
+snapshots:
+- label: t0
+  before: '2025-03-01'
+- label: head
+  ref: main
+- label: d30
+  days_before_head: 30
+- label: prev
+  days_before_head: 0
+daily_light: 2
+quarterly_since: '2025-04-01'
+compare:
+- - t0
+  - head
+- - d30
+  - head
+- - prev
+  - head
+languages:
+- java
+- typescript
+- go
+- php
+source_roots:
+- path: server/src/main/java
+  language: java
+- path: server/src/test/java
+  language: java
+  role: test
+- path: web/*
+  language: typescript
+- path: services
+  language: go
+- path: php/src
+  language: php
+- path: php/tests
+  language: php
+  role: test
+generated:
+- '**/generated/**'
+test_patterns:
+- '**/*.spec.ts'
+- '**/*_test.go'
+- server/src/test/**
+modules:
+- pattern: server/src/*/java/com/bazaar/{module}/**
+  group: server
+- pattern: web/app/{module}/**
+  name: client-{module}
+  group: client
+- pattern: services/{module}/**
+  name: go-{module}
+  group: dienste
+- pattern: php/src/{module}/**
+  name: php-{module}
+  group: büro
+typescript:
+  tsconfig: tsconfig.json
+  aliases:
+    '@hand/*': web/hand/*
+rules:
+- rule_id: nur-api
+  title: Module sprechen über api und domain – nie über service
+  type: allowed_access
+  origin: documented
+  params:
+    modules_under: server/src/main/java/com/bazaar
+    allowed_subpackages:
+    - api
+    - domain
+    exempt_modules:
+    - kern
+    - labor
+    - settings
+    - locales
+    - uhr
+    ignored: {}
+- rule_id: kern-ohne-labor
+  title: kern darf labor nicht kennen
+  type: forbidden_dependency
+  origin: documented
+  params:
+    from: kern
+    to: labor
+questions:
+- text: Welche Module hängen im Kreis voneinander ab?
+  persona: engineer
+  saved: true
+- text: 'What changed in PR #1 and in the module kern?'
+  persona: cto
+  saved: true
+- text: nicht gespeichert
+  saved: false
+github_cache: ${CHECKY_FIXTURE_CACHE}
+reviews: ${CHECKY_FIXTURE_CACHE}/review-log.jsonl
+sarif:
+- ${CHECKY_FIXTURE_CACHE}/scan.sarif
+- ${CHECKY_FIXTURE_CACHE}/old.sarif
+- ${CHECKY_FIXTURE_CACHE}/fehlt.sarif
+ranking:
+  thresholds:
+    cochange_min_shared: 6
+    hub_percentile: 0.7
+    hotspot_percentile: 0.9
+    oversized_percentile: 0.9
+    duplicate_min_tokens: 80
+    knowledge_island_top_share: 0.55
+    review_thin_min_lines: 15
+    review_thin_min_module_lines: 40
+    review_thin_reach_percentile: 0.4
+    review_thin_min_share: 0.2
+  harmony:
+    min_pull_requests: 5
+    min_comments: 5
+    min_signs: 3
+    tone_sample_per_quarter: 6
+  verdict:
+    min_changes: 8
+limits:
+  judge_top_n: 6
+  triage_top_n: 14
+  model_snapshots:
+  - head

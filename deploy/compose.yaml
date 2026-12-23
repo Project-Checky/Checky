@@ -7,7 +7,7 @@
 name: checky
 
 x-hardening: &hardening
-  # tini as PID 1 reaps orphans: Node as PID 1 left one zombie git per parse worker of a rebuild, up to pids_limit.
+  # tini as PID 1 reaps orphans: with Node as PID 1 a rebuild left zombie git processes, up to pids_limit (docs/adr/0227).
   init: true
   read_only: true
   cap_drop: [ALL]
@@ -66,7 +66,7 @@ services:
       CHECKY_CLAUDE_PARALLEL: "16"  # requests to Claude of one run at the same time; 429 answers are tried again
     # To watch another repo or fetch at another interval, change the defaults in this line on the server.
     # Not in image.env: the deploy script writes that file again on every deploy.
-    command: /app/.venv/bin/checky watch ${CHECKY_WATCH:-artemis} --fetch-interval ${CHECKY_FETCH_INTERVAL:-120}
+    command: checky watch ${CHECKY_WATCH:-artemis} --fetch-interval ${CHECKY_FETCH_INTERVAL:-120}
     working_dir: /app
     # A stopped round submits what its model thinker already paid for (docs/adr/0308); Docker kills the process after this time.
     stop_grace_period: 60s

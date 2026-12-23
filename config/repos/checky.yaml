@@ -1,10 +1,10 @@
-# Checky itself (CheckRepublic/Checky). Only the dashboard is parsed: the analysis reads Java and TypeScript,
-# and the core of Checky is Python. The history, the pull requests and the decision records in docs/adr
-# cover the whole repository.
+# Checky itself (Project-Checky/Checky): the core in Go and the dashboard in TypeScript. Snapshots from before the core
+# was Go hold it in Python, which the analysis does not read, so they show the dashboard only. The history, the pull
+# requests and the decision records in docs/adr cover the whole repository.
 name: checky
 display_name: Checky
 path: "${CHECKY_REPOS}/checky"
-github: CheckRepublic/Checky
+github: Project-Checky/Checky
 default_ref: origin/main
 # The repository starts on 2026-11-27, so there is no time before March 2025 to compare with. The cutoff is
 # the first day with code, and t0 is the first commit on main after the initial one, by its hash.
@@ -19,15 +19,31 @@ compare:
   - [t0, head]
   - [prev, head]
 
-languages: [typescript]
+languages: [go, typescript]
 source_roots:
+  - {path: cmd, language: go, role: production}
+  - {path: internal, language: go, role: production}
   - {path: dashboard/src, language: typescript, role: production}
+# The packages below only help tests, so they are no production code.
+test_patterns:
+  - "**/*_test.go"
+  - "internal/recordedtest/**"
+  - "internal/**/thinkertest/**"
+  - "internal/**/roundtest/**"
+  - "internal/**/scenetest/**"
+  - "internal/**/viewtest/**"
+  - "internal/thinkers/shared/internal/vectors/**"
 generated:
   - "dashboard/.next/**"
   - "dashboard/next-env.d.ts"
 
-# The first pattern that matches wins: the pages by their route, then the folders of the components.
+# The first pattern that matches wins. Go: the thinkers by topic, what they share, then one module per package of the
+# core. Dashboard: the pages by their route, then the folders of the components.
 modules:
+  - {pattern: "cmd/{module}/**", name: "cmd-{module}", group: core}
+  - {pattern: "internal/thinkers/shared/**", name: thinkers-shared, group: thinkers}
+  - {pattern: "internal/thinkers/{module}/**", name: "thinkers-{module}", group: thinkers}
+  - {pattern: "internal/{module}/**", group: core}
   - {pattern: "dashboard/src/app/api/**", name: api, group: app}
   - {pattern: "dashboard/src/app/[repo]/{module}/**", name: "page-{module}", group: app}
   - {pattern: "dashboard/src/app/**", name: app, group: app}

@@ -265,8 +265,8 @@ test("quarters come out in order of time, each once", () => {
 // own, or the sample shows a card that real data never draws.
 test("the signals are the thinker's: ids, labels, groups and units", async () => {
   const { readFile } = await import("node:fs/promises");
-  const source = await readFile(new URL("../../src/checky/thinkers/team_harmony.py", import.meta.url), "utf8");
-  const thinker = [...source.matchAll(/^\s*\("([a-z0-9_]+)", "([^"]+)", "(collaboration|tone)", "([^"]+)",/gm)].map((match) => match.slice(1, 5));
+  const { signals } = JSON.parse(await readFile(new URL("../../internal/thinkers/team/harmony.json", import.meta.url), "utf8"));
+  const thinker = signals.map((entry) => [entry.id, entry.label, entry.group, entry.unit]);
   assert.equal(thinker.length, 14);
   assert.deepEqual(KNOWN_SIGNALS.map((entry) => [entry.id, entry.label, entry.group, entry.unit]), thinker);
   const sample = JSON.parse(await readFile(new URL("../sample-results/sample/notes/team.harmony.json", import.meta.url), "utf8")).notes[0].payload;
@@ -281,7 +281,7 @@ test("the coverage sentence leaves out what the note lacks", () => {
   assert.equal(coverageSentence({ pullRequests: null, withDiscussion: null, comments: null, commentsJudged: null, botComments: null }), "");
 });
 
-// The sample export must look like what src/checky/thinkers/team_harmony.py writes, or the card is tested
+// The sample export must look like what internal/thinkers/team/team_harmony.go writes, or the card is tested
 // against a shape the thinker never produces.
 test("the sample note follows the contract and names no person", async () => {
   const { readFile } = await import("node:fs/promises");
@@ -390,9 +390,8 @@ test("signals named by no theme are collected for the last section", () => {
 // thinker's own.
 test("the themes are the thinker's: ids, labels and signals, in the dashboard and in the sample", async () => {
   const { readFile } = await import("node:fs/promises");
-  const source = await readFile(new URL("../../src/checky/thinkers/team_harmony.py", import.meta.url), "utf8");
-  const block = source.slice(source.indexOf("THEMES = ("), source.indexOf("\n)\n", source.indexOf("THEMES = (")));
-  const thinker = [...block.matchAll(/\("(spread|depth|flow|tone)", "([^"]+)", \(([^)]*)\)\)/g)].map((match) => [match[1], match[2], [...match[3].matchAll(/"([a-z0-9_]+)"/g)].map((id) => id[1])]);
+  const { themes } = JSON.parse(await readFile(new URL("../../internal/thinkers/team/harmony.json", import.meta.url), "utf8"));
+  const thinker = themes.map((entry) => [entry.id, entry.label, entry.signals]);
   assert.equal(thinker.length, 4);
   assert.deepEqual(KNOWN_THEMES.map((entry) => [entry.id, entry.label, [...entry.signals]]), thinker);
   const sample = JSON.parse(await readFile(new URL("../sample-results/sample/notes/team.harmony.json", import.meta.url), "utf8")).notes[0].payload;
@@ -404,10 +403,10 @@ test("the themes are the thinker's: ids, labels and signals, in the dashboard an
   assert.doesNotMatch(JSON.stringify(sample.themes) + sample.headline, /mood|@[a-z]/i);
 });
 
-// The port that writes the sample's themes must answer the shared cases exactly as the thinker does; the pytest
-// test_the_shared_cases runs the same file against team_harmony.py.
+// The port that writes the sample's themes must answer the shared cases exactly as the thinker does; the Go test
+// TestTheSharedCases (internal/thinkers/team) runs the same file against the thinker.
 const port = await import("./harmonyThemes.mjs");
-const shared = JSON.parse(await (await import("node:fs/promises")).readFile(new URL("../../tests/fixtures/harmony_themes_cases.json", import.meta.url), "utf8"));
+const shared = JSON.parse(await (await import("node:fs/promises")).readFile(new URL("../../internal/thinkers/team/testdata/harmony_themes_cases.json", import.meta.url), "utf8"));
 const ID_ORDER = KNOWN_SIGNALS.map((entry) => entry.id);
 const caseSignals = (given) =>
   ID_ORDER.map((id) => {

@@ -1,0 +1,7 @@
+{"command": "checky", "cases": [
+{"name": "checky-no-arguments", "base": "shop", "steps": [{"args": [], "want": {"now": "2026-12-02T00:00:00Z", "exit": 2, "stderr": [], "help": {"options": ["--help"], "commands": ["apply-reviews", "ask", "catalog", "chat", "demo-reset", "demo-step", "doctor", "explain", "export", "fetch", "rebuild", "restore", "review", "run", "status", "usage", "watch"]}}}]},
+{"name": "checky-help", "base": "shop", "steps": [{"args": ["--help"], "want": {"now": "2026-12-02T00:00:00Z", "exit": 0, "stderr": [], "help": {"options": ["--help"], "commands": ["apply-reviews", "ask", "catalog", "chat", "demo-reset", "demo-step", "doctor", "explain", "export", "fetch", "rebuild", "restore", "review", "run", "status", "usage", "watch"]}}}]},
+{"name": "checky-unknown-command", "base": "shop", "steps": [{"args": ["nonsense"], "want": {"now": "2026-12-02T00:00:00Z", "exit": 2, "stdout": [], "stderr": {"usage": "checky [OPTIONS] COMMAND [ARGS]...", "error": "No such command 'nonsense'."}}}]},
+{"name": "checky-unknown-option", "base": "shop", "steps": [{"args": ["--nonsense"], "want": {"now": "2026-12-02T00:00:00Z", "exit": 2, "stdout": [], "stderr": {"usage": "checky [OPTIONS] COMMAND [ARGS]...", "error": "No such option: --nonsense"}}}]},
+{"name": "checky-no-version-option", "base": "shop", "steps": [{"args": ["--version"], "want": {"now": "2026-12-02T00:00:00Z", "exit": 2, "stdout": [], "stderr": {"usage": "checky [OPTIONS] COMMAND [ARGS]...", "error": "No such option: --version"}}}]}
+]}

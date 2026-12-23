@@ -3,7 +3,7 @@ import type { Candidate, Usual } from "@/lib/today";
 
 // Words and numbers shared by the pieces of the briefing of the day.
 
-/** The name of a candidate type on a tile and in the strip. The ids are fixed by the facts (stage5.py). */
+/** The name of a candidate type on a tile and in the strip. The ids are fixed by the facts (internal/kind/news.go). */
 const TYPE_NAME: Record<string, string> = {
   "rule-break": "Rule break",
   structure: "Structure",

@@ -41,7 +41,7 @@ deploy() {
   fi
   build
 
-  say "copying the image to $host (about 300 MB)"
+  say "copying the image to $host (about 370 MB)"
   docker save "$image" | gzip -1 | ssh "$host" 'gunzip | sudo docker load'
   scp -q deploy/compose.yaml "$host:/tmp/checky-compose.yaml"
   scp -q deploy/nginx.conf "$host:/tmp/checky-nginx.conf"

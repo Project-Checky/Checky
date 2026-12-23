@@ -19,7 +19,7 @@ registerHooks({
   },
 });
 
-const { runAsk } = await import("../src/lib/ask.ts");
+const { askCommand, runAsk } = await import("../src/lib/ask.ts");
 const { cleanHistory, quickAnswer } = await import("../src/lib/quickAnswer.ts");
 const fakeAsk = fileURLToPath(new URL("./fake-ask.mjs", import.meta.url));
 
@@ -127,4 +127,19 @@ test("the history keeps its last 2000 characters as lines", () => {
   assert.equal(long.length, 2000);
   assert.ok(long.endsWith("y"));
   assert.equal(cleanHistory(42), "");
+});
+
+test("without CHECKY_ASK_CMD the program is bin/checky of the root, also for a relative root", () => {
+  const { CHECKY_ASK_CMD, CHECKY_ROOT } = process.env;
+  try {
+    delete process.env.CHECKY_ASK_CMD;
+    process.env.CHECKY_ROOT = "../elsewhere";
+    // absolute, because the command starts inside the root
+    assert.equal(askCommand("shop", "q", "cto").program, path.resolve("../elsewhere/bin/checky"));
+  } finally {
+    if (CHECKY_ASK_CMD === undefined) delete process.env.CHECKY_ASK_CMD;
+    else process.env.CHECKY_ASK_CMD = CHECKY_ASK_CMD;
+    if (CHECKY_ROOT === undefined) delete process.env.CHECKY_ROOT;
+    else process.env.CHECKY_ROOT = CHECKY_ROOT;
+  }
 });

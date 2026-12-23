@@ -6,7 +6,7 @@ https://checky.rocks runs the dashboard for the presentation ([ADR 0227](../docs
 - Nothing is served before a login. There are three passwords: `read` sees every page, `ask` may also ask,
   `admin` may also save a question and sees every question. A login lasts 24 hours; "Log out" in the top bar of every page ends it.
 - Each login sees its own typed questions and the saved ones. Asking is limited to one question per login every
-  15 seconds and 12 per minute for all logins together; the model budget stops at 45 of 50 USD.
+  15 seconds and 12 per minute for all logins together; the model budget stops at 360 of 400 USD (`compose.yaml`).
 - A merge to `main` does not deploy. Only a manual run of CI on `main` does: Actions, CI, "Run workflow" on `main`,
   or `gh workflow run ci.yml --ref main` ([ADR 0304](../docs/adr/0304-a-deploy-is-a-manual-run-of-ci-on-main.md)).
   In that run ([ADR 0271](../docs/adr/0271-ci-builds-the-image-once-and-deploys-it.md)) `.github/workflows/ci.yml` builds `deploy/Dockerfile` once, tests it, pushes it to
@@ -24,8 +24,8 @@ https://checky.rocks runs the dashboard for the presentation ([ADR 0227](../docs
 - The container `watch` runs `checky watch artemis --fetch-interval 120` from the same image
   ([ADR 0243](../docs/adr/0243-the-watcher-is-a-container-of-the-same-image.md)): a new commit on the default branch
   of Artemis shows on the dashboard a few minutes later. It clones Artemis into `data/repos/artemis` on its
-  first start; `data/repos` must be writable for uid 10001. Its model calls have a usage log of their own (`data/watch-usage.jsonl`) with 100 USD in all and
-  20 USD per day, shared with the rounds an admin starts on the page "Runs and cost" and apart from the budget of
+  first start; `data/repos` must be writable for uid 10001. Its model calls have a usage log of their own (`data/watch-usage.jsonl`) with 400 USD in all and
+  400 USD per day, shared with the rounds an admin starts on the page "Runs and cost" and apart from the budget of
   the questions typed in the dashboard. A `GITHUB_TOKEN` in `app.env` lets it read pull
   requests and issues; without one the GitHub cache stays as it is. To watch another
   repository or fetch at another interval, change the defaults in the `command` line of `watch` in the

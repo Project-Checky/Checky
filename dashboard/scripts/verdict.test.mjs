@@ -220,8 +220,8 @@ test("a ledger row links its findings only when head has some", () => {
   assert.equal(ledgerLinks("r", at(3, "cycle"), {}, head).findings, null);
 });
 
-// The sample export must look like what src/checky/thinkers/verdict_balance.py writes, or the card is
-// checked against data the thinker never produces. These constants mirror ROWS, DRIFT_TYPES and MAX_VERDICTS of the thinker.
+// The sample export must look like what internal/thinkers/facts/verdict_balance.go writes, or the card is
+// checked against data the thinker never produces. These constants mirror those of the thinker.
 const THINKER_ROWS = [
   ["rule_violations", "Rule violations", "per_kloc", "rule_violation"],
   ["untested_hotspots", "Hotspots without a test", "per_kloc", "untested_hotspot"],

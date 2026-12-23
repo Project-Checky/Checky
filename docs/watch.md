@@ -19,5 +19,5 @@ CHECKY_WATCH=kafka docker compose -f deploy/compose.local.yaml up --build
 
 It keeps its data in `CHECKY_DATA` (default `./.checky`), reads keys from `./.env` and runs without models
 unless `CHECKY_LLM_MODE=live` is set: the image uses the Opus models of `deploy/models.yaml`. `deploy/smoke.sh`
-starts this stack on the example repository of the tests and checks that a new commit reaches the dashboard.
+starts this stack on the example repository `testdata/shop` and checks that a new commit reaches the dashboard.
 CI runs it.

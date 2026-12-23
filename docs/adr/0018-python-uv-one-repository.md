@@ -1,7 +1,7 @@
 # 0018. Python 3.13 with uv, one repository
 
 ## Status
-Accepted
+Superseded by 0355
 
 ## Date
 2026-11-28

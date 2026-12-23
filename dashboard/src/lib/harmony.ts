@@ -112,7 +112,7 @@ export const KNOWN_SIGNALS: readonly { id: string; group: SignalGroup; label: st
   { id: "share_thanks", group: "tone", label: "Comments that thank or praise", unit: "share" },
 ];
 
-/** The themes the thinker writes, in its order, with the signals each is read from (THEMES of team_harmony.py). */
+/** The themes the thinker writes, in its order, with the signals each is read from (internal/thinkers/team/harmony.json). */
 export const KNOWN_THEMES: readonly { id: ThemeId; label: string; signals: readonly string[] }[] = [
   { id: "spread", label: "Review spread", signals: ["reviewers_per_pr", "share_people_reviewing", "effective_reviewers"] },
   { id: "depth", label: "Review depth", signals: ["comments_per_100_lines", "threads_per_pr", "share_thin", "share_without_approval", "share_self_merged", "share_changes_requested"] },
@@ -332,7 +332,7 @@ export function toneLine(harmony: Pick<Harmony, "toneModel" | "signals">): strin
   return reasons.size === 1 ? [...reasons][0]! : "No tone signal had enough comments or signs to state a value.";
 }
 
-// What the base `n` of a signal counts (team_harmony.py): pull requests unless listed here.
+// What the base `n` of a signal counts (internal/thinkers/team/harmony_quarter.go): pull requests unless listed here.
 const BASE_WORD: Record<string, readonly [one: string, many: string]> = {
   share_people_reviewing: ["active person", "active people"],
   effective_reviewers: ["review", "reviews"],
@@ -393,7 +393,7 @@ export const FLAG_WORD: Record<Exclude<ThemeFlag, "none">, string> = {
   good: "going well",
 };
 
-// The readings with which a theme states no direction (team_harmony.py; docs/adr/0314).
+// The readings with which a theme states no direction (internal/thinkers/team/harmony_themes.go; docs/adr/0314).
 const UNREADABLE: readonly string[] = ["Not enough data", "Not measured", "First reading"];
 
 /** Whether a theme reads a direction. Without one it is neither fine nor a concern. */

@@ -1,6 +1,6 @@
 // Writes the sample export "sample-b" for the drift, decisions, ask, bonus and topics views.
 // Run: node scripts/make-sample-b.mjs   (from dashboard/). The output is deterministic.
-// The layout and every payload follow src/checky/export.py and src/checky/kinds/stage1..5.py.
+// The layout and every payload follow internal/export and internal/kind.
 
 import { createHash } from "node:crypto";
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
@@ -569,7 +569,7 @@ for (const [pr, title, mergedAt, approvals, comments, lines, selfMerge, minutes,
   );
   if (changeNote[pr]) relate(reviewNote[pr], changeNote[pr], "derived_from");
 }
-// detector.review keeps the 20 largest by lines added to the module, then by number (EVIDENCE in detector_review.py)
+// detector.review keeps the 20 largest by lines added to the module, then by number (maxReviewEvidence in internal/thinkers/findings/review.go)
 const thinShown = [...THIN].sort((x, y) => y[8] - x[8] || x[0] - y[0]).slice(0, 20).map(([pr]) => pr);
 const largestThin = THIN.find(([pr]) => pr === thinShown[0]);
 const THIN_ADDED = 2710;
@@ -1041,7 +1041,7 @@ const driftCounts = (field) => {
   return { [PAIR.frame]: counts };
 };
 
-// The yardstick of the Runs page, as src/checky/export.py writes it: the source at head, and the catalogue.
+// The yardstick of the Runs page, as internal/export writes it: the source at head, and the catalogue.
 const headSource = (payload) => {
   const languages = Object.fromEntries(Object.entries(payload.by_language).sort(([a], [b]) => a.localeCompare(b)).map(([language, stats]) => [language, { files: stats.files, bytes: stats.bytes }]));
   const bytes = Object.values(languages).reduce((sum, stats) => sum + stats.bytes, 0);

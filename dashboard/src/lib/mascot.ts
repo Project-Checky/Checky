@@ -4,7 +4,7 @@
 export const MASCOT_VARIANTS = ["a"] as const;
 export type MascotVariant = (typeof MASCOT_VARIANTS)[number];
 
-/** The moods a briefing can hold. The backend picks one (briefing_persona.py); the page shows it. */
+/** The moods a briefing can hold. The backend picks one (internal/thinkers/news/persona_rules.go); the page shows it. */
 export const BRIEFING_MOODS = ["calm", "attentive", "alarmed", "happy"] as const;
 export type BriefingMood = (typeof BRIEFING_MOODS)[number];
 

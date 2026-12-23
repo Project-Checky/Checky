@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
 // that month's top author among the merges of the area, and a dot says that this person is the top author of
 // the recent months. The label at the right says who carries the area in those months: one person, mostly one
 // person or several people, read from the merges (not from the CODEOWNERS file, which says who is responsible
-// and seldom changes). The data is the field "areas" of the insights.facts note (src/checky/kinds/stage5.py).
+// and seldom changes). The data is the field "areas" of the insights.facts note (internal/kind/news.go).
 // The note holds shares, counts and booleans, and no person: the page names nobody (docs/adr/0314, 0326).
 
 // Four steps of the warning colour. A month without a share keeps the quiet colour of an empty cell.

@@ -1,0 +1,1 @@
+{"type": "deployment", "name": "staging", "sha": "e6f220a2eb7c3a2cd874285cd6c5100161fe8b42", "environment": "staging", "created_at": "2026-09-07T10:00:00Z", "url": "https://api.github.com/repos/example/shop/deployments/1"}

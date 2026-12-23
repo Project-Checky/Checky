@@ -6,7 +6,7 @@ import { num, rec, str, type Dict } from "./payload";
 // "Before/after" draws and says. Pure: the page loads the notes, this only reads payloads, so the tests
 // run it in Node.
 
-/** A month as cohort.ai counts it (`_MONTH` in cohort_ai.py), so a period length here matches its rates. */
+/** A month as cohort.ai counts it (averageMonth in internal/thinkers/facts/cohort_ai.go), so a period length here matches its rates. */
 const MONTH_MS = (365.2425 / 12) * 24 * 60 * 60 * 1000;
 
 /** Below this many changes a period is too thin for a rate, median or share to say anything. */

@@ -3,7 +3,7 @@ import "server-only";
 import { createHash } from "node:crypto";
 import { execFile } from "node:child_process";
 
-import { askEnvironment, checkyRoot, parseOutput } from "./ask";
+import { askEnvironment, checkyProgram, checkyRoot, parseOutput } from "./ask";
 import { checkyCommand } from "./explain";
 import type { Persona } from "./persona";
 
@@ -96,7 +96,7 @@ async function inSlot<T>(job: () => Promise<T>): Promise<T | null> {
 }
 
 function runChat(repo: string, input: QuickInput): Promise<string | null> {
-  const [program = "uv", ...first] = checkyCommand("chat");
+  const [program = checkyProgram(), ...first] = checkyCommand("chat");
   // "--name=value": a page or a question can start with a dash, which would read as an option.
   const args = [
     ...first,

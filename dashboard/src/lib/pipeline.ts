@@ -268,7 +268,7 @@ export interface StopReason {
 
 /**
  * Which limit stopped a run, read from the first line of its error as the runner and the gateway write it
- * (runner/manifest.py, llm/usage.py). null for an error that is no limit, such as a bug.
+ * (internal/runner/outcome.go, internal/thinker/models.go, internal/llm/usage/log.go). null for an error that is no limit, such as a bug.
  */
 export function stopReason(error: string | null | undefined): StopReason | null {
   if (!error) return null;

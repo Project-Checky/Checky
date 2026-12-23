@@ -3,9 +3,9 @@
 `results/` is demo data: a dashboard that is started from a checkout shows it without a run. The image leaves
 the folder out (`.dockerignore`), so the server shows only what its own watcher computed into `/data/results`.
 
-`results/checky` is Checky on its own repository (`config/repos/checky.yaml`). Only the dashboard is parsed,
-because the analysis reads Java, TypeScript, Go and PHP and the core is Python. The history, the pull requests and the
-decision records cover the whole repository.
+`results/checky` is Checky on its own repository (`config/repos/checky.yaml`), from the time when the core was
+Python. The analysis reads Java, TypeScript, Go and PHP, so it holds the code of the dashboard only. A new run reads
+the Go code too. The history, the pull requests and the decision records cover the whole repository.
 
 `results/` holds one analysis per repository, each run on 2026-11-28 in mode `live` with the decision model
 `jev-1.14.0`. The `model` of each run is in `manifest.json`.
