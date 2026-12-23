@@ -33,7 +33,7 @@ interface DecisionStripProps {
 
 const LANE_LABEL: Record<StripLane, string> = { reviewed: "Reviewed", reasoned: "Reason stated", guess: "Guesses" };
 
-// A documented or confirmed decision is a solid navy mark. A draft is hollow, dashed and amber: Checky wrote it with a model.
+// A documented or confirmed decision is a solid blue mark. A draft is hollow, dashed and amber: Checky wrote it with a model.
 const MARKER: Record<StripDecision["origin"], string> = {
   documented: "fill-chart-1 stroke-muted",
   confirmed: "fill-chart-1 stroke-muted",

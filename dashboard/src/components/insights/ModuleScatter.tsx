@@ -49,7 +49,7 @@ function describe(point: ModulePoint, date: string): string {
     .join(" · ");
 }
 
-/** The fill of a dot: full navy in a dependency cycle, an outline when not. Without cycle data every dot is full. */
+/** The fill of a dot: full blue in a dependency cycle, an outline when not. Without cycle data every dot is full. */
 function dotClass(point: ModulePoint): string {
   return point.inCycle === false ? "border-[1.5px] border-chart-1 bg-card/60" : "border border-card bg-chart-1/65";
 }

@@ -14,7 +14,7 @@ import { BriefingMotion } from "./Motion";
 import { DecidedRow, decidedSince, LookFirstPanel, TopicGroup, TopicRow } from "./TopicRows";
 import { UsualStrip } from "./UsualStrip";
 import { VerdictLedger } from "./VerdictLedger";
-import { forRole, standingFor } from "./words";
+import { forRole, markedFigure, standingFor } from "./words";
 
 const MAX_TILES = 3;
 
@@ -80,7 +80,7 @@ export async function BriefingToday({ repo, role, today, module }: BriefingToday
       </Hero>
 
       <div className={cn(shellWideAlign, "flex min-w-0 flex-col gap-4 lg:gap-5")}>
-        <Figures figures={facts.figures} factsId={facts.note.id} />
+        <Figures figures={facts.figures} factsId={facts.note.id} marked={markedFigure(facts, rows)} />
 
         {cto ? null : (
           <div className="flex flex-wrap items-center gap-x-3 gap-y-2">

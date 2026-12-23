@@ -34,8 +34,8 @@ export function FilterRow({ active, groups, clearHref, end }: FilterRowProps) {
     <div role="search" aria-label="Filters" className="flex flex-wrap items-center gap-2.5">
       {active.length > 0 ? <span className="text-[13px] text-muted-foreground">Showing</span> : null}
       {active.map((filter) => (
-        // A set filter looks like the selected item of a control: the light blue pill, at the height of the menus next to it.
-        <span key={filter.label} className="inline-flex h-8 max-w-full items-center rounded-full bg-secondary pl-3 text-[13px] font-medium text-primary">
+        // A set filter has the light tint of a selection, at the height of the menus next to it.
+        <span key={filter.label} className="inline-flex h-8 max-w-full items-center rounded-md bg-secondary pl-3 text-[13px] font-medium text-primary">
           <span className="truncate">{filter.label}</span>
           <Button asChild variant="ghost" size="icon-sm" className="text-primary">
             <AppLink href={filter.removeHref} scroll={false} aria-label={`Remove filter: ${filter.label}`}>

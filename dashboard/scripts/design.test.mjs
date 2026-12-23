@@ -28,6 +28,11 @@ const PALETTE = "slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|gree
  */
 const RULES = [
   {
+    name: "the marker is Checky's pen: a drawn stroke, never text, a fill or a border",
+    pattern: /\b(?:text|bg|border|ring|outline|decoration|from|via|to|divide)-marker\b/g,
+    allow: [],
+  },
+  {
     name: "font sizes come from the scale (11 and 13px, else the Tailwind names)",
     pattern: /\btext-\[(\d+(?:\.\d+)?)px\]/g,
     // Sizes from 20px on are display sizes; they are checked by the next rule.
@@ -40,9 +45,10 @@ const RULES = [
     bad: (match) => Number(match[1]) >= 20,
     allow: [
       ["components/Tiles.tsx", "statValue, the one size of a key figure"],
+      ["components/type.ts", "pageTitle, the title of a page"],
       ["components/ScoreBadge.tsx", "the score numeral"],
-      ["components/briefing/Hero.tsx", "headline of the navy band"],
-      ["app/(home)/page.tsx", "headline of the navy band"],
+      ["components/briefing/Hero.tsx", "headline of the band"],
+      ["app/(home)/page.tsx", "headline of the band"],
     ],
   },
   {
@@ -63,7 +69,7 @@ const RULES = [
     allow: [
       ["app/globals.css", "the tokens are defined here"],
       ["lib/loginPage.ts", "the login page carries its own tokens (docs/adr/0229)"],
-      ["components/checky/companion.css", "--checky-on-cta, dark text on the yellow that is the same in both themes"],
+      ["components/checky/companion.css", "--checky-on-marker, dark text on the pink that is the same in both themes"],
     ],
   },
   {

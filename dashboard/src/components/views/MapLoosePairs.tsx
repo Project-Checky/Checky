@@ -6,7 +6,7 @@ import { formatInt } from "@/lib/format";
 import { moduleHref } from "@/lib/links";
 import { loosePairsSummary, shareText, type FactsPair, type MapOverlay } from "@/lib/moduleFacts";
 
-const MODULE_LINK = "font-mono text-[13px] text-primary hover:underline";
+const MODULE_LINK = "font-mono text-[13px] link-line";
 
 /** The pairs of modules that change together most often although neither uses the other. Only with the co-change chords. */
 export function MapLoosePairs({ repo, snapshot, overlay }: { repo: string; snapshot?: string; overlay: MapOverlay }) {

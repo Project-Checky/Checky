@@ -1,7 +1,7 @@
 # 0353. The look of the dashboard has one rule file, and a check for what a search can find
 
 ## Status
-Accepted
+Accepted. Refined by 0356.
 
 ## Date
 2026-11-29

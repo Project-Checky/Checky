@@ -1,7 +1,7 @@
 # Design rules of the dashboard
 
 These rules are binding for everything under `dashboard/src`. Read them before you add or change a page.
-The dashboard looks like Check24, a comparison portal: sober, dense and flat. When a rule and the
+The dashboard is white, flat and dense, with text in ink and a pink mark at the thing to look at first. When a rule and the
 code disagree, the code is wrong. When you need something the rules do not cover, extend a shared
 component and add the rule here in the same change.
 
@@ -9,35 +9,33 @@ The tokens are in `dashboard/src/app/globals.css`. The shared pieces are in `das
 (`type.ts`, `surface.ts`, `shell.ts`, `Panel`, `PageHeader`, `PageGrid`, `Tiles`, `ResultCard`, `Chip`,
 `Segmented`, `DataTable`, `EmptyState`, `Fold`) and `dashboard/src/components/ui` (shadcn/ui).
 
-## The reference: what Check24 looks like
+## The look in short
 
-Read from the stylesheets of check24.de, so the tokens can be compared with them:
-
-- A navy bar (`#022d94`) with white text at the top, a white page below it. Grey is only a light tint.
-- Link blue `#0563c1`, text `#181818`, secondary text `#666666`, hairline `#dcdcdc`, row hover `#f7f7f7`.
-- Yellow `#f6b800` for ratings, `#ffbb1c` for the search action, red `#e30613` for the counter dot.
-- Inter in the weights 400 to 700. Text is small: 12 to 14px in lists, nothing set in capitals,
-  no letter spacing.
+- A white page. Text, buttons and the selected item of a control are ink (`#17222c`). Blue is data.
+- The header is white and has two rows: logo, repository, role and theme; below them the views. No line
+  between the rows, a hairline under both.
+- One pale band (`#d9ebf4`, a tint of Checky's own blue) behind the headline of the start page and the briefing.
+- One pen (`#f03a6a`): Checky marks what to look at first on a page (see "The pen").
+- Instrument Sans in the weights 400 to 700. Text is small: 12 to 14px in lists, nothing set in capitals.
 - A content column of 1280px.
-- Cards are flat: white, a hairline, no shadow. The only shadow is a soft one under layers
-  (`0 0 8px rgb(0 0 0 / 0.16)`).
-- Small flat one-colour icons. No decoration, no animation besides a loading state.
+- Cards are flat: a hairline, no shadow. The only shadow is a soft one under layers.
+- Small flat one-colour icons. No decoration, no animation besides a loading state and the pen.
 - Short factual labels in sentence case.
 
 ## What the dashboard never does
 
-Each of these makes a page look generated. None of them appears on Check24.
+Each of these makes a page look generated.
 
 - No gradient as decoration, no glow, no glass or blur, no coloured soft shadow.
-  A gradient is allowed only as a data mark: a hatching in a chart, the ramp of a legend.
+  A gradient is allowed as a data mark (a hatching in a chart, the ramp of a legend) and for the fade of the band.
 - No shadow on a card and no lift, scale or shadow on hover. Hover changes a colour, nothing else.
 - No violet or other colour outside the tokens. `--bonus` marks the bonus task and nothing else.
 - No text in capitals, no `tracking-*`, no small label above a headline for decoration.
 - No emoji, no sparkle icon for "AI", no icon in a tinted circle in front of a figure or a headline.
 - No coloured stripe on the left of a card for decoration. The stripe has one meaning (see "Colour").
-- No corner above 10px on a box. No pill that is not a button, a chip or a tab.
+- No corner above 10px on a box. No pills: buttons, chips and tabs have small corners.
 - No large centred headline with a claim. A page starts with `PageHeader` and then shows data.
-  The one exception is the navy band (see "The navy band").
+  The one exception is the band (see "The band").
 - No motion that only decorates. The motions in `globals.css` each say one thing and are documented there.
 - No marketing words: a label names a fact the data states.
 
@@ -51,16 +49,22 @@ Every colour has one meaning:
 
 | Token | Meaning |
 |---|---|
-| `primary` (blue) | Interactive only: a link, a button, focus, the selected item of a control. |
-| `brand` (navy) | The top bar. |
-| `chart-1` (navy) | Data: key figures, bars, lines, a state that is "in progress". |
+| `primary` (ink) | The filled button and the selected item of a control. |
+| `foreground` (ink) | Text, key figures, ranks and scores. |
+| `ring` (blue) | Focus. |
+| `brand` (pale blue) | The band behind the headline of the start page and the briefing. |
+| `marker` (pink) | Checky's pen, and his own badge. Never text, a fill, a control or a series of a chart. |
+| `chart-1` (blue) | Data: bars, lines, dots, a state that is "in progress". |
 | `chart-2` to `chart-5` | Further series of a chart, in this order. |
 | `det`, `llm`, `dm` | Who wrote a note: measured (grey), a model (amber), the decision model (teal, dashed). |
 | `success`, `warning`, `destructive` | Urgency only: good, look at it, broken. Never a category of data. |
-| `counter`, `rating`, `cta` | The red count dot, the stars, the yellow frame of the question field. |
+| `counter` | The red count dot. |
 | `muted-foreground`, `faint` | Secondary text; `faint` for the least important (axis labels, credits). |
 
-- Something that is not clickable is never blue. A spinner, a "running" label, a progress bar take `chart-1`.
+- A link in text is ink with a thin underline. The base style of `a` draws it; `no-underline` takes it away. The title of a row or a card has none until the pointer is
+  on it, because the whole row is clickable. The same goes for a whole paragraph of Checky that opens its note, because
+  a fully underlined paragraph is hard to read. Never mark a link by a colour alone.
+- A spinner, a "running" label, a progress bar take `chart-1`.
 - A tinted background comes with its token pair (`bg-warning-bg text-warning`). Do not build a tint
   with an opacity (`bg-primary/10`, `border-destructive/40`) where a token exists. Opacity steps of
   `chart-*` are fine for data marks.
@@ -72,7 +76,7 @@ Every colour has one meaning:
 
 ## Type
 
-Inter for text, IBM Plex Mono for ids, paths, code and commands. Sizes, and nothing between them:
+Instrument Sans for text, Geist Mono for ids, paths, code and commands. Sizes, and nothing between them:
 
 | Size | Class | Used for |
 |---|---|---|
@@ -81,17 +85,17 @@ Inter for text, IBM Plex Mono for ids, paths, code and commands. Sizes, and noth
 | 13px | `text-[13px]` | Dense interface text: table cells, small buttons, segmented controls, folds. |
 | 14px | `text-sm` | Body text, captions, reading text. The base size. |
 | 16px | `text-base` | The title of a card (`cardTitle`). |
-| 18px | `text-lg` | A head above a group of cards (`sectionTitle`). |
-| 24px | `text-2xl` | The title of a page (`PageHeader`). |
-| 26/28px | `statValue` | A key figure. One size for every figure of every page. |
+| 20px | `text-xl` | A head above a group of cards (`sectionTitle`). |
+| 28/34px | `pageTitle` | The title of a page (`PageHeader`). |
+| 28/34px | `statValue` | A key figure. One size for every figure of every page. |
 
-- A heading takes its class from `type.ts` (`sectionTitle`, `cardTitle`, `subTitle`, `cardCaption`),
+- A heading takes its class from `type.ts` (`pageTitle`, `sectionTitle`, `cardTitle`, `subTitle`, `cardCaption`),
   never sizes of its own. The same level looks the same on every page.
 - No 10px, 12.5px, 15px, 17px. A lead sentence is `text-base`, reading text is `text-sm`.
-- Larger type than `statValue` exists in three places only: the headline of the navy band,
-  `ScoreBadge` and `RankNumeral`.
-- Weights: 400 for text, 500 for controls and chips, 600 for headings and figures. 700 only for a
-  rank or score numeral. Never 800 or italic for emphasis.
+- Larger type than `statValue` exists in three places only: the headline of the band,
+  `ScoreCard` and `RankNumeral`.
+- Weights: 400 for text, 500 for controls and chips, 600 for headings and figures. 700 is not needed.
+  Never 800 or italic for emphasis.
 - Sentence case everywhere. Numbers in columns and figures get `tabular-nums`.
 - Reading text is at most about 80 characters wide (`max-w-[80ch]`).
 
@@ -99,13 +103,13 @@ Inter for text, IBM Plex Mono for ids, paths, code and commands. Sizes, and noth
 
 | Radius | Class | Used for |
 |---|---|---|
-| full | `rounded-full` | Buttons, chips, tabs and segmented controls, dots, bars. |
-| 10px | `rounded-lg` | Cards, panels, inputs, selects, alerts, popovers, menus. |
-| 6px | `rounded-md` | A clickable row, a menu item, a code block, a tooltip. |
-| 4px | `rounded-sm` | Inline code, small marks in a chart. |
+| full | `rounded-full` | Dots, bars, the count dot. |
+| 10px | `rounded-lg` | Cards, panels, inputs, selects, alerts, popovers, menus, the track of a segmented control. |
+| 7px | `rounded-md` | Buttons, the item of a segmented control or tab, a clickable row, a menu item, a tooltip. |
+| 5px | `rounded-sm` | Chips, inline code, small marks in a chart. |
 
-- A form field (input, select, textarea) is `rounded-lg`, not a pill. The one exception is the
-  question field of Checky with its yellow frame.
+- A form field (input, select, textarea) is `rounded-lg`. The repository picker of the start page and the
+  question field of Checky have a 2px ink frame, because they are the main thing to do there.
 - `rounded-xl`, `rounded-2xl`, `rounded-3xl` and arbitrary radii are not used on boxes.
 
 ## Surfaces
@@ -135,9 +139,9 @@ Inter for text, IBM Plex Mono for ids, paths, code and commands. Sizes, and noth
 
 - A button is `Button` from `ui/button`. Do not style a raw `<button>` or `<a>` as a button; a link
   that looks like a button is `<Button asChild>`.
-  - `default` (filled blue): the one primary action of a view.
-  - `outline` (blue outline): the same action repeated in a list, or the second action.
-  - `secondary` (grey outline): neutral actions, filters, toggles.
+  - `default` (filled ink): the one primary action of a view.
+  - `outline` (strong grey outline): the same action repeated in a list, or the second action.
+  - `secondary` (light grey outline): neutral actions, filters, toggles.
   - `ghost`: quiet actions in a toolbar. `link`: an action inside text. `destructive`: deletes something.
   - Sizes: `sm` (32px) is the default inside cards and toolbars, `default` (36px) next to an input,
     `xs` (28px) inside a dense row, `lg` (40px) only for the main action of a form.
@@ -145,15 +149,15 @@ Inter for text, IBM Plex Mono for ids, paths, code and commands. Sizes, and noth
     whose label is a whole question may wrap (`h-auto min-h-8`), and the send button fills the
     height of the question field.
 - One of several options: `Segmented` when the choice lives in the URL, `Tabs`/`HashTabs` for sections
-  of a page. The selected item is a light blue pill (`bg-secondary text-primary`). A toggle that is
-  on looks the same; it is never a filled blue button.
+  of a page. The selected item is filled with ink (`bg-primary text-primary-foreground`). A set
+  filter and the open view in the header take the light tint (`bg-secondary`).
 - A small label is `Chip` (or `Badge`): 22px, 12px text. Do not build a pill by hand. The label at
   the top of a result card is `LabelChip`.
 - A table is `DataTable`. It sets the edge, the header and the row height.
 - A fold is `Fold`; an explanation behind an icon is `InfoTip`.
 - Icons are lucide, in the default stroke: `size-4` in a button, `size-3.5` in a small control,
   `size-3` in a chip. Arrows in text are the glyphs "→", "↑", "↓".
-- Focus is the blue ring the components bring. Do not remove or restyle it; on the navy bar use `brandFocus`.
+- Focus is the blue ring the components bring. Do not remove or restyle it; in the header use `headerFocus`.
 
 ## Charts
 
@@ -166,18 +170,30 @@ Inter for text, IBM Plex Mono for ids, paths, code and commands. Sizes, and noth
 - Urgency colours mark a threshold or a violation, not a series. A band behind a chart that marks
   a span of time is neutral (`fill-foreground/[0.06]`).
 
-## The navy band
+## The band
 
-The start page and the briefing each open with one band in `brand` navy: a headline, one line of
-text and Checky's question field. It is the header of Check24 with its search field, and the only
-place where a headline is larger than a page title.
+The start page and the briefing each open with one band (`.band` in `globals.css`) in `brand`: a headline, one line of
+text and one action. It spans the window and fades into the page, because the picker and the key figures overlap its
+lower end. On the start page the header has the same tint. It is the only place where a headline is larger than
+a page title.
 
-- Both bands use the same headline (26/32/38px by breakpoint, weight 400) and the same text below it.
-- The question field is a white pill with a 3px `cta` frame, the same on the start page and in the
-  chat. It has no shadow; focus shows as the standard ring around the frame. The send button inside
-  the white field is the blue `default` button. An action that stands on the navy itself is the
-  yellow button (`bg-cta text-brand`).
+- The headline is 40/52/58px on the start page and 30/36/40px on the briefing, by breakpoint.
+- The button on the band is the `default` button. No second colour on the band besides the pen.
 - Below the band the page follows every other rule: `sectionTitle`, `Panel`, `statValue`.
+
+## The pen
+
+The pen is `PenLine` (an underline) and `PenRing` (a circle) from
+`components/Mark.tsx`, and nothing else is drawn in `marker`.
+
+- It marks what to look at first. When the same thing appears twice on a page (the figure and its bar, the
+  first finding and its dot), both may carry it. Never two different things.
+- What is marked comes from the data: the first finding of the ranking, the figure the facts or the
+  briefing say to watch (`markedFigure` in `components/briefing/words.ts`). A page without such a thing has no mark.
+- The text or the number must say the same as the mark. The mark is hidden from screen readers.
+- It is drawn once, when the page opens. It does not repeat and does not react to the pointer, except for the ring in
+  the score chart, which moves to the dot under the pointer.
+- Never use it for a state, a warning, a category or decoration.
 
 ## Motion
 
@@ -199,8 +215,8 @@ rules: they use the tokens, the radii and the buttons above.
 
 ## The login page
 
-The login page (`dashboard/src/lib/loginPage.ts`, ADR 0229) is outside these rules. It keeps its
-dot grid, its glow, its shadows and its own sizes. Do not bring it in line.
+The login page (`dashboard/src/lib/loginPage.ts`, ADR 0229) carries its own copy of the tokens, because nothing else is
+served before a login. It has its own sizes and a dot grid, on the tint of the band.
 
 ## Before you finish a change
 

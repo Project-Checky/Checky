@@ -26,7 +26,7 @@ function Rows({ candidates }: { candidates: readonly Candidate[] }) {
             {candidate.title}
           </span>
           {candidate.value !== null ? (
-            <span className="ml-auto shrink-0 font-semibold whitespace-nowrap text-chart-1 tabular-nums">
+            <span className="ml-auto shrink-0 font-semibold whitespace-nowrap text-foreground tabular-nums">
               {formatCount(candidate.value)}
               <span className="font-normal text-muted-foreground">
                 {candidate.of !== null ? ` of ${formatCount(candidate.of)}` : ""}

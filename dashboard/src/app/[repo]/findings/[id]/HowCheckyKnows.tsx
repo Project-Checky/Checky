@@ -82,7 +82,7 @@ function ladder(repo: string, finding: Finding, anchor: Note, sources: Chain, de
       key: "review",
       title: finding.judgment ? `Review${verdict ? `: ${verdict.toLowerCase()}` : ""}` : "Review, refused",
       line: (
-        <a href="#interpretation" className="no-underline hover:underline">
+        <a href="#interpretation" className="link-line">
           {finding.judgment ? "Checky's review" : "No review"}
         </a>
       ),
@@ -221,7 +221,7 @@ export function HowCheckyKnows({ repo, finding, anchor, sources, dependents, typ
         const subject = row.subject[0];
         if (row.payload.scope === "file_table") return <span className="text-muted-foreground">all files</span>;
         return subject?.type === "module" ? (
-          <AppLink href={moduleHref(repo, subject.ref, snapshot?.label)} className="font-mono text-[13px] no-underline hover:underline">
+          <AppLink href={moduleHref(repo, subject.ref, snapshot?.label)} className="font-mono text-[13px] link-line">
             {subject.ref}
           </AppLink>
         ) : (

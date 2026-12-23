@@ -88,7 +88,7 @@ function Row({ repo, row, ledger, links, known, reasonShown, heads }: RowProps) 
           {links.compare ? (
             <>
               <span className="text-xs text-muted-foreground"> · </span>
-              <AppLink href={links.compare} className="text-xs text-primary no-underline hover:underline">
+              <AppLink href={links.compare} className="text-xs link-line">
                 compare the periods
               </AppLink>
             </>

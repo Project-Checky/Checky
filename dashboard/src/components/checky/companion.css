@@ -3,9 +3,9 @@
   win over the Tailwind utilities of the pages.
 */
 
-/* Text on the yellow of his badge and his "!": dark in both themes, because the yellow does not change. */
+/* Text on the pink of his badge and his "!": dark in both themes, because both pinks are light enough for it. */
 :root {
-  --checky-on-cta: #181818;
+  --checky-on-marker: #0b1218;
 }
 
 /* One Checky: a page that offers a place (data-checky-perch, at any depth: the hero of the briefing puts
@@ -57,8 +57,8 @@ html[data-checky="on"] [data-checky-perch]:not([data-checky-extra]) img {
   top: 0;
   left: 0;
   pointer-events: none;
-  outline: 3px solid var(--cta);
-  box-shadow: 0 0 0 200vmax rgb(10 16 40 / 0.42);
+  outline: 3px solid var(--marker);
+  box-shadow: 0 0 0 200vmax rgb(16 26 35 / 0.42);
   opacity: 0;
   transition:
     opacity 220ms ease,
@@ -123,7 +123,7 @@ html[data-checky="on"] [data-checky-perch]:not([data-checky-extra]) img {
   -webkit-tap-highlight-color: transparent;
 }
 
-/* The page ring is blue and vanishes on the brand bar; the card-coloured halo keeps it visible there. */
+/* The card-coloured halo keeps the ring visible on the band. */
 .checky-btn:focus-visible {
   outline: 2px solid var(--ring);
   outline-offset: 4px;
@@ -266,8 +266,8 @@ html[data-checky="on"] [data-checky-perch]:not([data-checky-extra]) img {
   min-width: 26px;
   padding: 1px 6px;
   border-radius: 999px;
-  background: var(--cta);
-  color: var(--checky-on-cta);
+  background: var(--marker);
+  color: var(--checky-on-marker);
   font-size: 11px;
   font-weight: 600;
   line-height: 16px;
@@ -281,15 +281,15 @@ html[data-checky="on"] [data-checky-perch]:not([data-checky-extra]) img {
    is a click on him. */
 .checky-hint {
   position: absolute;
-  top: -6px;
+  top: 0;
   right: -4px;
   z-index: 2;
   width: 20px;
   height: 20px;
   border-radius: 50%;
-  background: var(--cta);
+  background: var(--marker);
   box-shadow: 0 0 0 2px var(--card);
-  color: var(--checky-on-cta);
+  color: var(--checky-on-marker);
   font-size: 14px;
   font-weight: 700;
   line-height: 20px;
@@ -314,16 +314,16 @@ html[data-checky="on"] [data-checky-perch]:not([data-checky-extra]) img {
   }
 }
 
-/* A control Checky presses: the brand yellow for 0.4 s. The outline needs no motion, the tint fades. */
+/* A control Checky presses gets an outline in his pen colour for 0.4 s. Only the tint is animated. */
 [data-checky-pressed] {
-  outline: 3px solid var(--cta) !important;
+  outline: 3px solid var(--marker) !important;
   outline-offset: 2px !important;
   animation: checky-press 400ms ease-out;
 }
 
 @keyframes checky-press {
   0% {
-    background-color: color-mix(in srgb, var(--cta) 55%, transparent);
+    background-color: color-mix(in srgb, var(--marker) 55%, transparent);
   }
 }
 

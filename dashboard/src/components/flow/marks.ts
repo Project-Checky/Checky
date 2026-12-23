@@ -10,11 +10,11 @@ export type EdgeTone = "plain" | "near" | "cycle" | "selected" | "named" | "adde
 
 export const EDGE_STROKE: Record<EdgeTone, string> = {
   plain: "stroke-border-strong",
-  // The edges of the module under the pointer: darker than plain, still neutral, so blue stays for selection.
+  // The edges of the module under the pointer: darker than plain but still grey, because ink means selected.
   near: "stroke-muted-foreground",
   cycle: "stroke-destructive",
   selected: "stroke-primary",
-  // Edges a finding names, in the static pictures: a data mark, so navy rather than the interactive blue.
+  // Edges a finding names, in the static pictures. Blue like the other data marks.
   named: "stroke-chart-1",
   // Drift: removed things are grey and dashed rather than red, so "added" takes the second data colour
   // instead of success green, which would pair with a red that is not there.
@@ -48,7 +48,7 @@ export const EDGE_LABEL: Record<EdgeTone, string> = {
   cycle: "text-destructive",
   selected: "border-primary bg-primary text-primary-foreground",
   named: "text-chart-1",
-  added: "text-chart-2",
+  added: "text-foreground",
   removed: "text-faint",
   changed: "text-chart-1",
   retargeted: "text-chart-1",
@@ -74,7 +74,7 @@ export const NODE_BASE =
 export const NODE_CYCLE = "border-destructive bg-danger-bg";
 export const NODE_HOVER = "border-primary";
 export const NODE_SELECTED = "border-primary ring-1 ring-primary";
-/** Modules named by the page (a finding, a cycle): marked, not selected, so a data colour and not the interactive blue. */
+/** Modules named by the page (a finding, a cycle). They use a data colour because ink means selected. */
 export const NODE_MARKED = "ring-4 ring-chart-1/20";
 export const NODE_ADDED = "border-2 border-chart-2";
 export const NODE_REMOVED = "border-dashed border-faint bg-muted text-faint";
@@ -84,7 +84,7 @@ export const NODE_CYCLE_REMOVED = "border-2 border-success";
 /** Findings counter on a module card, by the tone of its worst finding. */
 export const COUNTER_TONE = {
   red: "bg-counter",
-  warn: "bg-warning-strong",
+  warn: "bg-warning",
   muted: "bg-faint",
 } as const;
 export const COUNTER = "inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full px-1 font-sans text-[11px] leading-none font-bold text-card tabular-nums";
@@ -94,7 +94,7 @@ export const DOT_SURFACE = "bg-[radial-gradient(circle,color-mix(in_oklab,var(--
 
 /** Group container on the canvas and its label chip. */
 export const GROUP_BOX = "rounded-lg border border-border bg-muted";
-export const GROUP_CHIP = "rounded-full bg-card px-2 py-0.5 font-mono text-[11px] font-medium text-muted-foreground shadow-card";
+export const GROUP_CHIP = "rounded-sm bg-card px-2 py-0.5 font-mono text-[11px] font-medium text-muted-foreground shadow-card";
 
 /** A short notice that floats over a canvas ("Laying out", "No module matches"): one look in every diagram. */
 export const FLOATING_NOTICE = cn(overlay, "px-3 py-1.5 text-[13px] text-muted-foreground");

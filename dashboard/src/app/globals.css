@@ -14,18 +14,18 @@
 @custom-variant dark (&:is(.dark *));
 
 /*
-  Check24 tokens, as hex or rgb so they can be compared with the brand sheet.
+  The tokens of the app. DESIGN.md says what each one means.
   The React Flow canvases use them through Tailwind classes and the --xy-* variables
   set in src/components/flow, so they follow the .dark class without any bridge.
 
-  Blue (--primary) means only "interactive": buttons, links, focus, selection.
+  Ink (--primary) is the text colour and the fill of a button; a link is ink with a thin underline.
+  Blue (--chart-1) is data. The band (--brand) is a pale tint of Checky's own blue.
   Who wrote a note:
     --det  neutral grey    deterministic thinker (the default, so it stays quiet)
     --llm  amber           LLM thinker
     --dm   teal, dashed    decision model
   Urgency uses --destructive, --warning and --success. Warning is orange, not
   amber, so a warning is never read as "written by an LLM".
-  Data marks (factor bars, sparklines, score badges) use --chart-1, brand navy.
 
   The shadcn quiet surface is stored as --surface-muted and mapped to the
   Tailwind colour "muted" in @theme, so bg-muted is the surface and
@@ -34,78 +34,76 @@
 */
 :root {
   --background: #ffffff;
-  --foreground: #181818;
+  --foreground: #17222c;
   --card: #ffffff;
   --card-foreground: var(--foreground);
   --popover: #ffffff;
   --popover-foreground: var(--foreground);
-  --primary: #0563c1;
+  --primary: #17222c;
   --primary-foreground: #ffffff;
-  --primary-hover: #064e9c;
-  --secondary: #e6f0fa;
-  --secondary-foreground: #063773;
-  --surface-muted: #f4f4f4;
-  --muted-foreground: #666666;
-  --faint: #767676;
-  --accent: #edf7fd;
+  --primary-hover: #2f3f4c;
+  --secondary: #eaf3f8;
+  --secondary-foreground: #17222c;
+  --surface-muted: #f4f7f9;
+  --muted-foreground: #55626d;
+  --faint: #66737e;
+  --accent: #eef4f8;
   --accent-foreground: var(--foreground);
-  --destructive: #c82d2d;
-  --border: #dcdcdc;
-  --border-strong: #949494;
-  --input: #949494;
-  --ring: #0563c1;
-  --row-hover: #f7f7f7;
-  --surface-hover: #fafafa;
-  --chart-1: #022d94;
-  --chart-2: #5b8def;
-  --chart-3: #f6b800;
-  --chart-4: #008300;
-  --chart-5: #949494;
+  --destructive: #b3121d;
+  --border: #d8e0e6;
+  --border-strong: #82929e;
+  --input: #82929e;
+  --ring: #2f6f93;
+  --row-hover: #f6f9fb;
+  --surface-hover: #f4f7f9;
+  --chart-1: #2f6f93;
+  --chart-2: #4798c2;
+  --chart-3: #17222c;
+  --chart-4: #a9cfe2;
+  --chart-5: #82929e;
 
-  --brand: #022d94;
-  --brand-foreground: #ffffff;
-  --brand-muted: rgb(255 255 255 / 0.14);
+  --brand: #d9ebf4;
+  --brand-foreground: #17222c;
+  --brand-muted: rgb(23 34 44 / 0.08);
 
-  --success: #008300;
-  --success-bg: #d9edd9;
-  --warning: #b35c00;
-  --warning-strong: #e47600;
-  --warning-bg: #fbead9;
-  --danger-bg: #fcdede;
-  --counter: #e30613;
-  --rating: #f6b800;
-  --cta: #ffbb1c;
-  --highlight-bg: #fff6df;
-  --info-bg: #edf7fd;
+  --success: #1a7538;
+  --success-bg: #dcefe1;
+  --warning: #a85400;
+  --warning-strong: #d9700f;
+  --warning-bg: #fbeadb;
+  --danger-bg: #fbe0df;
+  --counter: #b3121d;
+  /* Checky's pen (components/Mark.tsx). Only for drawn marks. Do not use it for text, fills or controls. */
+  --marker: #f03a6a;
+  --info-bg: #eaf3f8;
 
-  --det: #3b3b3b;
-  --det-bg: #f4f4f4;
-  --det-border: #dcdcdc;
-  --llm: #8a5300;
-  --llm-bg: #fef3c7;
-  --llm-strong: #e0a100;
-  --dm: #0f766e;
-  --dm-bg: #e3f5f2;
-  --dm-border: #14b8a6;
-  --bonus: #6d28d9;
-  --bonus-bg: #ede9fe;
+  --det: #3c4852;
+  --det-bg: #f4f7f9;
+  --det-border: #d8e0e6;
+  --llm: #7d5c00;
+  --llm-bg: #fff4cf;
+  --llm-strong: #d9a300;
+  --dm: #0a7267;
+  --dm-bg: #dff5f1;
+  --dm-border: #2aa596;
+  --bonus: #6a3cc2;
+  --bonus-bg: #eee7fb;
 
-  --code-bg: #0b1120;
-  --code-fg: #e2e8f0;
-  --code-faint: #64748b;
-  /* The syntax colours of code blocks. A code block is dark in both themes, so these have no dark values. */
-  --code-link: #7dd3fc;
-  --code-string: #fcd34d;
-  --code-number: #6ee7b7;
-  --code-mark: #fbbf24;
-  --code-mark-bg: rgb(251 191 36 / 0.1);
-  --code-rule: rgb(148 163 184 / 0.18);
+  --code-bg: #f4f7f9;
+  --code-fg: #17222c;
+  --code-faint: #66737e;
+  --code-link: #17222c;
+  --code-string: #7d5c00;
+  --code-number: #1c7a3b;
+  --code-mark: #a85400;
+  --code-mark-bg: #fbeadb;
+  --code-rule: #d8e0e6;
 
-  /* Check24 result cards are flat: a white card on a white page, held by a hairline. Drawn as a
-     shadow ring, so every shadow-card surface gets it without a border changing its box. */
+  /* Cards are flat with a hairline edge. It is drawn as a shadow ring, so every shadow-card surface
+     gets it without a border changing its box. */
   --card-shadow: 0 0 0 1px var(--border);
-  /* The one shadow of the app, for what floats above the page (menus, popovers, the sheet). It is the
-     layer shadow of Check24, with the hairline added so the edge stays visible on a white page. */
+  /* The only shadow in the app, for what floats above the page (menus, popovers, the sheet). The
+     hairline keeps the edge visible on a white page. */
   --overlay-shadow: 0 0 0 1px var(--border), 0 0 8px rgb(0 0 0 / 0.16);
   --radius: 10px;
 
@@ -122,59 +120,67 @@
 }
 
 .dark {
-  --background: #0d1422;
-  --foreground: #e8eaef;
-  --card: #161e2e;
-  --popover: #1b2436;
-  --primary: #5aa2ff;
-  --primary-foreground: #071630;
-  --primary-hover: #7db6ff;
-  --secondary: #1c2b47;
-  --secondary-foreground: #cfe0ff;
-  --surface-muted: #1b2436;
-  --muted-foreground: #a3adbf;
-  --faint: #8592a8;
-  --accent: #1f2d48;
-  --destructive: #ff7b7b;
-  --border: #2b3650;
-  --border-strong: #4a5874;
-  --input: #4a5874;
-  --ring: #5aa2ff;
-  --row-hover: #1a2335;
-  --surface-hover: #1d2739;
-  --chart-1: #7aa7ff;
-  --chart-2: #3d6fd1;
-  --chart-3: #f6c445;
-  --chart-4: #4cc764;
-  --chart-5: #7c879b;
+  --background: #151d24;
+  --foreground: #edf3f6;
+  --card: #1c262f;
+  --popover: #202b35;
+  --primary: #edf3f6;
+  --primary-foreground: #17222c;
+  --primary-hover: #cfdbe2;
+  --secondary: #26343f;
+  --secondary-foreground: #edf3f6;
+  --surface-muted: #202b35;
+  --muted-foreground: #a6b4be;
+  --faint: #8e9da8;
+  --accent: #26343f;
+  --destructive: #ff7a5c;
+  --border: #35434f;
+  --border-strong: #728390;
+  --input: #728390;
+  --ring: #7bbfe2;
+  --row-hover: #212c36;
+  --surface-hover: #232f39;
+  --chart-1: #7bbfe2;
+  --chart-2: #3f7a9b;
+  --chart-3: #edf3f6;
+  --chart-4: #2f5268;
+  --chart-5: #728390;
 
-  --brand: #0b2470;
+  --brand: #243b49;
+  --brand-foreground: #edf3f6;
+  --brand-muted: rgb(237 243 246 / 0.12);
 
-  --success: #4cc764;
-  --success-bg: #11301a;
-  --warning: #ffa24d;
-  --warning-strong: #ffa24d;
-  --warning-bg: #3a2410;
-  --danger-bg: #3d1717;
-  --counter: #ff5a63;
-  --rating: #f6c445;
-  --highlight-bg: #3a3216;
-  --info-bg: #12233d;
+  --success: #72ce8d;
+  --success-bg: #1b3626;
+  --warning: #ffb057;
+  --warning-strong: #ffb057;
+  --warning-bg: #3d2a14;
+  --danger-bg: #43211c;
+  --counter: #ff7a5c;
+  --marker: #ff6b9d;
+  --info-bg: #26343f;
 
-  --det: #c9cfdb;
-  --det-bg: #222c40;
-  --det-border: #3a4660;
-  --llm: #f5c451;
-  --llm-bg: #3a2e0e;
-  --llm-strong: #d9a520;
-  --dm: #5eead4;
-  --dm-bg: #0f2e2b;
-  --dm-border: #14b8a6;
-  --bonus: #a78bfa;
-  --bonus-bg: #261c4a;
+  --det: #c6d1d8;
+  --det-bg: #26343f;
+  --det-border: #3f4e5a;
+  --llm: #f2d45c;
+  --llm-bg: #3a3116;
+  --llm-strong: #d9b23a;
+  --dm: #55d2c1;
+  --dm-bg: #143a37;
+  --dm-border: #2aa596;
+  --bonus: #b99eff;
+  --bonus-bg: #2c2350;
 
-  --code-bg: #070b14;
-  --code-faint: #5b6b85;
+  --code-bg: #0e151b;
+  --code-fg: #e3ebf0;
+  --code-faint: #8292a0;
+  --code-link: #e3ebf0;
+  --code-string: #f2d45c;
+  --code-number: #72ce8d;
+  --code-mark: #ffb057;
+  --code-mark-bg: #3d2a14;
+  --code-rule: #2a3742;
 
   --card-shadow: 0 0 0 1px var(--border);
   --overlay-shadow: 0 0 0 1px var(--border), 0 0 8px rgb(0 0 0 / 0.5);
@@ -221,12 +227,9 @@
   --color-warning: var(--warning);
   --color-warning-strong: var(--warning-strong);
   --color-warning-bg: var(--warning-bg);
-  --color-danger: var(--destructive);
   --color-danger-bg: var(--danger-bg);
   --color-counter: var(--counter);
-  --color-rating: var(--rating);
-  --color-cta: var(--cta);
-  --color-highlight-bg: var(--highlight-bg);
+  --color-marker: var(--marker);
   --color-info-bg: var(--info-bg);
 
   --color-det: var(--det);
@@ -260,12 +263,12 @@
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
 
-  --font-sans: var(--font-inter), system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-sans: var(--font-instrument), system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-heading: var(--font-sans);
-  --font-mono: var(--font-plex-mono), ui-monospace, "SF Mono", Menlo, monospace;
+  --font-mono: var(--font-geist-mono), ui-monospace, "SF Mono", Menlo, monospace;
 
-  --radius-sm: 4px;
-  --radius-md: 6px;
+  --radius-sm: 5px;
+  --radius-md: 7px;
   --radius-lg: 10px;
   --radius-xl: 10px;
   --radius-2xl: 16px;
@@ -293,16 +296,29 @@
     min-height: 100vh;
     background: var(--background);
     color: var(--foreground);
-    font-family: var(--font-inter), system-ui, -apple-system, "Segoe UI", sans-serif;
+    font-family: var(--font-instrument), system-ui, -apple-system, "Segoe UI", sans-serif;
     font-size: 14px;
     line-height: 1.5;
     -webkit-font-smoothing: antialiased;
   }
 
+  /* Links have no colour of their own, so they are underlined by default. The title of a row and a
+     control take no-underline. */
   a {
-    color: var(--primary);
+    color: inherit;
+    text-decoration-line: underline;
+    text-decoration-color: var(--border-strong);
     text-decoration-thickness: 1px;
-    text-underline-offset: 2px;
+    text-underline-offset: 3px;
+  }
+
+  a:hover {
+    text-decoration-color: currentColor;
+  }
+
+  /* In a drawing the link is the whole mark or node, so its label needs no underline. */
+  svg a {
+    text-decoration-line: none;
   }
 
   a:focus-visible,
@@ -344,9 +360,57 @@
   kbd,
   samp,
   pre {
-    font-family: var(--font-plex-mono), ui-monospace, "SF Mono", Menlo, monospace;
+    font-family: var(--font-geist-mono), ui-monospace, "SF Mono", Menlo, monospace;
     font-size: 0.92em;
   }
+}
+
+/* A link in running text: ink with a thin underline that darkens on hover. The title of a row or a
+   card has no underline, because the whole row already looks clickable. */
+@utility link-line {
+  text-decoration-line: underline;
+}
+
+/*
+  The band behind the headline of the start page and the briefing. It spans the window and fades into the
+  page. The picker and the key figures overlap its lower end, and any edge there would show only in
+  pieces between them.
+*/
+.band {
+  /* Several stops ease the fade in and out. With two, a line shows where it starts. */
+  background: linear-gradient(
+    to bottom,
+    var(--brand) 25%,
+    color-mix(in srgb, var(--brand) 88%, var(--background)) 45%,
+    color-mix(in srgb, var(--brand) 50%, var(--background)) 68%,
+    color-mix(in srgb, var(--brand) 13%, var(--background)) 90%,
+    var(--background)
+  );
+}
+
+/* Checky's pen (components/Mark.tsx). The drawing animation runs once, to draw attention to the mark. */
+@keyframes mark-ring {
+  from {
+    stroke-dashoffset: 100;
+  }
+}
+
+.mark-ring {
+  stroke-dasharray: 100;
+  animation: mark-ring 0.55s 0.25s ease-out backwards;
+}
+
+@keyframes mark-line {
+  from {
+    clip-path: inset(-50% 100% -50% 0);
+  }
+  to {
+    clip-path: inset(-50% 0 -50% 0);
+  }
+}
+
+.mark-line {
+  animation: mark-line 0.4s 0.25s ease-out backwards;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -481,7 +545,9 @@
 @media (prefers-reduced-motion: reduce) {
   .briefing-in,
   .briefing-draw,
-  [data-briefing-pulse]::after {
+  [data-briefing-pulse]::after,
+  .mark-ring,
+  .mark-line {
     animation: none !important;
   }
 }

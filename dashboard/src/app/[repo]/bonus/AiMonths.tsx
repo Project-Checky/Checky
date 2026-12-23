@@ -16,7 +16,7 @@ const TITLE = "Changes with a visible AI marker per month";
 /** "0%" for an empty month, not "0.0%". */
 const percent = (share: number) => (share === 0 ? "0%" : percentOf(share));
 
-/** The layers of the bars, the most frequent tool darkest: navy for data, one grey for the rest (dashboard/README.md). */
+/** The layers of the bars, the most frequent tool darkest: blue for data, one grey for the rest (dashboard/README.md). */
 const LAYER = ["fill-chart-1", "fill-chart-1/65", "fill-chart-1/40", "fill-chart-1/20"] as const;
 const LAYER_SWATCH = ["bg-chart-1", "bg-chart-1/65", "bg-chart-1/40", "bg-chart-1/20"] as const;
 const REST = "fill-chart-5/60";

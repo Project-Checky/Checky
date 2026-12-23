@@ -19,7 +19,7 @@ const SIZE = { width: 264, height: 52 };
 const PAD = { top: 6, bottom: 4, side: 2 };
 
 /**
- * The quarters of one signal as a small line for a table row, in the idiom of QuarterChart: navy marks from
+ * The quarters of one signal as a small line for a table row, in the idiom of QuarterChart: blue marks from
  * zero, so a small share stays small, a partial quarter hollow and dashed, a tooltip per quarter. No axis:
  * the row prints the two values that matter and the dashed line shows where the baseline lies.
  */

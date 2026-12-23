@@ -1,4 +1,5 @@
 import { EmptyState } from "@/components/EmptyState";
+import { PenLine } from "@/components/Mark";
 import { Mascot } from "@/components/Mascot";
 import { PageStack } from "@/components/PageGrid";
 import { PageHeader } from "@/components/PageHeader";
@@ -9,6 +10,7 @@ import { cn } from "@/lib/utils";
 
 import { HeroSearch, type HeroRepo } from "./HeroSearch";
 import { HowItWorks } from "./HowItWorks";
+import { viewFacts } from "./viewFacts";
 import { ViewTiles } from "./ViewTiles";
 
 export default async function HomePage(props: PageProps<"/">) {
@@ -41,33 +43,35 @@ export default async function HomePage(props: PageProps<"/">) {
   const startIndex = manifests.findIndex((manifest) => manifest !== null);
   const start = startIndex === -1 ? null : heroRepos[startIndex];
 
+  const facts = start ? await viewFacts(start.name) : {};
+
   return (
     <main className="min-w-0 pb-16">
-      {/* Continues the header's blue; the search pill below hangs half over its lower edge (pb = half the pill + air). */}
-      <section className="bg-brand text-brand-foreground">
-        <div className={cn(shellContainer, "flex items-center gap-8 pt-9 pb-[84px] sm:pt-12 md:pb-[96px]")}>
-          <div className="flex min-w-0 flex-1 flex-col gap-4 sm:gap-5">
-            <h1 className="text-[26px] leading-[1.18] font-normal sm:text-[32px] lg:text-[38px]">
-              <span className="mb-1 block sm:mb-2">Hi.</span>
-              <span className="block">What are we tackling first?</span>
-            </h1>
-            <p className="text-base leading-relaxed text-brand-foreground/90 sm:text-lg">
-              Checky reads a Git repository and ranks what needs attention.
-              <br className="max-sm:hidden" /> Every statement it makes leads back to the lines of code behind it.
-            </p>
-          </div>
-          {/* The artwork has a transparent background, so it sits straight on the hero colour like Check24's product art. */}
-          <div className="shrink-0 max-sm:hidden">
-            <Mascot mood="waving" size={190} label="Checky" perch />
+      {/* The picker below hangs half over the lower edge of the band, and Checky stands on it. */}
+      <section className="band text-brand-foreground">
+        <div className={cn(shellContainer, "relative pt-9 pb-[150px] sm:pt-14 sm:pb-[104px]")}>
+          <h1 className="text-[40px] leading-[1.06] font-semibold sm:text-[52px] lg:text-[58px]">
+            Hi.
+            <br />
+            What are we
+            <br />
+            tackling <PenLine>first?</PenLine>
+          </h1>
+          <p className="mt-6 max-w-[34em] text-base leading-relaxed max-sm:pr-9 sm:text-lg">
+            Checky reads a Git repository and ranks what needs attention.
+            <br className="max-sm:hidden" /> Every statement it makes leads back to the lines of code behind it.
+          </p>
+          <div className="absolute right-3 bottom-[33px] leading-none sm:right-10 sm:bottom-[20px] lg:bottom-[17px] [&>span]:size-[140px]! sm:[&>span]:size-[200px]! lg:[&>span]:size-[230px]!">
+            <Mascot mood="waving" size={230} label="Checky" perch />
           </div>
         </div>
       </section>
 
-      <div className={cn(shellContainer, "relative -mt-12 md:-mt-9")}>
+      <div className={cn(shellContainer, "relative -mt-[46px] sm:-mt-10")}>
         <HeroSearch repos={heroRepos} action="What do I fix first?" />
       </div>
 
-      {start ? <ViewTiles repo={start.name} displayName={start.displayName} kinds={manifests[startIndex]?.kinds ?? {}} persona={persona} /> : null}
+      {start ? <ViewTiles repo={start.name} displayName={start.displayName} kinds={manifests[startIndex]?.kinds ?? {}} persona={persona} facts={facts} /> : null}
       <HowItWorks />
     </main>
   );

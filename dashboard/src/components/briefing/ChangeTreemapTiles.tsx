@@ -36,7 +36,7 @@ export interface LandedTile {
   top: number;
   width: number;
   height: number;
-  /** Background and text colour: white for no change, a navy tint for changes, grey for the smaller modules. */
+  /** Background and text colour: white for no change, a blue tint for changes, grey for the smaller modules. */
   tint: string;
   /** A new rule break or a change of structure names the module: the tile gets a red frame. */
   warn: boolean;
@@ -230,7 +230,7 @@ export function ChangeTreemapTiles({ layouts }: { layouts: readonly LandedLayout
                   aria-current={member.selected ? "true" : undefined}
                   title={member.selected ? "Clear the filter" : `Filter the page to ${member.name}`}
                   className={cn(
-                    "inline-flex min-h-7 items-center gap-1.5 rounded-full px-2.5 py-0.5 font-mono text-xs text-foreground no-underline ring-1 ring-inset transition-colors hover:bg-surface-hover",
+                    "inline-flex min-h-7 items-center gap-1.5 rounded-sm px-2.5 py-0.5 font-mono text-xs text-foreground no-underline ring-1 ring-inset transition-colors hover:bg-surface-hover",
                     member.warn ? "ring-destructive" : "ring-border-strong",
                     member.selected && "bg-secondary text-primary hover:bg-secondary",
                   )}

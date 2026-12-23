@@ -2,6 +2,8 @@ import type { ComponentProps, ReactNode } from "react";
 
 import { cn } from "@/lib/utils";
 
+import { pageTitle } from "./type";
+
 interface PageHeaderProps extends Omit<ComponentProps<"header">, "title"> {
   /** Small line above the title, for example the name of the view or a few chips. */
   eyebrow?: ReactNode;
@@ -26,7 +28,7 @@ export function PageHeader({ eyebrow, breadcrumb, title, description, meta, acti
       <div className="flex min-w-0 flex-col gap-1">
         {breadcrumb ? <div className="mb-1">{breadcrumb}</div> : null}
         {eyebrow ? <div className="flex flex-wrap items-center gap-1.5 text-[13px] text-muted-foreground">{eyebrow}</div> : null}
-        <h1 className="max-w-[90ch] text-2xl leading-tight font-semibold text-foreground [overflow-wrap:anywhere]">{title}</h1>
+        <h1 className={cn(pageTitle, "max-w-[52ch] [overflow-wrap:anywhere]")}>{title}</h1>
         {description ? <p className="max-w-[80ch] text-sm text-muted-foreground">{description}</p> : null}
         {meta ? <div className="mt-0.5 flex flex-wrap items-center gap-x-3.5 gap-y-1 text-xs text-muted-foreground">{meta}</div> : null}
       </div>

@@ -42,7 +42,7 @@ export interface CategoryEntry {
   count: number;
 }
 
-/** Categories by count, the largest first, so the most common one gets the plainest mark: a navy dot. */
+/** Categories by count, the largest first, so the most common one gets the plainest mark: a full dot. */
 export function categories(findings: readonly Finding[]): { entries: CategoryEntry[]; glyphOf: (finding: Finding) => number } {
   const counts = new Map<string, number>();
   for (const finding of findings) counts.set(finding.category, (counts.get(finding.category) ?? 0) + 1);

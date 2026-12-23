@@ -1,7 +1,7 @@
 // The surfaces every page shares (DESIGN.md, "Surfaces"). A box built by hand takes these instead of
 // classes of its own, so a card has one outline, one corner and one padding on every page.
 
-/** A card: white on the white page, held by the hairline. Never add a border: the hairline would double. */
+/** A flat card with a hairline edge. Do not add a border, it would double the hairline. */
 export const surface = "rounded-lg bg-card shadow-card";
 
 /** The padding of a card without a header of its own. Panel has its own header and body padding. */
