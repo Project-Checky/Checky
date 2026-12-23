@@ -1,11 +1,11 @@
-import { DEFAULT_MASCOT_VARIANT, mascotSrc, type MascotMood, type MascotVariant } from "@/lib/mascot";
+import { DEFAULT_MASCOT_VARIANT, mascotSrc, SMALL_MAX, type MascotMood, type MascotVariant } from "@/lib/mascot";
 
 interface MascotProps {
   mood?: MascotMood;
   variant?: MascotVariant;
-  /** Edge length in pixels. */
+  /** Edge length in pixels. Up to 32 he shows only his head, without motion. */
   size?: number;
-  /** Shows the drawing without motion, for example in dense lists and at small sizes. */
+  /** Shows the drawing without motion, for example in dense lists. */
   still?: boolean;
   /** Text for screen readers. Leave empty when text next to Checky says the same. */
   label?: string;
@@ -18,6 +18,7 @@ interface MascotProps {
  * The page cannot pause motion inside an <img>, so `still` loads the copy without motion.
  */
 export function Mascot({ mood = "calm", variant = DEFAULT_MASCOT_VARIANT, size = 64, still = false, label = "", perch = false }: MascotProps) {
+  const form = size <= SMALL_MAX ? "small" : still ? "still" : "moving";
   return (
     <span
       className="inline-block flex-none leading-none"
@@ -27,7 +28,7 @@ export function Mascot({ mood = "calm", variant = DEFAULT_MASCOT_VARIANT, size =
     >
       {/* A plain img keeps the SVG files swappable and needs no image optimizer. */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img className="block size-full" src={mascotSrc(variant, mood, still)} width={size} height={size} alt={label} draggable={false} />
+      <img className="block size-full" src={mascotSrc(variant, mood, form)} width={size} height={size} alt={label} draggable={false} />
     </span>
   );
 }

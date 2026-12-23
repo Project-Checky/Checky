@@ -1,7 +1,7 @@
 # 0356. The dashboard has a look of its own
 
 ## Status
-Accepted. Refines 0353.
+Accepted. Refines 0353. Refined by 0357.
 
 ## Date
 2026-12-23

@@ -61,7 +61,7 @@ export default function MascotGallery() {
     <PageStack>
       <PageHeader
         title="Checky"
-        description="The mascot in all eight moods, on a light and a dark ground."
+        description="The mascot in every mood, on a light and a dark ground."
         meta={
           <span>
             Drawings from <span className="font-mono">scripts/build-checky.mjs</span>
@@ -96,15 +96,15 @@ export default function MascotGallery() {
 
           <Panel title="In use" description={`${MASCOT_VARIANT_NAME[variant]}: ${MASCOT_VARIANT_IDEA[variant]}`}>
             <div className="flex flex-wrap items-center gap-3">
-              <span className="w-24 text-[13px] text-muted-foreground">32px, still</span>
+              <span className="w-24 text-[13px] text-muted-foreground">32px, head</span>
               {MASCOT_MOODS.map((mood) => (
                 <Mascot key={mood} variant={variant} mood={mood} size={32} still label={mood} />
               ))}
             </div>
             <div className="flex flex-wrap items-center gap-3">
-              <span className="w-24 text-[13px] text-muted-foreground">20px, still</span>
+              <span className="w-24 text-[13px] text-muted-foreground">16px, head</span>
               {MASCOT_MOODS.map((mood) => (
-                <Mascot key={mood} variant={variant} mood={mood} size={20} still label={mood} />
+                <Mascot key={mood} variant={variant} mood={mood} size={16} still label={mood} />
               ))}
             </div>
             <MascotCallout

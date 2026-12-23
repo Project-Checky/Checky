@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-1.5 0 27 27" class="waving" fill="none" stroke-linecap="round" stroke-linejoin="round" role="img" aria-labelledby="title">
+<title id="title">Checky, waving</title>
+<style>@media (prefers-color-scheme:dark){.ol{stroke:#b7d3e8}}</style>
+<g fill="none" class="ol" stroke="#17222c" stroke-width="2.2" stroke-linecap="round"><path d="M11.2 9.4C9.5 5 11 1.6 14 1.6c2.9 0 3.2 4.2.4 4.3"/><rect x="2.1" y="9.6" width="19.8" height="15.8" rx="6" fill="#9ad8f7"/></g>
+<circle cx="8.3" cy="17.4" r="1.9" fill="#17222c"/><circle cx="15.7" cy="17.4" r="1.9" fill="#17222c"/><path d="M9.8 21.2q2.2 2 4.4 0" stroke="#17222c" stroke-width="1.7"/>
+</svg>

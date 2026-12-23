@@ -184,7 +184,7 @@ a page title.
 ## The pen
 
 The pen is `PenLine` (an underline) and `PenRing` (a circle) from
-`components/Mark.tsx`, and nothing else is drawn in `marker`.
+`components/Mark.tsx`. Besides them only Checky's own drawing `marking` shows the pen, on a page that has a mark.
 
 - It marks what to look at first. When the same thing appears twice on a page (the figure and its bar, the
   first finding and its dot), both may carry it. Never two different things.
@@ -212,6 +212,18 @@ The pen is `PenLine` (an underline) and `PenRing` (a circle) from
 Checky, the mascot, is the only character of the app. His drawing and his movement are his own
 (`dashboard/src/components/checky`). The chat, the desk and the bubbles around him follow these
 rules: they use the tokens, the radii and the buttons above.
+
+Rules for a new drawing (ADR 0357):
+
+- One curl, rolled to the right. A block with round corners, wider than high. Eyes in the lower half, wide apart.
+- Short round arms and two feet. No neck, no clothes, no nose. The only things he holds are the pen and what a mood needs.
+- Flat colours from `COLORS` in `dashboard/scripts/build-checky.mjs`: two blues for the body, ink for every line. No gradient.
+- On a dark page only his outline turns light. His face stays ink, because it is drawn on his body.
+- From 33px on he is the whole figure. Up to 32px he is the head of the logo with the face of the mood, never below 16px.
+- He is not stretched, recoloured, or turned upside down. He may be mirrored, so he faces where he goes.
+- A drawing shows a mood by its eyes, its mouth and its arms first. A sign beside him ("!", "?", "z") only adds to it.
+
+All his files are generated. Change the script, run `pnpm build:checky`, and look at `/checky` in both themes.
 
 ## The login page
 
