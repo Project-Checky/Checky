@@ -152,7 +152,7 @@ export default async function DecisionPage(props: PageProps<"/[repo]/adrs/[id]">
             {d.confidence !== null ? <span>Confidence {Math.round(d.confidence * 100)}%</span> : null}
             {d.path ? (
               fileUrl ? (
-                <a href={fileUrl} target="_blank" rel="noreferrer" className="font-mono text-xs text-primary no-underline [overflow-wrap:anywhere] hover:underline">
+                <a href={fileUrl} target="_blank" rel="noreferrer" className="font-mono text-xs link-line [overflow-wrap:anywhere]">
                   {d.path}
                 </a>
               ) : (

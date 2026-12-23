@@ -18,7 +18,7 @@ interface ModuleEndpointsProps {
   github?: string;
 }
 
-const MONO_LINK = "font-mono text-xs text-primary hover:underline [overflow-wrap:anywhere]";
+const MONO_LINK = "font-mono text-xs [overflow-wrap:anywhere] link-line";
 const baseName = (path: string): string => path.split("/").at(-1) ?? path;
 
 /** The HTTP endpoints of one module at the chosen snapshot, from the attachment of its api.surface note. Nothing without endpoints. */

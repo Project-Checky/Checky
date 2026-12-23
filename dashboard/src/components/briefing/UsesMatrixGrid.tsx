@@ -34,7 +34,7 @@ interface UsesMatrixGridProps {
   chosen: string;
 }
 
-/** Five steps of the navy of the data marks. The darkest two carry light text. */
+/** Five steps of the blue of the data marks. The darkest two carry light text. */
 const TINT = ["", "bg-chart-1/10", "bg-chart-1/25", "bg-chart-1/45", "bg-chart-1/70", "bg-chart-1"];
 /** From this step on a cell shows its number. */
 const NUMBERED = 5;

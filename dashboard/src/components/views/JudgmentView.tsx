@@ -140,7 +140,7 @@ export function JudgmentView({ repo, finding, detail = false, notes }: JudgmentV
       ) : null}
 
       <div className="flex justify-end">
-        <NoteLink repo={repo} id={judgment.id} className="text-xs text-primary no-underline hover:underline">
+        <NoteLink repo={repo} id={judgment.id} className="text-xs link-line">
           Open the judgment note
         </NoteLink>
       </div>

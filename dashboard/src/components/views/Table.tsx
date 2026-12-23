@@ -127,7 +127,7 @@ export async function Table({ repo, query, columns, thinkerTypes = {}, rows: lis
     }
     if (typeof value === "string" && show[field] === "badge") {
       return (
-        <span className="inline-flex items-center gap-1 rounded-full border border-border bg-muted px-2 py-0.5 text-xs font-medium whitespace-nowrap text-foreground">
+        <span className="inline-flex items-center gap-1 rounded-sm border border-border bg-muted px-2 py-0.5 text-xs font-medium whitespace-nowrap text-foreground">
           {Object.hasOwn(ARROW, value) ? <span aria-hidden="true" className="text-faint">{ARROW[value]}</span> : null}
           {value}
         </span>

@@ -30,12 +30,12 @@ const GROUPS: { title: string; description: string; moods: readonly MascotMood[]
 
 /*
   The point of the gallery is to see Checky on a fixed light and a fixed dark ground whatever the
-  page theme is, so the swatches do not follow the theme: plain white, and the code background,
-  which is dark in both themes.
+  page theme is, so the swatches do not follow the theme: plain white, and a box that carries the dark
+  theme of its own. The colour scheme of the box also decides which outline the drawing takes.
 */
 const GROUNDS = [
-  { name: "light", className: "bg-white" },
-  { name: "dark", className: "bg-code-bg" },
+  { name: "light", className: "scheme-light bg-white" },
+  { name: "dark", className: "dark scheme-dark bg-background" },
 ] as const;
 
 function MoodCard({ variant, mood }: { variant: MascotVariant; mood: MascotMood }) {

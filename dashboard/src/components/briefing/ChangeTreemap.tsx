@@ -64,9 +64,9 @@ const LAYOUTS = [
   { id: "wide", box: "h-[400px] @max-[45rem]:hidden", width: 800, height: 400 },
 ] as const;
 
-// Grey for no change, then four navy tints. In the card colour a module without changes would read as a gap
+// Grey for no change, then four blue tints. In the card colour a module without changes would read as a gap
 // in the map. The strongest tint takes the card colour as text colour.
-const TINT = ["bg-muted text-foreground", "bg-chart-1/10 text-foreground", "bg-chart-1/25 text-foreground", "bg-chart-1/45 text-foreground", "bg-chart-1/85 text-card"] as const;
+const TINT = ["bg-muted text-foreground", "bg-chart-1/10 text-foreground", "bg-chart-1/25 text-foreground", "bg-chart-1/45 text-foreground", "bg-chart-1 text-card"] as const;
 // The tile of the smaller modules has no tint: it stands for several counts.
 const REST_TINT = "bg-muted text-foreground";
 

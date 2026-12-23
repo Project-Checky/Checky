@@ -120,7 +120,7 @@ function FixFirstCard({
       </div>
 
       <Collapsible defaultOpen={open}>
-        {/* One action button per card, as on a Check24 result; everything else is a plain text link. */}
+        {/* One action button per card, everything else is a plain text link. */}
         <div className="flex flex-wrap items-center gap-x-5 gap-y-3 px-5 pb-4 pl-[4.5rem] max-md:pl-5">
           {finding.modules.length > 0 ? (
             <Button asChild variant="link" size="sm" className="font-normal">
@@ -133,7 +133,7 @@ function FixFirstCard({
               <ChevronDownIcon className="size-4 transition-transform group-data-[state=open]:rotate-180" aria-hidden="true" />
             </Button>
           </CollapsibleTrigger>
-          {/* Filled on the first card only, as in the findings list: one primary action per page. */}
+          {/* Filled on the first card only: one primary action per page. */}
           <ResultAction href={findingHref(repo, finding.id, "code")} variant={open ? "default" : "outline"} className="md:ml-auto">
             Show code
           </ResultAction>
@@ -151,7 +151,7 @@ function FixFirstCard({
                 <h4 className={subTitle}>Measured</h4>
                 <Measures measures={finding.measures} detector={finding.detector} limit={6} />
                 {finding.candidate ? (
-                  <NoteLink repo={repo} id={finding.candidate.id} className="w-fit text-xs text-primary no-underline hover:underline">
+                  <NoteLink repo={repo} id={finding.candidate.id} className="w-fit text-xs link-line">
                     Measurement note
                   </NoteLink>
                 ) : null}
@@ -452,7 +452,7 @@ function Lights({ repo, note, snapshot }: { repo: string; note: Note; snapshot?:
       description={lights.length > 0 ? `${count("red")} red · ${count("amber")} amber · ${count("green")} green` : undefined}
       info="The light per module comes from the briefing note. The number counts the ranked findings that name the module. Hover a module for details."
       actions={
-        <AppLink href={mapHref(repo, { snapshot })} className="text-[13px] no-underline hover:underline">
+        <AppLink href={mapHref(repo, { snapshot })} className="text-[13px] link-line">
           Open the map
         </AppLink>
       }
@@ -516,7 +516,7 @@ async function NewUsages({ repo, module, snapshot }: { repo: string; module: str
               <NoteLink repo={repo} id={note.id}>
                 {text(note.payload.title) || note.summary}
               </NoteLink>
-              <AppLink href={mapHref(repo, { snapshot: snapshot?.label, edge: `${src}->${dst}`, highlight: [src, dst] })} className="ml-auto no-underline hover:underline">
+              <AppLink href={mapHref(repo, { snapshot: snapshot?.label, edge: `${src}->${dst}`, highlight: [src, dst] })} className="ml-auto link-line">
                 Show the edge
               </AppLink>
             </li>
@@ -606,7 +606,7 @@ export async function Briefing({ repo, persona, note, module }: BriefingProps) {
       <header className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
         <h2 className={sectionTitle}>{title}</h2>
         {tag ? <span className="text-[13px] text-muted-foreground">{tag}</span> : null}
-        <AppLink href={findingsHref(repo, { module: chosen || undefined })} className="ml-auto text-sm font-medium no-underline hover:underline">
+        <AppLink href={findingsHref(repo, { module: chosen || undefined })} className="ml-auto text-sm font-medium link-line">
           All {chosen ? inModule.length : all.ranked.length} findings
         </AppLink>
       </header>

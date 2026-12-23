@@ -332,7 +332,7 @@ export function ChatPanel(props: ChatPanelProps) {
   );
 }
 
-/** The question field: the "About" chip of a box above it (unless `about` is false), the pill with the yellow edge, the send button. */
+/** The question field: the "About" chip of a box above it (unless `about` is false), the box with the ink edge, the send button. */
 export function ChatField({ field, inputRef, about = true }: { field: BubbleField; inputRef: RefObject<HTMLInputElement | null>; about?: boolean }) {
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -341,11 +341,11 @@ export function ChatField({ field, inputRef, about = true }: { field: BubbleFiel
   return (
     <div className="checky-chat-foot flex flex-col gap-1.5">
       {about && field.about ? <AboutChip about={field.about} disabled={field.disabled} /> : null}
-      {/* The yellow edge is always on, so focus shows as the standard ring around it; the input itself draws none. */}
+      {/* The ink edge is always on, so focus shows as the standard ring around it; the input itself draws none. */}
       <form
         onSubmit={submit}
         aria-busy={field.disabled}
-        className="checky-chat-field flex items-center gap-1.5 rounded-full border-[3px] border-cta bg-card py-0.5 pr-1 pl-4 focus-within:ring-3 focus-within:ring-ring/40"
+        className="checky-chat-field flex items-center gap-1.5 rounded-lg border-2 border-foreground bg-card py-0.5 pr-1 pl-4 focus-within:ring-3 focus-within:ring-ring/40"
       >
         <input
           ref={inputRef}

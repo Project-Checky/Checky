@@ -9,7 +9,7 @@ import { DEFAULT_PERSONA, PERSONA_PARAM, parsePersona, type Persona } from "@/li
 import { cn } from "@/lib/utils";
 
 import { AppLink } from "./AppLink";
-import { brandFocus } from "./shell";
+import { headerFocus } from "./shell";
 
 interface MainNavProps {
   /** Path of the repo start page, "/<repo>". */
@@ -32,13 +32,12 @@ const ICONS: Record<NavIconId, LucideIcon> = {
   runs: ActivityIcon,
 };
 
-// Both states carry a 1px border, so the active chip does not shift its neighbours.
-const chip =
-  "inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-1 text-base font-normal whitespace-nowrap no-underline transition-colors [&_svg]:size-[18px] [&_svg]:shrink-0";
-const idle = "border-transparent text-brand-foreground hover:bg-brand-muted hover:text-brand-foreground";
-const current = "border-brand-foreground bg-brand-muted text-brand-foreground hover:text-brand-foreground";
+const item =
+  "inline-flex h-9 shrink-0 items-center gap-2 rounded-md px-2.5 text-sm font-medium whitespace-nowrap no-underline transition-colors [&_svg]:size-[17px] [&_svg]:shrink-0";
+const idle = "text-muted-foreground hover:bg-accent hover:text-foreground";
+const current = "bg-secondary font-semibold text-foreground";
 
-/** Second header row: every view of one repo as a chip, the open one in a translucent pill. */
+/** Second header row: every view of one repo, the open one on a light tint. */
 export function MainNav(props: MainNavProps) {
   return (
     <Suspense fallback={<Chips {...props} persona={DEFAULT_PERSONA} />}>
@@ -62,7 +61,7 @@ function Chips({ root, links, persona }: MainNavProps & { persona: Persona }) {
   }, [pathname]);
 
   return (
-    <nav ref={navRef} aria-label="Views" className="flex w-max items-center gap-2">
+    <nav ref={navRef} aria-label="Views" className="flex w-max items-center gap-1">
       {links
         .filter((link) => !link.search && shownTo(link, persona))
         .map((link) => {
@@ -72,7 +71,7 @@ function Chips({ root, links, persona }: MainNavProps & { persona: Persona }) {
             <AppLink
               key={link.id}
               href={link.href}
-              className={cn(chip, brandFocus, active ? current : idle)}
+              className={cn(item, headerFocus, active ? current : idle)}
               aria-current={active ? "page" : undefined}
               data-checky-nav={link.id}
             >

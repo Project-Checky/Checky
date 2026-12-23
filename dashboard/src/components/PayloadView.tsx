@@ -60,7 +60,7 @@ function primitive(scope: Scope, value: Primitive): ReactNode {
   }
   if (URL.test(value)) {
     return (
-      <a href={value} target="_blank" rel="noreferrer" className="text-primary no-underline [overflow-wrap:anywhere] hover:underline">
+      <a href={value} target="_blank" rel="noreferrer" className="link-line [overflow-wrap:anywhere]">
         {value}
       </a>
     );

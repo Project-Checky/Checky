@@ -166,8 +166,8 @@ export async function Graph({ repo, query, thinkerTypes = {} }: GraphProps) {
                 <path className={cn("fill-none stroke-[1.25]", EDGE_STROKE.plain, EDGE[edge.type])} d={edge.d} markerEnd={`url(#${edge.type === "violates" ? violation : marker})`}>
                   <title>{edge.title}</title>
                 </path>
-                {/* The relation name as a small pill, like the weight pill on the canvases. */}
-                <rect className="fill-card stroke-border" x={edge.mid.x - edge.label.length * 3.1 - 6} y={edge.mid.y - 8.5} width={edge.label.length * 6.2 + 12} height={17} rx={8.5} />
+                {/* The relation name as a small label, like the weights on the canvases. */}
+                <rect className="fill-card stroke-border" x={edge.mid.x - edge.label.length * 3.1 - 6} y={edge.mid.y - 8.5} width={edge.label.length * 6.2 + 12} height={17} rx={5} />
                 <text className={cn("font-mono text-[11px]", edge.type === "violates" ? "fill-destructive" : "fill-muted-foreground")} x={edge.mid.x} y={edge.mid.y + 3} textAnchor="middle">
                   {edge.label}
                 </text>

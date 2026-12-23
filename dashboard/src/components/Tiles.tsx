@@ -15,7 +15,7 @@ export interface TileItem {
 }
 
 /** The big number of a key figure. Every tile of every page uses it, so a figure has one size and one colour. */
-export const statValue = "text-[26px] leading-tight font-semibold text-chart-1 tabular-nums sm:text-[28px]";
+export const statValue = "text-[28px] leading-tight font-semibold text-foreground tabular-nums sm:text-[34px]";
 
 interface StatCardProps extends Omit<ComponentProps<"dl">, "children"> {
   label: ReactNode;

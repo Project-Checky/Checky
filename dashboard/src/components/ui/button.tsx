@@ -3,22 +3,22 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "cn"
 import { Slot } from "radix-ui"
 
-// Check24 buttons are pills. Heights are 32, 36 and 40px; icon sizes match them.
+// Heights are 32, 36 and 40px; icon sizes match them.
 const buttonVariants = cva(
-  "group/button inline-flex shrink-0 items-center justify-center rounded-full border border-transparent bg-clip-padding text-sm font-medium whitespace-nowrap no-underline transition-colors outline-none select-none focus-visible:ring-3 focus-visible:ring-ring/40 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "group/button inline-flex shrink-0 items-center justify-center rounded-md border border-transparent bg-clip-padding text-sm font-medium whitespace-nowrap no-underline transition-colors outline-none select-none focus-visible:ring-3 focus-visible:ring-ring/40 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {
         default: "bg-primary text-primary-foreground hover:bg-primary-hover",
         outline:
-          "border-primary bg-card text-primary hover:bg-accent aria-expanded:bg-accent",
+          "border-border-strong bg-card text-foreground hover:bg-accent aria-expanded:bg-accent",
         secondary:
-          "border-border-strong bg-card text-foreground hover:bg-surface-hover aria-expanded:bg-surface-hover",
+          "border-border bg-card text-foreground hover:bg-surface-hover aria-expanded:bg-surface-hover",
         ghost:
           "text-foreground hover:bg-accent aria-expanded:bg-accent",
         destructive:
           "bg-destructive text-white hover:bg-destructive/90 focus-visible:ring-destructive/30 dark:text-background",
-        link: "h-auto! rounded-none px-0! text-primary underline-offset-2 hover:underline",
+        link: "h-auto! rounded-none px-0! text-foreground underline",
       },
       size: {
         default:

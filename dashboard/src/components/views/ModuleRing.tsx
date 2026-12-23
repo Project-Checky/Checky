@@ -65,13 +65,13 @@ export interface RingPairs {
   detail: readonly string[];
 }
 
-/** The fill of a dot on the single-hue scale, from nearly the card (low) to the full navy (high). Works in both themes. */
+/** The fill of a dot on the single-hue scale, from nearly the card (low) to the full blue (high). Works in both themes. */
 const shadeFill = (level: number) => `color-mix(in oklab, var(--chart-1) ${Math.round(14 + 86 * level)}%, var(--card))`;
 
 const INT = new Intl.NumberFormat("en-US");
 const references = (weight: number) => `${INT.format(weight)} ${weight === 1 ? "reference" : "references"}`;
 
-/** IBM Plex Mono at 12px is about 7.25px per character. */
+/** Geist Mono at 12px is about 7.25px per character. */
 const CHAR = 7.25;
 const MAX_NAME = 26;
 const MIN_NAME = 12;
@@ -415,7 +415,7 @@ export function ModuleRing({ data, part, labels, reach, maxWeight, maxLoc, cycle
                     "transition-[r] duration-150 group-focus-visible/module:stroke-primary",
                     typeof level === "number" ? "stroke-chart-1" : filled ? "fill-chart-1 stroke-card" : "fill-card stroke-border-strong",
                   )}
-                  // A shaded dot keeps a navy outline, so its lowest value still stands out from the card. One without a value is dashed.
+                  // A shaded dot keeps a blue outline, so its lowest value still stands out from the card. One without a value is dashed.
                   style={typeof level === "number" ? { fill: shadeFill(level) } : undefined}
                   strokeWidth={typeof level === "number" ? 1 : 1.5}
                   strokeDasharray={level === null ? "2.5 2" : undefined}

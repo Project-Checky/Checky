@@ -114,7 +114,7 @@ export function FlowEdge({ id, sourceX, sourceY, targetX, targetY, sourcePositio
         <EdgeLabelRenderer>
           <span
             className={cn(
-              "nodrag nopan pointer-events-none absolute rounded-full border border-border bg-card px-1.5 py-px font-mono text-[11px] leading-4 font-medium tabular-nums",
+              "nodrag nopan pointer-events-none absolute rounded-sm border border-border bg-card px-1.5 py-px font-mono text-[11px] leading-4 font-medium tabular-nums",
               EDGE_LABEL[tone],
             )}
             style={{ transform: `translate(-50%, -50%) translate(${labelX}px, ${labelY}px)` }}

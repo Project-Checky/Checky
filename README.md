@@ -5,7 +5,7 @@
 <h1>
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="dashboard/public/checky/logo-white.svg" />
-    <img src="dashboard/public/checky/logo-blue.svg" alt="Checky" width="300" />
+    <img src="dashboard/public/checky/logo-ink.svg" alt="Checky" width="260" />
   </picture>
 </h1>
 
@@ -13,9 +13,7 @@
 Every statement it makes leads back to the lines of code behind it.
 
 [![CI](https://github.com/Project-Checky/Checky/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Project-Checky/Checky/actions/workflows/ci.yml)
-[![Live demo](https://img.shields.io/badge/live%20demo-checky.rocks-0a2a9a)](https://checky.rocks)
-![hackaTUM 2026](https://img.shields.io/badge/hackaTUM-2026-0065bd)
-![CHECK24 challenge](https://img.shields.io/badge/challenge-CHECK24-063773)
+[![Live demo](https://img.shields.io/badge/live%20demo-checky.rocks-17222c)](https://checky.rocks)
 
 [Quick start](#quick-start) ·
 [Screenshots](#screenshots) ·
@@ -28,7 +26,7 @@ Every statement it makes leads back to the lines of code behind it.
 
 ![The briefing of the day for Artemis: a headline, key figures with sparklines, and what to keep an eye on](docs/screenshots/briefing.png)
 
-Built at hackaTUM 2026 for the CHECK24 challenge "Visualise and judge a codebase".
+Checky started at hackaTUM 2026, as an entry to the CHECK24 challenge "Visualise and judge a codebase".
 
 ## What it does
 

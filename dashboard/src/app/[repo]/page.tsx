@@ -63,7 +63,7 @@ export default async function RepoPage(props: PageProps<"/[repo]">) {
       <RepoOverview repo={repo} embedded />
       {/* The source of the briefing, kept out of the headline but one click away. */}
       <p className="text-xs text-faint">
-        <NoteLink repo={repo} id={briefing.note.id} className="text-faint no-underline hover:text-primary hover:underline">
+        <NoteLink repo={repo} id={briefing.note.id} className="text-faint link-line hover:text-primary">
           Source note
         </NoteLink>
         {briefing.note.thinker ? <span className="font-mono"> · {briefing.note.thinker}</span> : null}

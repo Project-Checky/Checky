@@ -1,7 +1,7 @@
 /** Fill and shape per category, so a category never differs by hue alone. Used by the server chart and the island. */
 export function Glyph({ glyph, cx, cy, r }: { glyph: number; cx: number; cy: number; r: number }) {
-  // A hollow mark is drawn in the full data colour: a thin grey ring read as one of the faded dots.
-  const hollow = "fill-card stroke-chart-1";
+  // Hollow marks are drawn in ink because a thin grey ring looks like a faded dot.
+  const hollow = "fill-card stroke-chart-3";
   const stroke = Math.max(1, r * 0.45);
   switch (glyph) {
     case 0:

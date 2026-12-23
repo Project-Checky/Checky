@@ -33,7 +33,7 @@ interface AdrTimelineProps {
   strip?: boolean;
 }
 
-// A documented decision is a solid navy mark. A derived one is hollow, dashed and amber: a model wrote it.
+// A documented decision is a solid blue mark. A derived one is hollow, dashed and amber: a model wrote it.
 const DOT: Record<Decision["origin"], string> = {
   documented: "bg-chart-1",
   confirmed: "bg-chart-1",

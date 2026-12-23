@@ -87,7 +87,7 @@ export async function ModuleMap({ repo, snapshot, frame, highlight = [], initial
       id: "module",
       header: "Module",
       cell: (row) => (
-        <AppLink href={moduleHref(repo, row.id, label)} className="font-mono text-[13px] text-primary hover:underline">
+        <AppLink href={moduleHref(repo, row.id, label)} className="font-mono text-[13px] link-line">
           {row.id}
         </AppLink>
       ),
@@ -161,7 +161,7 @@ export async function ModuleMap({ repo, snapshot, frame, highlight = [], initial
         ) : null}
         {typeof rate === "number" ? <span>{(rate * 100).toFixed(1)}% of the references inside the repository were resolved</span> : null}
         {manifest?.github && graph.commit ? (
-          <a href={`https://github.com/${manifest.github}/tree/${graph.commit}`} target="_blank" rel="noreferrer" className="font-mono text-primary hover:underline">
+          <a href={`https://github.com/${manifest.github}/tree/${graph.commit}`} target="_blank" rel="noreferrer" className="font-mono link-line">
             commit {graph.commit.slice(0, 8)}
           </a>
         ) : null}

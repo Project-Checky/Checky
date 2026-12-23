@@ -1,5 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" class="calm" fill="none" stroke-linecap="round" stroke-linejoin="round" role="img" aria-labelledby="title">
 <title id="title">Checky, calm</title>
+<style>@media (prefers-color-scheme:dark){[stroke="#22325a"]{stroke:#b7d3e8}}</style>
 <defs>
 <radialGradient id="kb" cx="34%" cy="26%" r="85%"><stop offset="0" stop-color="#e6f6ff"/><stop offset=".42" stop-color="#9ad8f7"/><stop offset="1" stop-color="#549fd6"/></radialGradient>
 <linearGradient id="kao" x1="0" y1="0" x2="0" y2="1"><stop offset=".5" stop-color="#22325a" stop-opacity="0"/><stop offset="1" stop-color="#22325a" stop-opacity=".25"/></linearGradient>

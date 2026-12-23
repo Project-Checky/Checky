@@ -22,38 +22,30 @@ export interface HeroRepo {
   slug: string;
 }
 
-const segment = "flex min-w-0 items-center gap-3.5 px-5 md:px-6";
+const segment = "flex min-w-0 items-center gap-3.5 px-4 md:px-3";
 const segmentIcon = "size-5 shrink-0 text-muted-foreground";
 
-/**
- * Styled like Check24's search form, but it only picks among repositories that are already
- * analysed: the dashboard reads an export and cannot analyse a new URL.
- */
+/** Picks among the repositories that are already analysed: the dashboard reads an export and cannot analyse a new address. */
 export function HeroSearch({ repos, action }: { repos: readonly HeroRepo[]; action: string }) {
   const [chosen, setChosen] = useState(repos[0]?.name ?? "");
   const repo = repos.find((entry) => entry.name === chosen) ?? repos[0];
   if (!repo) return null;
 
   return (
-    <div
-      className={cn(
-        "flex flex-col overflow-hidden rounded-lg border-[3px] border-cta bg-card text-foreground focus-within:ring-3 focus-within:ring-ring/40",
-        "md:h-[66px] md:mx-auto md:max-w-3xl md:flex-row md:items-center md:rounded-full md:p-1",
-      )}
-    >
+    <div className="flex flex-col rounded-lg border-2 border-foreground bg-card text-foreground md:min-h-20 md:flex-row md:items-stretch md:p-2.5">
       <DropdownMenu>
         <DropdownMenuTrigger
           aria-label={`Repository: ${repo.displayName}. Choose another repository`}
           className={cn(
             segment,
-            "h-[68px] shrink-0 text-left transition-colors outline-none hover:bg-surface-hover focus-visible:bg-surface-hover aria-expanded:bg-surface-hover",
-            "md:h-full md:flex-1 md:rounded-full lg:flex-[1.25]",
+            "h-[68px] shrink-0 rounded-md text-left transition-colors outline-none hover:bg-surface-hover focus-visible:ring-3 focus-visible:ring-ring/40 aria-expanded:bg-surface-hover",
+            "md:h-auto md:flex-1",
           )}
         >
           <GitBranchIcon className={segmentIcon} aria-hidden="true" />
           <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-            <span className="truncate font-mono text-base text-muted-foreground">{repo.slug || repo.name}</span>
-            <span className="truncate text-base leading-tight">{repo.displayName}</span>
+            <span className="truncate text-lg leading-tight font-semibold">{repo.displayName}</span>
+            <span className="truncate font-mono text-[13px] text-muted-foreground">{repo.slug || repo.name}</span>
           </span>
           <ChevronDownIcon className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
         </DropdownMenuTrigger>
@@ -72,8 +64,8 @@ export function HeroSearch({ repos, action }: { repos: readonly HeroRepo[]; acti
         </DropdownMenuContent>
       </DropdownMenu>
 
-      <div className="p-3 pt-1 md:p-0">
-        <Button asChild size="lg" className="h-[50px] w-full md:w-auto md:min-w-[180px]">
+      <div className="p-3 pt-0 md:ml-3 md:p-0">
+        <Button asChild size="lg" className="h-12 w-full text-base md:h-full md:w-auto md:px-7">
           <AppLink href={`/${repo.name}`}>{action}</AppLink>
         </Button>
       </div>

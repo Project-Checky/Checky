@@ -62,7 +62,7 @@ function PlaceList({ title, items }: { title: string; items: { key: string; labe
         {items.map((item) => (
           <li key={item.key} className="flex flex-wrap items-baseline justify-between gap-x-3 border-b py-1.5 text-[13px] last:border-0">
             {item.url ? (
-              <a href={item.url} target="_blank" rel="noreferrer" className="font-mono no-underline [overflow-wrap:anywhere] hover:underline">
+              <a href={item.url} target="_blank" rel="noreferrer" className="font-mono link-line [overflow-wrap:anywhere]">
                 {item.label}
               </a>
             ) : (
@@ -90,7 +90,7 @@ export function InCode({ repo, finding, evidence, github, commit, snapshotLabel,
   const fileLink = (file: string, label: string) => {
     const url = fileUrl(github, commit, file);
     return url ? (
-      <a key={file} href={url} target="_blank" rel="noreferrer" className="font-mono text-[13px] no-underline hover:underline" title={file}>
+      <a key={file} href={url} target="_blank" rel="noreferrer" className="font-mono text-[13px] link-line" title={file}>
         {label}
       </a>
     ) : (
@@ -188,7 +188,7 @@ export function InCode({ repo, finding, evidence, github, commit, snapshotLabel,
               <dt className="text-muted-foreground">{finding.modules.length === 1 ? "Module" : "Modules"}</dt>
               <dd className="m-0 flex min-w-0 flex-wrap gap-x-3 gap-y-0.5">
                 {finding.modules.map((name) => (
-                  <AppLink key={name} href={moduleHref(repo, name, snapshotLabel)} className="font-mono text-[13px] no-underline hover:underline">
+                  <AppLink key={name} href={moduleHref(repo, name, snapshotLabel)} className="font-mono text-[13px] link-line">
                     {name}
                   </AppLink>
                 ))}

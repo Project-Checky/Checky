@@ -121,7 +121,7 @@ export function Legend({ entries }: { entries: readonly LegendEntry[] }) {
             {entry.active ? <X aria-hidden="true" className="size-3.5" /> : null}
           </>
         );
-        const base = "inline-flex h-8 items-center gap-2 rounded-full px-2.5";
+        const base = "inline-flex h-8 items-center gap-2 rounded-md px-2.5";
         return (
           <li key={entry.glyph}>
             {entry.href ? (

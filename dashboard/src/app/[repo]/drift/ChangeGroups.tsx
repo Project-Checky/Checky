@@ -52,7 +52,7 @@ export function ChangeGroups({ groups, defaultOpen }: { groups: readonly ChangeG
             {group.summary ? <span className="flex shrink-0 items-center gap-3 text-[13px] font-normal">{group.summary}</span> : null}
           </AccordionTrigger>
           {/* forceMount keeps closed tables in the server HTML; the item hides them, since Radix only marks them with data-state. */}
-          <AccordionContent forceMount className="flex flex-col pb-3 [&_a]:no-underline [&_a:hover]:underline">
+          <AccordionContent forceMount className="flex flex-col pb-3">
             {group.content}
           </AccordionContent>
         </AccordionItem>

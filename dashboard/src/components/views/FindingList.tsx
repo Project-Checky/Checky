@@ -182,7 +182,7 @@ function Row({ repo, finding, showFiles, snapshot, triaged }: { repo: string; fi
         ) : null}
       </div>
 
-      {/* On a phone the score sits right aligned under the text, like the price on a Check24 card. */}
+      {/* On a phone the score sits right aligned under the text. */}
       <div className="col-span-2 flex justify-end md:col-span-1 md:col-start-3 md:row-start-1">
         {finding.notAnalysed || finding.score === null ? (
           <span className="text-sm text-faint">no score</span>

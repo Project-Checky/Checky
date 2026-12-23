@@ -13,10 +13,10 @@ import { FOOTNOTE } from "./parts";
 
 const TITLE = "What the merged changes were";
 
-// A small ordered set of the chart tokens, no blue: navy first, then amber, then green; "other" stays quiet grey.
+// A small ordered set of the chart tokens, the data blue first, then ink, then the pale blue; "other" stays quiet grey.
 // Spelled out so Tailwind sees every class.
-const FILLS = ["fill-chart-1", "fill-chart-1/55", "fill-chart-1/25", "fill-chart-3", "fill-chart-3/50", "fill-chart-4/60"] as const;
-const SWATCHES = ["bg-chart-1", "bg-chart-1/55", "bg-chart-1/25", "bg-chart-3", "bg-chart-3/50", "bg-chart-4/60"] as const;
+const FILLS = ["fill-chart-1", "fill-chart-1/55", "fill-chart-1/25", "fill-chart-3", "fill-chart-3/50", "fill-chart-2"] as const;
+const SWATCHES = ["bg-chart-1", "bg-chart-1/55", "bg-chart-1/25", "bg-chart-3", "bg-chart-3/50", "bg-chart-2"] as const;
 const OTHER_FILL = "fill-chart-5/35";
 const OTHER_SWATCH = "bg-chart-5/35";
 

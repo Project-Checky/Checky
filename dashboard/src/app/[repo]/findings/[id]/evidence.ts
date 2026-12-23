@@ -52,7 +52,12 @@ const NO_CODE = /^\s*($|\/\*|\*|\/\/|#(\s|$)|<!--|-->)/;
  */
 export function isHollow(note: Note): boolean {
   const body = text(note.payload.text);
-  return body.replace(/\n$/, "").split("\n").every((line) => NO_CODE.test(line));
+  return !body.replace(/\n$/, "").split("\n").some(isCode);
+}
+
+/** True for a line that is more than a blank or a comment. */
+export function isCode(line: string): boolean {
+  return !NO_CODE.test(line);
 }
 
 export function hasPlaces(finding: Finding, evidence: CodeEvidence): boolean {

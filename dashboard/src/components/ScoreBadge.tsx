@@ -10,8 +10,7 @@ interface ScoreBadgeProps {
 
 /**
  * The score of a finding as the key figure of a result card: a grey prefix, the number, and the band word
- * from src/lib/scoreBand under it. Check24 puts a square rating badge next to the title as well, but that
- * square would repeat this same number, so the word stands here instead.
+ * from src/lib/scoreBand under it.
  */
 export function ScoreBadge({ score, align = "end", className }: ScoreBadgeProps) {
   const band = scoreBand(score);
@@ -19,46 +18,42 @@ export function ScoreBadge({ score, align = "end", className }: ScoreBadgeProps)
     <span className={cn("inline-flex shrink-0 flex-col", align === "end" ? "items-end text-right" : "items-start", className)}>
       <span className="inline-flex items-baseline gap-1.5 whitespace-nowrap">
         <span className="text-sm text-muted-foreground">Score</span>
-        <span className="text-[28px] leading-none font-normal text-foreground tabular-nums">{formatScore(score)}</span>
+        <span className="text-[28px] leading-none font-semibold text-foreground tabular-nums">{formatScore(score)}</span>
       </span>
-      {band ? <span className="mt-1 text-base leading-tight font-semibold whitespace-nowrap text-chart-1">{band.label}</span> : null}
+      {band ? <span className="mt-1 text-[13px] leading-tight whitespace-nowrap text-muted-foreground">{band.label}</span> : null}
     </span>
   );
 }
 
-/**
- * The score as a rating card ("Checky Score"), for the head of a finding page and the finding cards: the name, the number large, and the band word
- * in a dark band at the foot, like the rating squares on comparison sites. Lists keep ScoreBadge.
- */
+/** The score without its prefix, for the head of a finding page and the finding rows: the number large, the band word under it. */
 export function ScoreCard({ score, size = "md", className }: { score: number; size?: "sm" | "md"; className?: string }) {
   const band = scoreBand(score);
-  const sm = size === "sm";
   return (
     <span
-      className={cn("flex shrink-0 flex-col overflow-hidden rounded-lg border-2 border-foreground bg-card text-center text-foreground", sm ? "w-20" : "w-28", className)}
+      className={cn("flex shrink-0 flex-col items-end text-right text-foreground", className)}
       role="img"
       aria-label={`Checky Score ${formatScore(score)}${band ? `, ${band.label}` : ""}`}
     >
-      <span className={cn("leading-none font-semibold", sm ? "pt-1 text-[11px]" : "pt-1.5 text-[13px]")}>Checky</span>
-      <span className={cn("leading-tight", sm ? "text-[11px]" : "text-sm")}>Score</span>
-      <span className={cn("py-1 leading-none font-bold tabular-nums", sm ? "text-2xl" : "text-[34px]")}>{formatScore(score)}</span>
-      {band ? <span className={cn("bg-foreground font-semibold whitespace-nowrap text-background", sm ? "py-0.5 text-[11px]" : "py-1 text-sm")}>{band.label}</span> : null}
+      <span className={cn("leading-none font-semibold tabular-nums", size === "sm" ? "text-[28px]" : "text-[40px]")}>{formatScore(score)}</span>
+      {band ? <span className="mt-1 text-[13px] leading-tight whitespace-nowrap text-muted-foreground">{band.label}</span> : null}
     </span>
   );
 }
 
 interface RankNumeralProps {
   rank: number | string;
-  size?: "sm" | "md";
+  size?: "sm" | "md" | "lg";
   className?: string;
 }
 
-/** The position of a finding in the ranking, in the navy data colour. */
+const RANK = { sm: "min-w-7 text-xl", md: "min-w-9 text-[28px] sm:text-[34px]", lg: "-mt-1 min-w-9 text-[40px] sm:-mt-2.5 sm:text-[60px]" } as const;
+
+/** The position of a finding in the ranking. Large, because the list is sorted by it. */
 export function RankNumeral({ rank, size = "md", className }: RankNumeralProps) {
   return (
     <span
       aria-label={`Rank ${rank}`}
-      className={cn("shrink-0 text-right font-bold text-chart-1 tabular-nums", size === "md" ? "min-w-9 text-[28px] leading-none" : "min-w-7 text-xl leading-none", className)}
+      className={cn("shrink-0 leading-none font-semibold text-foreground tabular-nums", RANK[size], className)}
     >
       {rank}
     </span>

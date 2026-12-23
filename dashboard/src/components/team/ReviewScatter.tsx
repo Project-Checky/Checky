@@ -43,7 +43,7 @@ function Scatter({ facts }: { facts: ReviewFacts }) {
   const yTop = commentScale(yTicks.at(-1) ?? 1) || 1;
   const x = (lines: number) => MARGIN.left + (lineScale(lines) / xTop) * PLOT.width;
   const y = (comments: number) => MARGIN.top + PLOT.height - (commentScale(comments) / yTop) * PLOT.height;
-  // The thin ones on top, so the warning dots are never hidden under the navy ones.
+  // The thin ones on top, so the warning dots are never hidden under the blue ones.
   const ordered = [...points.filter((point) => !point.thin), ...points.filter((point) => point.thin)];
 
   return (
