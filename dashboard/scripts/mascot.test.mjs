@@ -4,7 +4,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
-import { COLORS, DRAWINGS, SMALL_FACES, files } from "./build-checky.mjs";
+import { COLORS, DRAWINGS, SMALL_FACES, edgeOf, files } from "./build-checky.mjs";
 
 const { MASCOT_MOODS, MASCOT_VARIANTS, mascotSrc } = await import("../src/lib/mascot.ts");
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
@@ -33,14 +33,18 @@ const contrast = (a, b) => {
   return (light + 0.05) / (dark + 0.05);
 };
 
-test("his face reads on his body, and his outline on the page, in both themes", () => {
+test("his face reads on his body, and his outline has a light edge on a dark page", () => {
   for (const ground of ["body", "shade", "limb"]) assert.ok(contrast(COLORS.ink, COLORS[ground]) >= 4.5, `ink on ${ground}`);
   assert.ok(contrast(COLORS.ink, "#ffffff") >= 4.5);
-  assert.ok(contrast(COLORS.outlineOnDark, "#14181d") >= 4.5);
+  // The page and the band of the dark theme (globals.css).
+  for (const page of ["#151d24", "#243b49"]) for (const line of [COLORS.edge, COLORS.smallOutlineOnDark]) assert.ok(contrast(line, page) >= 4.5, `${line} on ${page}`);
+  assert.ok(contrast(COLORS.edge, COLORS.ink) >= 4.5);
   for (const [path, svg] of Object.entries(FILES)) {
     if (!path.includes("/a/")) continue;
-    // Only the outline may turn light. A face that did would vanish on the body.
-    assert.deepEqual(svg.match(/@media \(prefers-color-scheme:dark\)\{[^}]*\}/g), [`@media (prefers-color-scheme:dark){.ol{stroke:${COLORS.outlineOnDark}}`], path);
+    // No line of a figure changes its colour: only the edge comes in behind it. The heads swap their outline.
+    const rule = path.includes("/small/") ? `.ol{stroke:${COLORS.smallOutlineOnDark}}` : ".edge{display:inline}";
+    assert.deepEqual(svg.match(/@media \(prefers-color-scheme:dark\)\{[^}]*\}/g), [`@media (prefers-color-scheme:dark){${rule}`], path);
+    if (!path.includes("/small/")) assert.equal(svg.split('class="edge"').length, 2, `${path}: one edge`);
   }
   for (const [mood, svg] of Object.entries(DRAWINGS)) {
     const face = svg.slice(svg.indexOf('<g class="fc"'));
@@ -127,7 +131,7 @@ function bounds(svg) {
 
 test("nothing of a drawing is cut off at the edge of its square", () => {
   for (const [mood, svg] of Object.entries(DRAWINGS)) {
-    const box = bounds(svg);
+    const box = bounds(svg + edgeOf(svg));
     assert.ok(box.left >= 0 && box.top >= 0 && box.right <= 120 && box.bottom <= 120, `${mood}: ${JSON.stringify(box)}`);
   }
 });

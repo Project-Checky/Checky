@@ -18,8 +18,10 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 /** His colours. No gradients: they blur at the sizes the lists show him in. */
 export const COLORS = {
   ink: "#17222c",
-  /** The outline on a dark page. His face stays ink, because it is drawn on his blue body. */
-  outlineOnDark: "#b7d3e8",
+  /** The thin line around his ink outline on a dark page. */
+  edge: "#e4f1f8",
+  /** The outline of the small heads on a dark page, where two lines do not fit. */
+  smallOutlineOnDark: "#b7d3e8",
   body: "#9ad8f7",
   shade: "#74bde8",
   limb: "#8accf2",
@@ -37,7 +39,7 @@ const C = COLORS;
 const O = C.ink;
 /** A line of the face, or of anything else drawn on his body. */
 const S = (w, c) => `stroke="${c || O}" stroke-width="${w}"`;
-/** A line with the page behind it. It turns light on a dark page. */
+/** An outline: a line with the page behind it. On a dark page it gets the light edge. */
 const SO = (w) => `class="ol" ${S(w)}`;
 
 // Parts of the figure.
@@ -118,8 +120,8 @@ export const DRAWINGS = {
     `<g class="bk fb"><g class="look">${eye(46, 78, 6.5)}</g></g><g class="bk fb"><g class="look">${eye(74, 78, 6.5)}</g></g>` +
     `<path d="M49 92q5-2 10 0" ${S(3)}/>${blush(89, 34, 86, 0.9)}<g class="chin" style="transform-origin:95px 80px">${limb(79, 92, 60, 10, S)}</g></g>` +
     `<g class="trail"><circle cx="90" cy="32" r="1.8" fill="#fff" ${SO(1.8)}/><circle cx="95" cy="24" r="2.8" fill="#fff" ${SO(2)}/></g>` +
-    `<rect x="92" y="3" width="26" height="15" rx="7.5" fill="${C.white}" ${SO(2.4)}/>` +
-    `<circle class="dot" cx="99" cy="10.5" r="2" fill="${O}"/><circle class="dot d2" cx="105" cy="10.5" r="2" fill="${O}"/><circle class="dot d3" cx="111" cy="10.5" r="2" fill="${O}"/>`,
+    `<rect x="91" y="3.5" width="26" height="15" rx="7.5" fill="${C.white}" ${SO(2.4)}/>` +
+    `<circle class="dot" cx="98" cy="11" r="2" fill="${O}"/><circle class="dot d2" cx="104" cy="11" r="2" fill="${O}"/><circle class="dot d3" cx="110" cy="11" r="2" fill="${O}"/>`,
   confused:
     shadow + feet + arm("aL", [18, 66, -38, 24, 70]) + arm("aR", [102, 66, 38, 96, 70]) +
     `<g class="hd">${hair}${body}<path d="M38.5 66q5-5 11-2" ${S(3)}/><path d="M69 71l10 1" ${S(3)}/>` +
@@ -130,7 +132,7 @@ export const DRAWINGS = {
     shadow + feet + arm("aL", [22, 82, 8, 25, 72]) + arm("aR", [98, 82, -8, 95, 72]) +
     `<g class="hd"><g style="transform:rotate(30deg);transform-origin:60px 41px">${hair}</g>${body}<path d="M39 79q7 5 14 0M67 79q7 5 14 0" ${S(3.5)}/>` +
     `<ellipse class="mo fb" cx="60" cy="92" rx="2.6" ry="3.2" fill="${O}"/>${blush(88, 34, 86, 0.9)}</g>` +
-    zed(89, 35, 0.9, "z1") + zed(96, 25, 1.1, "z2") + zed(104, 14, 1.3, "z3"),
+    zed(89, 35, 0.9, "z1") + zed(96, 26, 1.1, "z2") + zed(104, 17, 1.3, "z3"),
   oops:
     shadow + feet +
     `<g class="hd"><g class="scr" style="transform-origin:28px 66px">${limb(24, 46, 18, 11)}</g>${hair}${body}` +
@@ -155,10 +157,10 @@ export const DRAWINGS = {
     `<g class="dash"><path d="M100 36l-3-4M107.5 33v-6M115 36l2.5-4" ${S(3.5, C.sky)}/></g>`,
   marking:
     shadow + feet + arm("aL", [21, 78, 12, 25, 70]) +
-    `<path class="ink" pathLength="100" d="M89 113q8-2.5 16.5-2" stroke="${C.pen}" stroke-width="3.6"/>` +
+    `<path class="ink" pathLength="100" d="M87.5 113q8-2.5 16.5-2" stroke="${C.pen}" stroke-width="3.6"/>` +
     `<g class="hd">${hair}${body}<g class="fc"><path d="M69 66q6-4 12-1" ${S(3)}/><g class="bk fb">${eye(49, 80, 6.5)}</g><g class="bk fb">${eye(77, 80, 6.5)}</g>` +
     `<path d="M57 90q6 5.5 12 0" ${S(3)}/>${blush(89, 37, 88, 0.9)}</g></g>` +
-    `<g class="pen">${pen(105.5, 110)}${limb(101.5, 88, -48)}</g>`,
+    `<g class="pen">${pen(104, 110)}${limb(100.5, 88, -48)}</g>`,
 };
 
 /*
@@ -278,7 +280,7 @@ const KEYFRAMES = {
   aMO: "0%,54%{opacity:1}57%,84%{opacity:0}88%,100%{opacity:1}",
   aMS: "0%,54%{opacity:0}57%,84%{opacity:1}88%,100%{opacity:0}",
   aPuff: "0%,60%{opacity:0;transform:scale(.3)}66%{opacity:1;transform:translate(4px,2px) scale(.8)}86%{opacity:0;transform:translate(18px,8px) scale(1.2)}100%{opacity:0}",
-  aPop: "0%{transform:scale(0);opacity:0}4%{transform:scale(1.22);opacity:1}9%{transform:scale(1)}15%,19%{transform:rotate(-6deg)}17%,21%{transform:rotate(6deg)}26%,44%{transform:none;opacity:1}54%,100%{transform:scale(.5);opacity:0}",
+  aPop: "0%{transform:scale(0);opacity:0}4%{transform:scale(1.1);opacity:1}9%{transform:scale(1)}15%,19%{transform:rotate(-6deg)}17%,21%{transform:rotate(6deg)}26%,44%{transform:none;opacity:1}54%,100%{transform:scale(.5);opacity:0}",
   hJump: "0%{transform:none}10%{transform:scale(1.07,.9)}18%{transform:translateY(-12px) scale(.96,1.06)}34%{transform:translateY(-14px)}50%{transform:translateY(0) scale(1.08,.9)}58%{transform:scale(.97,1.04)}64%,100%{transform:none}",
   hHair: "0%{transform:none}10%{transform:scaleY(.8)}18%{transform:scaleY(.75) rotate(10deg)}30%{transform:scaleY(1.1) rotate(-6deg)}50%{transform:scaleY(1.25) rotate(4deg)}56%{transform:scaleY(.8) rotate(-8deg)}64%{transform:scaleY(1.08) rotate(5deg)}72%{transform:rotate(-3deg)}80%,100%{transform:none}",
   hSh: "0%{transform:none}10%{transform:scale(1.08)}18%{transform:scale(.7);opacity:.55}34%{transform:scale(.6);opacity:.45}50%{transform:scale(1.1);opacity:1}64%,100%{transform:none}",
@@ -347,18 +349,45 @@ function style(mood) {
 }
 
 /*
-  His outline is dark ink and would vanish on a dark page. An SVG in an <img> resolves prefers-color-scheme
-  from the color-scheme of the element that shows it, and the .dark class sets that one, so the file follows
-  the theme of the dashboard without a second set of drawings.
+  His outline is dark ink and would vanish on a dark page, so there it gets a thin light edge. An SVG in an <img>
+  resolves prefers-color-scheme from the color-scheme of the element that shows it, and the .dark class sets that
+  one, so the file follows the theme of the dashboard without a second set of drawings.
 */
-const DARK_OUTLINE = `<style>@media (prefers-color-scheme:dark){.ol{stroke:${C.outlineOnDark}}}</style>`;
+const DARK_EDGE = "<style>.edge{display:none}@media (prefers-color-scheme:dark){.edge{display:inline}}</style>";
+const DARK_OUTLINE = `<style>@media (prefers-color-scheme:dark){.ol{stroke:${C.smallOutlineOnDark}}}</style>`;
+const EDGE_WIDTH = 1.6;
 
-const open = (viewBox, mood) =>
+/**
+ * The outlines of a drawing once more, wider and light, to stand behind it. The groups keep their classes, so
+ * the edge moves with the part it belongs to. On a light page it is not displayed and costs nothing.
+ */
+export function edgeOf(drawing) {
+  let out = drawing.replace(/<(?!\/?g\b)[^>]*>/g, (tag) => {
+    if (!tag.includes('class="ol"')) return "";
+    const scale = Number(tag.match(/scale\(([\d.]+)\)/)?.[1] ?? 1);
+    return tag
+      .replace('class="ol" ', "")
+      .replace(/ (?:fill|stroke)="[^"]*"/g, "")
+      .replace(/stroke-width="([\d.]+)"/, (_, width) => `stroke-width="${Number((Number(width) + (2 * EDGE_WIDTH) / scale).toFixed(2))}"`);
+  });
+  for (let before = ""; before !== out; ) {
+    before = out;
+    out = out.replace(/<g[^>]*><\/g>/g, "");
+  }
+  return `<g class="edge" stroke="${C.edge}">${out}</g>`;
+}
+
+const open = (viewBox, mood, dark) =>
   `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox}" class="${mood}" fill="none" stroke-linecap="round" stroke-linejoin="round" role="img" aria-labelledby="title">\n` +
-  `<title id="title">Checky, ${mood}</title>\n${DARK_OUTLINE}\n`;
+  `<title id="title">Checky, ${mood}</title>\n${dark}\n`;
 
-const figureSvg = (mood, animated) => open("0 0 120 120", mood) + (animated ? style(mood) + "\n" : "") + DRAWINGS[mood] + "\n</svg>\n";
-const smallSvg = (mood) => open("-1.5 0 27 27", mood) + headShape(2.2, C.body, SO) + "\n" + SMALL_FACES[mood] + "\n</svg>\n";
+// Every drawing starts with the shadow, which stays under the edge.
+const figureSvg = (mood, animated) =>
+  open("0 0 120 120", mood, DARK_EDGE) +
+  (animated ? style(mood) + "\n" : "") +
+  DRAWINGS[mood].replace(shadow, shadow + edgeOf(DRAWINGS[mood])).replaceAll('class="ol" ', "") +
+  "\n</svg>\n";
+const smallSvg = (mood) => open("-1.5 0 27 27", mood, DARK_OUTLINE) + headShape(2.2, C.body, SO) + "\n" + SMALL_FACES[mood] + "\n</svg>\n";
 
 /** "Checky" in Instrument Sans SemiBold, as outlines, so the logo needs no font. */
 const WORDMARK =

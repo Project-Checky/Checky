@@ -218,7 +218,7 @@ Rules for a new drawing (ADR 0357):
 - One curl, rolled to the right. A block with round corners, wider than high. Eyes in the lower half, wide apart.
 - Short round arms and two feet. No neck, no clothes, no nose. The only things he holds are the pen and what a mood needs.
 - Flat colours from `COLORS` in `dashboard/scripts/build-checky.mjs`: two blues for the body, ink for every line. No gradient.
-- On a dark page only his outline turns light. His face stays ink, because it is drawn on his body.
+- His outline is ink in both themes. On a dark page a thin light edge goes around it. Only the small head swaps its outline.
 - From 33px on he is the whole figure. Up to 32px he is the head of the logo with the face of the mood, never below 16px.
 - He is not stretched, recoloured, or turned upside down. He may be mirrored, so he faces where he goes.
 - A drawing shows a mood by its eyes, its mouth and its arms first. A sign beside him ("!", "?", "z") only adds to it.
