@@ -3,6 +3,7 @@
 import { MARK_BOARD, greetingMoment, pickLine, type LineFacts, type LineMoment } from "@/lib/checkyLines";
 import type { CheckyInfo } from "@/lib/checkyTypes";
 import { DEFAULT_MASCOT_VARIANT, MASCOT_MOODS, mascotSrc, restingMood, type MascotMood } from "@/lib/mascot";
+import { MASCOT_BOX } from "@/lib/mascotBox";
 import type { BubbleScene, CheckyApi, CheckyPage, CheckySpot, SayOptions, SpotOptions } from "./types";
 
 /** Below this window width he does not walk, and the corner seat is smaller. */
@@ -355,8 +356,7 @@ export function createStage() {
 
   /**
    * His seat next to the logo. His body is 20 % taller than the letters and centred on them, so it reaches
-   * 10 % above and below. The drawing fills 76 % of its square in height, 78 % in width, and its middle
-   * lies at 58 % of the height (measured on the drawings in public/checky/a/still).
+   * 10 % above and below. MASCOT_BOX says where the figure stands in its square.
    */
   function seatBox(): Box | null {
     if (!seat || !shown(seat)) return null;
@@ -366,8 +366,8 @@ export function createStage() {
       if (box.width === 0) return null;
       return { x: box.left, y: box.top + box.height / 2 - box.width / 2, size: box.width };
     }
-    const edge = Math.round((logo.height * 1.2) / 0.76);
-    return { x: box.left - edge * 0.11, y: logo.top + logo.height / 2 - edge * 0.58, size: edge };
+    const edge = Math.round((logo.height * 1.2) / MASCOT_BOX.height);
+    return { x: box.left - edge * MASCOT_BOX.left, y: logo.top + logo.height / 2 - edge * MASCOT_BOX.middle, size: edge };
   }
 
   /** His home on this page: the place of the page when it has one, else his seat next to the logo. */
@@ -499,7 +499,10 @@ export function createStage() {
       if (old.hasAttribute("src")) old.setAttribute("data-under", "");
       window.setTimeout(() => {
         back.style.transition = "";
-        if (parts && parts.images[front] !== old) old.removeAttribute("data-under");
+        if (!parts || parts.images[front] === old) return;
+        old.removeAttribute("data-under");
+        // A hidden drawing keeps looping, so drop it, unless the next one is already loading in this layer.
+        if (mine === loads) old.removeAttribute("src");
       }, 180);
       if (ready) return;
       ready = true;
@@ -536,7 +539,7 @@ export function createStage() {
       cycle = played !== own && rest(own, true) !== own;
       mood = cycle ? own : rest(own, true);
     }
-    show(mascotSrc(DEFAULT_MASCOT_VARIANT, mood, reduced()));
+    show(mascotSrc(DEFAULT_MASCOT_VARIANT, mood, reduced() ? "still" : "moving"));
     if (!cycle) {
       window.clearTimeout(cycleTimer);
       cycleOf = "";

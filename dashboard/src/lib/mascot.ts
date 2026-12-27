@@ -1,5 +1,5 @@
 // Checky, the mascot. The drawings are SVG files in public/checky/<variant>/<mood>.svg, written by
-// scripts/build-checky.mjs. Each animated file has a still copy in public/checky/<variant>/still/.
+// scripts/build-checky.mjs. Each animated file has a still copy in still/ and a head for small sizes in small/.
 
 export const MASCOT_VARIANTS = ["a"] as const;
 export type MascotVariant = (typeof MASCOT_VARIANTS)[number];
@@ -9,7 +9,7 @@ export const BRIEFING_MOODS = ["calm", "attentive", "alarmed", "happy"] as const
 export type BriefingMood = (typeof BRIEFING_MOODS)[number];
 
 /** The moods for the state of a page. Only the frontend picks these. */
-export const PAGE_MOODS = ["thinking", "confused", "sleepy", "oops", "walk", "shy", "waving"] as const;
+export const PAGE_MOODS = ["thinking", "confused", "sleepy", "oops", "walk", "shy", "waving", "marking"] as const;
 export type PageMood = (typeof PAGE_MOODS)[number];
 
 export const MASCOT_MOODS = [...BRIEFING_MOODS, ...PAGE_MOODS] as const;
@@ -23,7 +23,7 @@ export const MASCOT_VARIANT_NAME: Record<MascotVariant, string> = {
 };
 
 export const MASCOT_VARIANT_IDEA: Record<MascotVariant, string> = {
-  a: "A soft, glossy pastel-blue block with a curl of hair.",
+  a: "A soft pastel-blue block with a curl of hair, in flat colours.",
 };
 
 export const MASCOT_MOOD_MEANING: Record<MascotMood, string> = {
@@ -38,25 +38,31 @@ export const MASCOT_MOOD_MEANING: Record<MascotMood, string> = {
   walk: "Checky walks around the login page.",
   shy: "Checky covers its eyes while a password is typed.",
   waving: "Checky greets you on the home page.",
+  marking: "Checky marked something on this page with his pen.",
 };
 
 export function isBriefingMood(value: unknown): value is BriefingMood {
   return (BRIEFING_MOODS as readonly unknown[]).includes(value);
 }
 
-const RESTING: Partial<Record<MascotMood, MascotMood>> = { happy: "calm", alarmed: "attentive", waving: "calm", oops: "confused" };
+const RESTING: Partial<Record<MascotMood, MascotMood>> = { happy: "calm", alarmed: "attentive", waving: "calm", oops: "confused", marking: "calm" };
 
 /**
- * The drawing Checky rests in after one cycle of a mood (docs/adr/0306): a jump, a fright, a wave and a
- * failure do not loop forever; every other drawing loops as it is. A sleepy place (no data yet) rests
- * calm, so he looks asleep only when he sleeps.
+ * The drawing Checky rests in after one cycle of a mood (docs/adr/0306): a jump, a fright, a wave, a
+ * stroke of his pen and a failure do not loop forever; every other drawing loops as it is. A sleepy place
+ * (no data yet) rests calm, so he looks asleep only when he sleeps.
  */
 export function restingMood(mood: MascotMood, ofPlace = false): MascotMood {
   if (ofPlace && mood === "sleepy") return "calm";
   return RESTING[mood] ?? mood;
 }
 
-/** The animated drawing, or with `still` the drawing without motion. */
-export function mascotSrc(variant: MascotVariant, mood: MascotMood, still = false): string {
-  return `/checky/${variant}/${still ? "still/" : ""}${mood}.svg`;
+/** "moving": the drawing with its motion. "still": the same without. "small": his head alone, without motion. */
+export type MascotForm = "moving" | "still" | "small";
+
+/** Up to this edge length in pixels only his head is shown. The whole figure is unreadable there. */
+export const SMALL_MAX = 32;
+
+export function mascotSrc(variant: MascotVariant, mood: MascotMood, form: MascotForm = "moving"): string {
+  return `/checky/${variant}/${form === "moving" ? "" : `${form}/`}${mood}.svg`;
 }

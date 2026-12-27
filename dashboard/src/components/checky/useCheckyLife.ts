@@ -30,6 +30,9 @@ const ACT_MAX_MS = 7_000;
 const STROLL_FROM_PX = 60;
 const STROLL_TO_PX = 120;
 
+/** The pen of components/Mark.tsx: something on this page is marked. */
+const hasMark = () => document.querySelector(".mark-line, .mark-ring") !== null;
+
 const between = (min: number, max: number) => min + Math.random() * (max - min);
 
 interface LifeState {
@@ -180,17 +183,18 @@ export function useCheckyLife(api: CheckyApi, page: CheckyPage): CheckyLife {
       const place = api.placeMood();
       const resting = restingMood(place ?? "calm", true);
       const happy = Math.random() < (place === "happy" ? 0.4 : 0.2);
-      const glance = happy ? "happy" : resting === "attentive" ? "calm" : "attentive";
+      const marking = !happy && hasMark() && Math.random() < 0.3;
+      const glance = happy ? "happy" : marking ? "marking" : resting === "attentive" ? "calm" : "attentive";
       // A phone gets the looks only: no hop or sway in the narrow bar (api.effect does nothing there).
       // A short motion of the body comes with a look or a turn, so each action lasts a moment.
       const pick = where === "small" ? Math.random() * 0.6 : Math.random();
-      if (pick < 0.42) api.look(glance, { flip: Math.random() < 0.5, ms: between(2_200, 3_600) });
+      if (pick < 0.42) api.look(glance, { flip: Math.random() < 0.5, ms: marking ? CYCLE_MS : between(2_200, 3_600) });
       else if (pick < 0.6) {
         api.look(null, { flip: "other" });
         api.effect("sway");
       } else if (pick < 0.82) {
         api.effect("sway");
-        api.look(glance, { ms: 1_800 });
+        api.look(glance, { ms: marking ? CYCLE_MS : 1_800 });
       } else {
         api.effect(Math.random() < 0.6 ? "hop" : "squash");
         api.look(null, { flip: "other" });
@@ -221,6 +225,8 @@ export function useCheckyLife(api: CheckyApi, page: CheckyPage): CheckyLife {
         // The greeting, or the line of his own lead, has the word here.
         if (first || led) {
           hush();
+          // He led to this page, so he marks what he led to.
+          if (led && api.placeMood() === null && hasMark()) flash("marking");
           return;
         }
 
@@ -231,6 +237,9 @@ export function useCheckyLife(api: CheckyApi, page: CheckyPage): CheckyLife {
         } else if (mood === "alarmed") {
           s.rest = "attentive";
           flash("alarmed");
+        } else if (mood !== "waving" && hasMark()) {
+          // The mark on the page is drawn at the same moment, so it looks like he draws it.
+          flash("marking");
         }
         // The only line he says unasked on a page: a few words before the fact line at his place.
         if (view !== "briefing" || !isBriefingMood(mood) || api.bubbleOpen()) return;
