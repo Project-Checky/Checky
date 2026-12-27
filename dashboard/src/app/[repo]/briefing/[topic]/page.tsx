@@ -160,23 +160,24 @@ export default async function BriefingTopicPage(props: PageProps<"/[repo]/briefi
     const counted = look.files > 300 ? "Production code, counted in the first 300 files of the commit" : "Production code";
     const explainText = [look.title, look.why, ...figures.map((figure) => `${figure.label}: ${String(figure.value)}${figure.hint ? ` (${String(figure.hint)})` : ""}`), ...signs.map(({ candidate, entry }) => `${candidate.title}: ${entry.detail}`)].join("\n");
     const explainSources = cleanRefs([`${facts.note.id}#${look.ref}`, detail?.notes.change, detail?.notes.review, detail?.notes.pull, ...(detail?.decisions.map((decision) => decision.id) ?? [])].filter(Boolean));
+    const boxSources = explainSources.join(" ");
     return (
       <PageStack>
         <PageHeader breadcrumb={back} title={`${look.number} · ${look.title}`} description={look.why} />
         <CheckyExplains repo={repo} title={`Pull request ${look.number}: ${look.title}`} text={explainText} sources={explainSources} initial={look.why} mood="alarmed" />
-        {figures.length > 1 ? <Tiles items={figures} /> : null}
+        {figures.length > 1 ? <Tiles items={figures} data-checky-box="" data-checky-title="Measured for this change" data-checky-sources={boxSources} /> : null}
         <PageGrid>
           <div className="col-span-12 flex min-w-0 flex-col gap-4 lg:col-span-8 lg:gap-5">
-            <Panel title="Reach of the change">
+            <Panel data-checky-sources={boxSources} title="Reach of the change">
               <LookFirstFacts look={look} />
             </Panel>
             {modules.length > 0 ? (
-              <Panel title="Added lines per module" description={modules.length > 10 ? `${counted} · the 10 largest of ${modules.length} modules` : counted}>
+              <Panel data-checky-sources={boxSources} title="Added lines per module" description={modules.length > 10 ? `${counted} · the 10 largest of ${modules.length} modules` : counted}>
                 <Bars rows={modules.slice(0, 10).map(([name, value]) => ({ name, value }))} max={modules[0]![1]} unit="lines" />
               </Panel>
             ) : null}
             {files.length > 0 ? (
-              <Panel title="Files with the most added lines" description={files.length > 8 ? `${counted} · the 8 largest of ${formatCount(files.length)} files` : counted}>
+              <Panel data-checky-sources={boxSources} title="Files with the most added lines" description={files.length > 8 ? `${counted} · the 8 largest of ${formatCount(files.length)} files` : counted}>
                 <Bars
                   rows={files.slice(0, 8).map(([path, value]) => ({ name: fileName(path), value, href: code && detail?.mergeCommit ? `${code}/blob/${detail.mergeCommit}/${path}` : undefined }))}
                   max={files[0]![1]}
@@ -184,7 +185,7 @@ export default async function BriefingTopicPage(props: PageProps<"/[repo]/briefi
                 />
               </Panel>
             ) : null}
-            <Panel title="Warning signs" description={`${signs.length} warning sign${signs.length === 1 ? "" : "s"} name this change`}>
+            <Panel data-checky-sources={boxSources} title="Warning signs" description={`${signs.length} warning sign${signs.length === 1 ? "" : "s"} name this change`}>
               <ul className="m-0 flex list-none flex-col divide-y divide-border p-0">
                 {signs.map(({ candidate, entry }) => (
                   <li key={candidate.type} className="flex flex-wrap items-baseline justify-between gap-x-5 gap-y-1 py-2.5 first:pt-0 last:pb-0">
@@ -202,12 +203,12 @@ export default async function BriefingTopicPage(props: PageProps<"/[repo]/briefi
           </div>
           <div className="col-span-12 flex min-w-0 flex-col gap-4 lg:col-span-4 lg:gap-5">
             {detail?.description ? (
-              <Panel title="Description of the pull request">
+              <Panel data-checky-sources={boxSources} title="Description of the pull request">
                 <p className="text-[13px] leading-relaxed [overflow-wrap:anywhere]">{lead(detail.description, 620)}</p>
               </Panel>
             ) : null}
             {detail && detail.decisions.length > 0 ? (
-              <Panel title={detail.decisions.length === 1 ? "Decision read out of this change" : "Decisions read out of this change"}>
+              <Panel data-checky-sources={boxSources} title={detail.decisions.length === 1 ? "Decision read out of this change" : "Decisions read out of this change"}>
                 <ul className="m-0 flex list-none flex-col gap-4 p-0">
                   {detail.decisions.map((decision) => (
                     <li key={decision.id} className="flex flex-col items-start gap-1.5">
@@ -282,6 +283,7 @@ export default async function BriefingTopicPage(props: PageProps<"/[repo]/briefi
   ];
   const explainText = [topic.statement, topic.why, measured.title, usualText(measured.usual), ...stated, ...items.slice(0, 8).map((entry) => `${entry.title}: ${entry.detail}`)].filter(Boolean).join("\n");
   const explainSources = cleanRefs([`${facts.note.id}#${measured.type}`, briefing ? `${briefing.note.id}#${measured.type}` : "", ...items.map((entry) => entry.note ?? "").filter((id) => id && known.has(id)).slice(0, 6)].filter(Boolean));
+  const boxSources = explainSources.join(" ");
 
   return (
     <PageStack>
@@ -294,14 +296,14 @@ export default async function BriefingTopicPage(props: PageProps<"/[repo]/briefi
         initial={[topic.statement, topic.why].filter(Boolean).join(" ")}
         mood={topic.good ? "happy" : measured.direction === "worse" ? "alarmed" : "attentive"}
       />
-      <Tiles items={figures} />
+      <Tiles items={figures} data-checky-box="" data-checky-title="Measured for this topic" data-checky-sources={boxSources} />
       <PageGrid>
         <div className="col-span-12 flex min-w-0 flex-col gap-4 lg:col-span-8 lg:gap-5">
-          <Panel title={typeName(topic.candidate.type)}>
+          <Panel data-checky-sources={boxSources} title={typeName(topic.candidate.type)}>
             <TopicExhibit topic={topic} facts={facts} />
           </Panel>
           {stated.length > 2 ? (
-            <Panel title="Measured facts">
+            <Panel data-checky-sources={boxSources} title="Measured facts">
               <ul className="m-0 flex list-none flex-col divide-y divide-border p-0">
                 {stated.map((fact) => (
                   <li key={fact} className="py-2 first:pt-0 last:pb-0 [overflow-wrap:anywhere]">
@@ -312,7 +314,7 @@ export default async function BriefingTopicPage(props: PageProps<"/[repo]/briefi
             </Panel>
           ) : null}
           {topic.rows.length > 0 || items.length > 0 ? (
-            <Panel title="Measured items" description={items.length > 0 ? `${items.length} measured item${items.length === 1 ? "" : "s"}${topic.candidate.more > 0 ? `, ${topic.candidate.more} more not listed` : ""}` : undefined}>
+            <Panel data-checky-sources={boxSources} title="Measured items" description={items.length > 0 ? `${items.length} measured item${items.length === 1 ? "" : "s"}${topic.candidate.more > 0 ? `, ${topic.candidate.more} more not listed` : ""}` : undefined}>
               <div className="flex flex-col gap-4">
                 {topic.rows.length > 0 ? (
                   <ul className="m-0 flex list-none flex-col divide-y divide-border p-0">
@@ -346,7 +348,7 @@ export default async function BriefingTopicPage(props: PageProps<"/[repo]/briefi
         </div>
         <div className="col-span-12 flex min-w-0 flex-col gap-4 lg:col-span-4 lg:gap-5">
           {measured.modules.length > 0 ? (
-            <Panel title="Modules named" description={measured.modules.length > 14 ? `14 of ${measured.modules.length}` : undefined}>
+            <Panel data-checky-sources={boxSources} title="Modules named" description={measured.modules.length > 14 ? `14 of ${measured.modules.length}` : undefined}>
               <ul className="m-0 flex list-none flex-wrap gap-1.5 p-0">
                 {measured.modules.slice(0, 14).map((name) => (
                   <li key={name}>

@@ -132,9 +132,10 @@ function store(repo: string, messages: readonly ChatMessage[]): void {
 /**
  * The chat with Checky for one repository: its history (sessionStorage of the tab, so it survives page
  * changes and reloads), the one question that runs, and the board with the view of an answer. While
- * `held()` is true (a stop of the tour) a full answer does not open the desk: it waits in the chat.
+ * `held()` is true (a stop of the tour) a full answer does not open the desk: it waits in the chat. A reply
+ * that arrives during a drag is held back until `putDown()` resolves.
  */
-export function useCheckyChat(repo: string | null, persona: Persona, held: () => boolean = () => false) {
+export function useCheckyChat(repo: string | null, persona: Persona, held: () => boolean = () => false, putDown: () => Promise<void> = () => Promise.resolve()) {
   const [chats, setChats] = useState<Record<string, ChatMessage[]>>({});
   const [run, setRun] = useState<{ repo: string; startedAt: number } | null>(null);
   const [step, setStep] = useState(0);
@@ -203,6 +204,7 @@ export function useCheckyChat(repo: string | null, persona: Persona, held: () =>
       }
       reply = { ok: false, error: thrown(error) };
     }
+    await putDown();
     running.current = false;
     setRun(null);
     if (!reply.ok) {

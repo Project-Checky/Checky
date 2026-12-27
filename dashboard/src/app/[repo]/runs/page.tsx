@@ -99,6 +99,8 @@ export default async function RunsPage(props: PageProps<"/[repo]/runs">) {
         />
 
         <Tiles
+          data-checky-box=""
+          data-checky-title="State of the analysis"
           items={[
             {
               label: "Head analysed",

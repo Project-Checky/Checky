@@ -7,6 +7,8 @@ interface SectionProps {
   id: string;
   number: number;
   title: ReactNode;
+  /** The title Checky knows the part by, when the heading alone does not name its subject. */
+  checkyTitle?: string;
   children: ReactNode;
 }
 
@@ -14,10 +16,10 @@ interface SectionProps {
  * One numbered part of the finding article. The scroll margin keeps the heading clear of the top bar
  * when a #hash lands here.
  */
-export function Section({ id, number, title, children }: SectionProps) {
+export function Section({ id, number, title, checkyTitle, children }: SectionProps) {
   const heading = `${id}-heading`;
   return (
-    <section id={id} aria-labelledby={heading} className="flex min-w-0 scroll-mt-24 flex-col gap-5 border-t pt-10 first:border-t-0 first:pt-0">
+    <section id={id} data-checky-box="" data-checky-title={checkyTitle} aria-labelledby={heading} className="flex min-w-0 scroll-mt-24 flex-col gap-5 border-t pt-10 first:border-t-0 first:pt-0">
       <div className="flex items-center gap-3">
         <span aria-hidden="true" className="flex size-6 shrink-0 items-center justify-center rounded-full bg-brand text-[13px] font-semibold text-brand-foreground tabular-nums">
           {number}

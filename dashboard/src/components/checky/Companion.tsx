@@ -6,7 +6,7 @@ import { Suspense, useEffect, useEffectEvent, useLayoutEffect, useMemo, useRef, 
 import type { CheckyReply } from "@/app/[repo]/ask/checkyActions";
 import type { AnswerTarget } from "@/lib/answerTargets";
 import { describeBox, mainBox, matchBox } from "@/lib/checkyBoxes";
-import { PAGE_LINES, matchView, viewOf } from "@/lib/checkyGuide";
+import { PAGE_LINES, matchView, scrollToShow, viewOf } from "@/lib/checkyGuide";
 import { DEEP_WAIT_MS, THINKING_LINE, questionsOf, type BoxAnswer } from "@/lib/checkyExplainClient";
 import { ABOUT_ASK, ABOUT_QUESTIONS, MARK_BOARD, MARK_WRITTEN } from "@/lib/checkyLines";
 import type { CheckyInfo } from "@/lib/checkyTypes";
@@ -20,8 +20,9 @@ import { askDeep } from "./explainBox";
 import type { BubbleChip, BubbleScene, CheckyApi, CheckyPage } from "./types";
 import { useCheckyChat, type ChatAbout, type ChatMessage } from "./useCheckyChat";
 import { useCheckyDrag } from "./useCheckyDrag";
-import { useCheckyLife } from "./useCheckyLife";
+import { rememberDrop, useCheckyLife } from "./useCheckyLife";
 import { remember as markNoticed, useCheckyNotice } from "./useCheckyNotice";
+import { useCheckyPick } from "./useCheckyPick";
 import { useCheckyTour } from "./useCheckyTour";
 
 import { GREETED_KEY, shown, firstOfSession, createStage } from "./stage";
@@ -56,6 +57,10 @@ const TOUR_OFFER_MS = 3500;
 const PET_WAIT_MS = 200;
 /** After a drop on a box he looks at it this long before he says what it shows. */
 const CHECK_MS = 1000;
+/** Polling interval for the end of a keyboard selection. */
+const PICK_MS = 80;
+/** A press that moves further than this is a scroll, not a click. */
+const CLICK_PX = 6;
 /** The name of his button while his "!" shows: he noticed a box and waits for a click. */
 const HINT_LABEL = "Checky wants to show you something";
 
@@ -122,7 +127,7 @@ function samePath(a: string, b: string): boolean {
 
 /**
  * The box "Take me to" leads to on its page: the box the target names, else the main box of the page, else
- * its first section (the finding page has sections, no boxes), else its headline. Only a box title is
+ * its first section, else its headline. Only a box title is
  * matched, not the label: a module "checky.metrics" would light the "Metrics" panel of its own page.
  */
 function goBox(box: string | undefined): HTMLElement | null {
@@ -161,6 +166,31 @@ function createSpot(api: CheckyApi) {
     release() {
       owner = null;
     },
+  };
+}
+
+/**
+ * The box he was dropped on while its answer is loading. Each check has a number, so a late answer to a
+ * cancelled or older check can be ignored.
+ */
+function createCheck() {
+  let look = 0;
+  let box: HTMLElement | null = null;
+  return {
+    start(next: HTMLElement): number {
+      look += 1;
+      box = next;
+      return look;
+    },
+    /** Ends the check. Returns whether one was running. */
+    end(): boolean {
+      const ran = box !== null;
+      look += 1;
+      box = null;
+      return ran;
+    },
+    box: () => box,
+    runs: (mine: number) => box !== null && look === mine,
   };
 }
 
@@ -210,12 +240,12 @@ function CheckyOnStage({ repos }: CompanionProps) {
   const [about, setAbout] = useState<ChatAbout | null>(null);
   const figureRef = useRef<HTMLDivElement>(null);
   const openTimer = useRef(0);
-  /** Counts the drops, so the line of an older drop that comes late does nothing. */
-  const drops = useRef(0);
-  /** A drop waits for its line. */
-  const checking = useRef(false);
-  /** His bubble shows what he noticed, and why it stands out is still on its way. */
+  /** The box he is checking. `explaining` is the same as state, for rendering. */
+  const [check] = useState(createCheck);
+  /** He is checking a box: thinking drawing, and "Let me look…" in an open chat. */
   const [explaining, setExplaining] = useState(false);
+  /** The box the chat explained last. Dropping him there again continues that chat. */
+  const explained = useRef<ChatAbout | null>(null);
   // The small and the full bubble are never shown together, so one ref holds the open one.
   const bubbleRef = useRef<HTMLDivElement>(null);
   // The field of the top bar when it opened the bubble: Escape gives the focus back to it, not to Checky.
@@ -230,7 +260,7 @@ function CheckyOnStage({ repos }: CompanionProps) {
   const goLight = useRef<(() => void) | null>(null);
 
   const { repo, view } = useMemo(() => viewOf(pathname), [pathname]);
-  const chat = useCheckyChat(repo, persona, stage.toursNow);
+  const chat = useCheckyChat(repo, persona, () => stage.toursNow() || stage.deskWaits(), stage.putDown);
   const running = chat.thinking;
   /** His desk is open: the chat and the answer board over the dimmed page (docs/adr/0320). */
   const deskOpen = chat.board.open;
@@ -243,6 +273,7 @@ function CheckyOnStage({ repos }: CompanionProps) {
     setSmall(null);
     setFull(null);
     setAbout(null);
+    setExplaining(false);
     chat.closeBoard();
   }
 
@@ -284,6 +315,20 @@ function CheckyOnStage({ repos }: CompanionProps) {
     setLive(line);
   };
 
+  /** Cancels a running check. Its answer is ignored. */
+  const cancelCheck = () => {
+    if (!check.end()) return;
+    setExplaining(false);
+    setSmall(null);
+  };
+
+  /** Drops the current box: running check, "About" chip and spotlight. */
+  const forgetBox = () => {
+    cancelCheck();
+    setAbout(null);
+    spot.clear("about");
+  };
+
   const closeFull = () => {
     setFull(null);
     if (handoff.current) {
@@ -292,8 +337,7 @@ function CheckyOnStage({ repos }: CompanionProps) {
       return;
     }
     // The spotlight on a box lasts as long as the bubble is about it.
-    setAbout(null);
-    spot.clear("about");
+    forgetBox();
     // The next bubble may open by itself (a tour stop): Escape there gives the focus to Checky.
     openerRef.current = null;
   };
@@ -326,6 +370,7 @@ function CheckyOnStage({ repos }: CompanionProps) {
       page,
       info,
       asking: running,
+      checking: explaining,
       desk: deskOpen,
       facts: { repo: name || undefined, repos: repos.length, stops: info?.tour.length },
       showLine,
@@ -383,6 +428,9 @@ function CheckyOnStage({ repos }: CompanionProps) {
   // box; what he would notice here by himself waits, so he does not walk off from the box he was asked for.
   // A layout effect, after the stage's: the notice reads that mark in its own effect of this commit.
   const goArrived = useEffectEvent(() => {
+    // These belong to the previous page.
+    check.end();
+    explained.current = null;
     endGoLight();
     const pending = pendingGo.current;
     if (!pending || page.visit === pending.visit) return;
@@ -397,11 +445,20 @@ function CheckyOnStage({ repos }: CompanionProps) {
 
   const life = useCheckyLife(api, page);
   const drag = useCheckyDrag(api);
+  const pick = useCheckyPick(api, setLive);
   const tour = useCheckyTour(api, page);
+  // The tour takes over the bubble.
+  if (tour.active && (about || explaining)) {
+    setAbout(null);
+    setExplaining(false);
+  }
+
   // The tour takes the page: its boxes are under the desk, and its light is no owner's. The desk closes
   // as closeDesk does; the box of a drop is no owner's now either.
   const tourTakesOver = useEffectEvent(() => {
     spot.release();
+    // A late answer would replace the tour stop and its Next button.
+    check.end();
     if (!chat.board.open) return;
     chat.closeBoard();
     dropDeskParams();
@@ -450,9 +507,9 @@ function CheckyOnStage({ repos }: CompanionProps) {
 
   useEffect(
     () => () => {
-      drops.current += 1;
+      check.end();
     },
-    [],
+    [check],
   );
 
   // He leads a click on a control with data-checky-go. In the capture phase of the window, so it runs before the link.
@@ -476,8 +533,7 @@ function CheckyOnStage({ repos }: CompanionProps) {
   /** Closes the desk: he glides back home, the page is active again, and the address names no answer. */
   const closeDesk = () => {
     closeBoard();
-    setAbout(null);
-    spot.clear("about");
+    forgetBox();
     dropDeskParams();
   };
 
@@ -499,25 +555,50 @@ function CheckyOnStage({ repos }: CompanionProps) {
     if (inside) (opener?.isConnected ? opener : api.element())?.focus({ preventScroll: true });
   });
 
-  // A click outside closes the bubble.
+  // Escape and a click outside also cancel a check while the bubble is closed.
+  const dismiss = useEffectEvent((key: boolean) => {
+    if (open && key) onEscape();
+    else if (open) api.closeBubble();
+    else forgetBox();
+  });
+
+  // A click outside closes the bubble. During a check without a bubble, wait for the pointerup: on touch,
+  // scrolling the page starts with a pointerdown too and must not cancel the check.
+  const dismissable = open || (explaining && !deskOpen);
   useEffect(() => {
-    if (!open) return;
+    if (!dismissable) return;
+    let pressed: { id: number; x: number; y: number } | null = null;
     const onDown = (event: PointerEvent) => {
+      pressed = null;
       const target = event.target;
       // A click on the field of the top bar opens the bubble again at once: closing first would only flicker.
       if (target instanceof Element && target.closest(".checky-figure, [data-checky-board]")) return;
-      api.closeBubble();
+      if (open) dismiss(false);
+      else if (event.clientX < document.documentElement.clientWidth) pressed = { id: event.pointerId, x: event.clientX, y: event.clientY };
+    };
+    const onUp = (event: PointerEvent) => {
+      const from = pressed;
+      if (!from || from.id !== event.pointerId) return;
+      pressed = null;
+      if (Math.hypot(event.clientX - from.x, event.clientY - from.y) <= CLICK_PX) dismiss(false);
+    };
+    const onCancel = () => {
+      pressed = null;
     };
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onEscape();
+      if (event.key === "Escape") dismiss(true);
     };
     document.addEventListener("pointerdown", onDown, true);
+    document.addEventListener("pointerup", onUp, true);
+    document.addEventListener("pointercancel", onCancel, true);
     document.addEventListener("keydown", onKey);
     return () => {
       document.removeEventListener("pointerdown", onDown, true);
+      document.removeEventListener("pointerup", onUp, true);
+      document.removeEventListener("pointercancel", onCancel, true);
       document.removeEventListener("keydown", onKey);
     };
-  }, [open, api]);
+  }, [dismissable, open]);
 
   // The bubble is placed again when it opens and whenever its size changes: the chat grows with every
   // message, and a bubble placed for its old size would reach out of the window.
@@ -596,6 +677,9 @@ function CheckyOnStage({ repos }: CompanionProps) {
   const sendQuestion = (question: string) => {
     if (repo === null) return;
     const asked = repo;
+    // Otherwise the explanation of the box would end up below the answer to this question.
+    cancelCheck();
+    stage.letDeskWait(false);
     // A scene with a field (the end of the tour) gives way to the chat.
     setFull((current) => (current?.scene ? { ...current, scene: undefined, mark: undefined } : current));
     setText("");
@@ -661,38 +745,68 @@ function CheckyOnStage({ repos }: CompanionProps) {
   /** A click on Checky with an answer in the chat: his desk opens with the last one on its board. */
   const openDeskFromChat = (): boolean => {
     if (repo === null) return false;
-    if (chat.board.answerId) {
-      chat.openDesk();
-      return true;
-    }
+    // Not board.answerId: it can still hold an answer from before the chat was cleared (docs/adr/0320).
     const last = chat.lastAnswer;
     if (!last?.answerId) return false;
     void chat.reopen(last.answerId, last.title ?? "");
     return true;
   };
 
+  /** Sets the "About" chip and the spotlight to a box. */
+  const showAbout = (box: ChatAbout) => {
+    setAbout(box);
+    // Under the open desk the spotlight would only show up once the desk closes.
+    if (!api.atDesk()) spot.show("about", box.element, true);
+  };
+
+  /** Opens the chat, but leaves the focus alone if the user is in another field. */
+  const openChat = () => {
+    const active = document.activeElement;
+    const free = active === null || active === document.body || active.closest(".checky-figure") !== null;
+    // On touch screens, focusing the field opens the keyboard on top of the answer.
+    api.openBubble(undefined, { focus: free && !window.matchMedia("(pointer: coarse)").matches });
+  };
+
   // Dropped on a box: he checks it for a moment and says what it is about, why it matters here and what
   // stands behind it, from the sources of the box (a model answer, docs/adr/0324). The next question is
   // about it. During the tour the bubble belongs to its stop, so a drop there changes nothing.
   const onDrop = useEffectEvent((box: HTMLElement | null) => {
-    drops.current += 1;
-    const mine = drops.current;
-    setExplaining(false);
     if (!box || tour.active || repo === null) {
-      // Dragged away while he still looked at the last box: that one is over.
-      if (checking.current) {
-        checking.current = false;
-        api.setMood(null);
-        spot.clear("about");
+      // Dragged off a box he was still checking.
+      if (check.box()) {
+        if (api.bubbleOpen()) api.closeBubble();
+        else forgetBox();
       }
       return;
     }
+    rememberDrop();
+    // Same box, its answer is already loading.
+    if (box === check.box()) return;
     const described = describeBox(box);
     // A click on him while he showed what he noticed (useCheckyNotice): that sentence comes first.
     const noticed = box.dataset.checkyNoticed;
+    const subject: ChatAbout = { title: described.title, context: described.context, page: pathname, element: box };
+    if (noticed === undefined) {
+      const by = scrollToShow(box.getBoundingClientRect(), window.innerHeight);
+      if (by > 0) window.scrollBy({ top: by, behavior: api.still() ? "auto" : "smooth" });
+    }
+    cancelCheck();
+    // Same box with unchanged content: continue its chat.
+    const known = explained.current;
+    if (chat.thinking) stage.letDeskWait(true);
+    if (noticed === undefined && known?.element === box && known.context === described.context && chat.messages.length > 0) {
+      showAbout(subject);
+      if (!api.bubbleOpen()) openChat();
+      // Replace a leftover tour bubble with the chat.
+      else setFull((current) => (current?.scene ? { ...current, scene: undefined, mark: undefined } : current));
+      setLive(`Back to ${described.title || "this box"}`);
+      return;
+    }
+    explained.current = null;
     // A new subject, so the chat starts fresh (product owner): dragged onto a box, and also at a box he
-    // walked to by himself. The earlier chat above what he noticed read as if it belonged to it.
-    chat.clear();
+    // walked to by himself. The earlier chat above what he noticed read as if it belonged to it. Not while a
+    // question runs, or its answer would show up without the question.
+    if (!chat.thinking) chat.clear();
     const ask = askDeep(box, noticed === undefined ? "drop" : "notice", noticed);
     const at = route.visit;
     // A read login is refused every question: he does not invite one.
@@ -713,51 +827,51 @@ function CheckyOnStage({ repos }: CompanionProps) {
       }
       return [line, asks ? ABOUT_ASK : ""].filter(Boolean).join(" ");
     };
-    const openAbout = () => {
-      api.openBubble(undefined, { focus: true });
-      // After the bubble opened: its closing of the last one clears the box.
-      setAbout({ title: described.title, context: described.context, page: pathname, element: box });
-      spot.show("about", box, true);
-    };
-    spot.show("about", box, true);
 
-    // What he noticed shows at once; why it stands out follows as soon as it is there.
-    if (noticed !== undefined && ask && !ask.ready) {
-      checking.current = false;
-      chat.say(noticed, { about: described.title });
-      setLive(noticed);
-      setExplaining(true);
-      openAbout();
-      void ask.answer.then((answer) => {
-        if (drops.current !== mine) return;
-        setExplaining(false);
-        if (api.page().visit === at) setLive(sayAnswer(answer, null));
-      });
-      return;
+    // Set right away, so a question typed before the answer is about this box and not the previous one.
+    const mine = check.start(box);
+    setExplaining(true);
+    showAbout(subject);
+    if (api.bubbleOpen()) {
+      // Replace the tour offer with the chat.
+      setFull((current) => (current?.scene ? { ...current, scene: undefined, mark: undefined } : current));
+      setLive(`Looking at ${described.title || "this box"}`);
     }
 
-    checking.current = true;
-    api.setMood("thinking");
-    // After the line of the drop ("Good spot."), so his small bubble says he looks, until the answer comes.
-    window.setTimeout(() => {
-      if (api.page().visit === at && !api.bubbleOpen()) api.sayMoment("checking", { ms: CHECK_MS + DEEP_WAIT_MS });
-    }, 0);
-    // What he noticed he has looked at already: its answer comes as soon as it is there.
-    const looked = noticed === undefined ? new Promise((resolve) => window.setTimeout(resolve, CHECK_MS)) : null;
-    void Promise.all([ask ? ask.answer : null, looked]).then(([answer]) => {
-      if (drops.current !== mine) return;
-      checking.current = false;
-      api.setMood(null);
-      if (api.page().visit !== at || !box.isConnected) {
-        spot.clear("about");
+    // What he noticed shows at once; why it stands out follows as soon as it is there.
+    if (noticed !== undefined) {
+      chat.say(noticed, { about: described.title });
+      if (!api.bubbleOpen()) openChat();
+      // After openChat, which announces the line of the page.
+      setLive(noticed);
+    } else if (!api.bubbleOpen()) {
+      // Runs after the line of the drop, so that one does not replace it.
+      window.setTimeout(() => {
+        if (check.runs(mine) && !api.bubbleOpen()) api.sayMoment("checking", { ms: CHECK_MS + DEEP_WAIT_MS });
+      }, 0);
+    }
+    const finish = async () => {
+      // No minimum wait for something he noticed himself.
+      const looked = noticed === undefined ? new Promise((resolve) => window.setTimeout(resolve, CHECK_MS)) : null;
+      const [answer] = await Promise.all([ask ? ask.answer : null, looked]);
+      // Do not open the chat in the middle of a drag or a keyboard selection.
+      await stage.putDown();
+      while (pick.picking()) await new Promise((resolve) => window.setTimeout(resolve, PICK_MS));
+      if (!check.runs(mine)) return;
+      if (api.page().visit !== at || !shown(box)) {
+        forgetBox();
         return;
       }
-      if (noticed !== undefined) chat.say(noticed, { about: described.title });
+      check.end();
+      setExplaining(false);
+      setSmall(null);
       // Without an answer (none within DEEP_WAIT_MS, or the request failed): the line of the box.
       const said = sayAnswer(answer, noticed === undefined ? described.line : null);
-      setLive(noticed === undefined ? said : `${noticed} ${said}`);
-      openAbout();
-    });
+      explained.current = subject;
+      if (!api.bubbleOpen()) openChat();
+      setLive(said);
+    };
+    void finish();
   });
   useEffect(() => api.onDrop((box) => onDrop(box)), [api]);
 
@@ -842,6 +956,7 @@ function CheckyOnStage({ repos }: CompanionProps) {
         title: saved.text,
         run: () => {
           setSeconds(0);
+          stage.letDeskWait(false);
           void chat.openSaved(saved).then((reply) => afterReply(reply, saved.text, false, repo));
         },
       });
@@ -874,6 +989,14 @@ function CheckyOnStage({ repos }: CompanionProps) {
       ? offered.map((question) => ({ id: `about-${question}`, label: question, run: () => sendQuestion(question) }))
       : [];
 
+  /** Hides the intro and the chips of the page, which would look like the answer about the box. */
+  const looking = explaining && chat.messages.length === 0;
+  const startOver = () => {
+    cancelCheck();
+    explained.current = null;
+    chat.clear();
+  };
+
   const withField = full !== null && full.scene?.field !== false && repo !== null && info?.canAsk === true;
   // A question of another repository runs: one at a time, so the field waits and says for what.
   const elsewhere = chat.elsewhere !== null ? (repos.find((entry) => entry.name === chat.elsewhere)?.displayName ?? chat.elsewhere) : null;
@@ -890,10 +1013,7 @@ function CheckyOnStage({ repos }: CompanionProps) {
           about: about
             ? {
                 title: about.title,
-                onRemove: () => {
-                  setAbout(null);
-                  spot.clear("about");
-                },
+                onRemove: forgetBox,
               }
             : null,
         }
@@ -923,7 +1043,11 @@ function CheckyOnStage({ repos }: CompanionProps) {
               }
               // With an answer in the chat, his chat is his desk.
               const show = () => {
-                if (!openDeskFromChat()) api.openBubble(undefined, { focus: true });
+                if (check.box() === null && openDeskFromChat()) return;
+                api.openBubble(undefined, { focus: true });
+                // Reopened on the same page: restore the box the chat was about.
+                const last = explained.current;
+                if (check.box() === null && last && chat.messages.length > 0 && shown(last.element)) showAbout(last);
               };
               if (open) api.closeBubble();
               // A key (detail 0) and a finger open at once. A mouse click waits for a second one, so
@@ -932,11 +1056,16 @@ function CheckyOnStage({ repos }: CompanionProps) {
               else if (event.detail === 1) openTimer.current = window.setTimeout(show, PET_WAIT_MS);
             }}
             // A line he just said (after a drop, on arrival) keeps the word: no "Hm?" over it.
+            aria-description={repo !== null && !deskOpen ? "Use the arrow keys to pick a box on this page and Enter to have it explained." : undefined}
+            onKeyDown={deskOpen ? undefined : pick.onKeyDown}
+            onKeyUp={pick.onKeyUp}
+            onBlur={pick.stop}
             onPointerEnter={small ? undefined : life.onPointerEnter}
             onDoubleClick={life.onDoubleClick}
             onPointerDown={(event) => {
               // The second press of a double click: the bubble of the first click must not open under it.
               window.clearTimeout(openTimer.current);
+              pick.stop();
               // At his desk he stays in its header: no drag.
               if (!deskOpen) drag.onPointerDown(event);
             }}
@@ -967,18 +1096,18 @@ function CheckyOnStage({ repos }: CompanionProps) {
               key={full.count}
               bubbleRef={bubbleRef}
               scene={full.scene ? { text: full.line, mark: full.mark, chips: full.scene.chips } : null}
-              intro={full.line}
+              intro={looking ? "" : full.line}
               introMark={full.mark}
               messages={chat.messages}
               thinkingLine={chat.thinkingLine ?? (explaining ? THINKING_LINE : null)}
               seconds={running ? seconds : null}
               suggestions={suggestions}
               suggestionsLabel={ABOUT_ASK}
-              chips={usualChips()}
+              chips={looking ? [] : usualChips()}
               onShowBoard={showBoard}
               onRetry={retry}
               onGo={go}
-              onClear={repo !== null ? chat.clear : null}
+              onClear={repo !== null ? startOver : null}
               onExpand={repo !== null ? () => chat.openDesk() : null}
               field={withField ? field(full.placeholder) : null}
               focus={full.focus}
@@ -1002,7 +1131,7 @@ function CheckyOnStage({ repos }: CompanionProps) {
         history={chat.board.history}
         onHistory={chat.showHistory}
         onOpenAnswer={(answerId, title) => void chat.reopen(answerId, title)}
-        onClear={chat.messages.length > 0 && repo !== null ? chat.clear : null}
+        onClear={chat.messages.length > 0 && repo !== null ? startOver : null}
         thinking={running}
         onClose={closeDesk}
         fallbackFocus={api.element}
@@ -1013,11 +1142,11 @@ function CheckyOnStage({ repos }: CompanionProps) {
               variant="desk"
               intro={name ? `What do you want to know about ${name}?` : "What do you want to know?"}
               messages={chat.messages}
-              thinkingLine={chat.thinkingLine}
+              thinkingLine={chat.thinkingLine ?? (explaining ? THINKING_LINE : null)}
               seconds={running ? seconds : null}
               suggestions={suggestions}
               suggestionsLabel={ABOUT_ASK}
-              chips={usualChips()}
+              chips={looking ? [] : usualChips()}
               onShowBoard={showBoard}
               onRetry={retry}
               onGo={go}

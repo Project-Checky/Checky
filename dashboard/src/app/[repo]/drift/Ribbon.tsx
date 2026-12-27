@@ -128,7 +128,7 @@ export function Ribbon(props: RibbonProps) {
     ...(!everything ? [] : [{ label: "Show everything", href: pairHref(repo, everything), active: isEverything, title: "Clear the period and show the whole history" }]),
   ];
   return (
-    <section aria-labelledby="ribbon-title" className={cn(surface, surfacePad, "flex min-w-0 flex-col gap-3")}>
+    <section data-checky-box="" data-checky-title="Differences over time" aria-labelledby="ribbon-title" className={cn(surface, surfacePad, "flex min-w-0 flex-col gap-3")}>
       <div className="flex flex-col gap-0.5">
         <h2 id="ribbon-title" className={cardTitle}>
           Pick a period

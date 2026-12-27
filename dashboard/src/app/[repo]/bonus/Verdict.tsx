@@ -4,6 +4,7 @@ import { surface, surfacePad } from "@/components/surface";
 import { cardTitle, sectionTitle } from "@/components/type";
 import { Badge } from "@/components/ui/badge";
 import { ToneBadge } from "@/components/views/ToneBadge";
+import { sourcesAttr } from "@/lib/checkySources";
 import { formatInt } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { Ledger } from "@/lib/verdict";
@@ -22,6 +23,8 @@ interface NoVerdictProps {
   counts: Counts | null;
   /** Why the periods are not compared, or empty when they are. */
   notComparable: string;
+  /** The id of the cohort report the page is drawn from. */
+  report: string;
 }
 
 /**
@@ -30,7 +33,7 @@ interface NoVerdictProps {
  * a count of directions does not weigh one measure against another. It keeps the frame of the verdict ledger
  * (question and answer on the left, the measured rows on the right), so both states read as the same card.
  */
-export function NoVerdict({ repo, month, pairLabel, ledger, counts, notComparable }: NoVerdictProps) {
+export function NoVerdict({ repo, month, pairLabel, ledger, counts, notComparable, report }: NoVerdictProps) {
   const worse = counts?.direction("worse") ?? 0;
   const better = counts?.direction("better") ?? 0;
   const total = counts?.total ?? 0;
@@ -43,6 +46,7 @@ export function NoVerdict({ repo, month, pairLabel, ledger, counts, notComparabl
       data-checky-target="verdict"
       data-checky-box=""
       data-checky-title={question}
+      data-checky-sources={sourcesAttr(ledger?.note.id, report)}
       aria-labelledby="no-verdict-title"
       className={cn(surface, surfacePad, "grid min-w-0 scroll-mt-24 gap-x-8 gap-y-4 lg:grid-cols-12")}
     >

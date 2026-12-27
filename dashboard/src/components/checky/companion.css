@@ -82,6 +82,63 @@ html[data-checky="on"] [data-checky-perch]:not([data-checky-extra]) img {
   }
 }
 
+/* Preview of the drop target. Dashed and without dimming, to tell it from the spotlight. */
+.checky-aim {
+  position: absolute;
+  z-index: 38;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  outline: 2px dashed var(--marker);
+  opacity: 0;
+  transition:
+    opacity 120ms ease,
+    left 140ms ease,
+    top 140ms ease,
+    width 140ms ease,
+    height 140ms ease;
+}
+
+.checky-aim[data-on] {
+  opacity: 1;
+}
+
+.checky-aim > span {
+  position: absolute;
+  top: var(--checky-aim-label, -12px);
+  left: 12px;
+  max-width: calc(100% - 24px);
+  overflow: hidden;
+  padding: 2px 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--card);
+  color: var(--foreground);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 18px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The old spotlight and the open chat would cover the boxes the user is aiming at, so hide them during a drag. */
+html[data-checky-held] .checky-spot,
+html[data-checky-held] .checky-full {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.checky-full {
+  transition: opacity 120ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .checky-aim,
+  .checky-full {
+    transition: none;
+  }
+}
+
 /* Zero-sized and absolute at the document origin: its children are placed in document coordinates
    and never take part in the layout of the page. Below the Radix popovers (z-index 50). */
 .checky-layer {
@@ -121,6 +178,20 @@ html[data-checky="on"] [data-checky-perch]:not([data-checky-extra]) img {
   cursor: pointer;
   pointer-events: auto;
   -webkit-tap-highlight-color: transparent;
+  /* Without this the browser scrolls the page and cancels the drag. */
+  touch-action: none;
+  -webkit-touch-callout: none;
+  user-select: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .checky-btn {
+    cursor: grab;
+  }
+}
+
+html[data-checky-held] .checky-btn {
+  cursor: grabbing;
 }
 
 /* The card-coloured halo keeps the ring visible on the band. */

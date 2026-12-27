@@ -59,6 +59,9 @@ The building blocks are in `src/components/views/`: `ModuleMap`, `GraphFocus`, `
 - `data-checky-go` on a link or button: a lead. On a click Checky walks to the control and presses it, then the click goes through.
 - `data-checky-go="<name>"`: with a target of that name on the same page he walks to the target, and nothing navigates.
 - `data-checky-target="<name>"`: a target. He stands inside its top right corner.
+- `data-checky-box`: a box: Checky can be dropped on it and explains it. `Panel` sets it. A box inside a box is a part of it: a drop explains the inner one, while the tour, the walk and the page context see the outer one only. It must be an HTML element, not a part of an SVG. Every target is a box too; use a target only where he should stop first, because the tour takes the first target of a page.
+- `data-checky-title` on a box: its title, when the aria label or the heading does not name its subject.
+- `data-checky-sources` on a box: the ids of the notes behind it, separated by spaces, which he reads for his answer ([ADR 0324](../docs/adr/0324-checky-explains-a-box-from-the-notes-behind-it.md)). Build it with `sourcesAttr` of `src/lib/checkySources.ts`.
 - `data-checky-say` on a target: the line he says there.
 - `data-checky-nav="<id>"`: marks a link of the navigation, so he finds it. `MainNav` sets it.
 - `data-checky-home`: his seat next to the logo in the top bar. There is no Ask field: a click on Checky opens his chat.

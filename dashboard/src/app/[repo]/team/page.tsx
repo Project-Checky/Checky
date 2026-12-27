@@ -89,7 +89,7 @@ function ThemeTile({ harmony, theme }: { harmony: Harmony; theme: HarmonyTheme }
   const count = themeSignals(harmony, theme).length;
   const ThemeIcon = THEME_ICON[theme.id];
   return (
-    <li data-harmony-theme={theme.id} data-harmony-flag={theme.flag} className={cn("relative flex min-w-0 flex-col gap-2", surfaceInset, TILE[theme.flag])}>
+    <li data-checky-box="" data-checky-title={theme.label} data-checky-sources={harmony.note.id} data-harmony-theme={theme.id} data-harmony-flag={theme.flag} className={cn("relative flex min-w-0 flex-col gap-2", surfaceInset, TILE[theme.flag])}>
       <div className="flex items-start justify-between gap-2">
         <div className="flex min-w-0 flex-col gap-1.5">
           {/* The link covers the tile, so the whole of it leads to the signals of the theme. */}
@@ -126,6 +126,7 @@ function Summary({ harmony, head }: { harmony: Harmony; head: string }) {
       id="themes"
       data-checky-box=""
       data-checky-title="Themes"
+      data-checky-sources={harmony.note.id}
       data-checky-data={joinClauses(themeSummary(harmony))}
       aria-labelledby="themes-title"
       className={cn("flex min-w-0 flex-col gap-4", surface, surfacePad)}
@@ -232,7 +233,7 @@ interface SignalGroupProps {
 function SignalGroup({ harmony, head, id, label, theme, note, signals }: SignalGroupProps) {
   if (signals.length === 0) return null;
   return (
-    <tbody id={id} className="scroll-mt-24 [&>tr:not(:first-child)]:border-t [&>tr:not(:first-child)]:border-border">
+    <tbody id={id} data-checky-box="" data-checky-title={label} data-checky-sources={harmony.note.id} className="scroll-mt-24 [&>tr:not(:first-child)]:border-t [&>tr:not(:first-child)]:border-border">
       <tr>
         <th scope="rowgroup" colSpan={4} className="pt-6 pb-2 text-left font-normal">
           <span className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
@@ -368,6 +369,7 @@ export default async function TeamPage(props: PageProps<"/[repo]/team">) {
         description={head ? `${formatQuarter(head)} against its baseline, the median of up to four earlier quarters` : "per calendar quarter"}
         info="A signal moves up, down or level against its baseline. That alone says nothing about good or bad: a fast merge can be a rubber stamp. Only a theme judges, from several signals together."
         id="signals"
+        data-checky-sources={harmony.note.id}
       >
         <div className="overflow-x-auto">
           <table className="w-full border-collapse">

@@ -5,6 +5,7 @@
 Accepted. Changes 0305 for a drop and a notice: the answer may use the sources of the box, not the box text
 alone. The short line of a tour stop and of "Walk me through this page" stays as 0305 says. Extends 0302 (he
 stands at the card that carries the mark). Keeps 0290 (the command reads no board).
+Refined by 0358 (a finding page has boxes now).
 
 ## Date
 

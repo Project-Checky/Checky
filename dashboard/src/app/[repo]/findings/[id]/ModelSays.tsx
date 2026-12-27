@@ -99,6 +99,7 @@ export function ModelSays({ repo, finding, notes, refused }: { repo: string; fin
   return (
     <section
       id="interpretation"
+      data-checky-box=""
       aria-labelledby="interpretation-heading"
       className={cn("flex min-w-0 scroll-mt-24 flex-col gap-4 rounded-r-lg px-5 py-4", MODEL_FRAME[llm ? "llm" : "decision_model"])}
     >
@@ -115,7 +116,10 @@ export function ModelSays({ repo, finding, notes, refused }: { repo: string; fin
         <>
           {entry ? (
             <div className="flex flex-wrap items-center gap-2">
-              <Chip tone={entry.tone}>{entry.label}</Chip>
+              {/* Checky walks to red and yellow badges on his own. A neutral tone keeps him away from a verdict. */}
+              <Chip tone={entry.tone} data-checky-tone="same">
+                {entry.label}
+              </Chip>
               {entry.note ? <span className="text-[13px] text-muted-foreground">{entry.note}</span> : null}
             </div>
           ) : null}

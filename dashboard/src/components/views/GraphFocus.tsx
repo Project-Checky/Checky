@@ -243,6 +243,9 @@ export async function GraphFocus({ repo, module, snapshot, frame }: GraphFocusPr
   return (
     <div className="flex flex-col gap-4">
       <Tiles
+        data-checky-box=""
+        data-checky-title={`Size of ${module}`}
+        data-checky-sources={graph.note.id}
         items={[
           { label: "Files", value: formatInt(info.files) },
           { label: "Lines of code", value: formatInt(info.loc) },
@@ -253,6 +256,7 @@ export async function GraphFocus({ repo, module, snapshot, frame }: GraphFocusPr
       />
       <PageGrid>
         <Panel
+          data-checky-title={`Neighbours of ${module}`}
           title="Neighbours"
           description={`direct dependencies at ${label ?? "this snapshot"}`}
           info="The number on the right of a neighbour is the count of references; it opens the edge in the map."
@@ -312,7 +316,7 @@ export async function GraphFocus({ repo, module, snapshot, frame }: GraphFocusPr
 
         <ModuleOverTime repo={repo} module={module} />
 
-        <Panel title="Findings" description={`${own.length} at ${label ?? "this snapshot"}`} span={7} flush>
+        <Panel data-checky-title={`Findings in ${module}`} title="Findings" description={`${own.length} at ${label ?? "this snapshot"}`} span={7} flush>
           {own.length === 0 ? (
             <p className={PADDED}>No finding names this module. That is a statement about the detectors that ran, not a proof that nothing is wrong.</p>
           ) : (
@@ -320,13 +324,15 @@ export async function GraphFocus({ repo, module, snapshot, frame }: GraphFocusPr
           )}
         </Panel>
 
-        <Panel title="Metrics" description="values recorded for this module" span={5} flush>
+        <Panel data-checky-title={`Metrics of ${module}`} title="Metrics" description="values recorded for this module" span={5} flush>
           <DataTable columns={metricColumns} rows={metrics} rowKey={(row) => row.id} empty="The export holds no metric for this module at this snapshot." />
         </Panel>
 
         <ModuleEndpoints repo={repo} module={module} frame={graph.snapshot?.frame ?? graph.note.frame} commit={graph.commit} label={label} github={github} />
 
         <Panel
+          data-checky-title={`File dependencies of ${module}`}
+          data-checky-sources={graph.note.id}
           title="File dependencies"
           description={fileEdges.available ? "one row per file pair, in path order" : undefined}
           info={fileEdges.available ? `Showing at most ${FILE_EDGES} rows per direction. The export holds one row per file pair, so there is no weight to sort by.` : undefined}

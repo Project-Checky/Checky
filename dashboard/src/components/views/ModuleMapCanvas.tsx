@@ -79,9 +79,10 @@ function Facts({ node, measure }: { node: MapNode; measure?: { label: string; sh
   );
 }
 
-function SideBlock({ title, count, action, children }: { title: ReactNode; count?: number; action?: ReactNode; children: ReactNode }) {
+/** One part of the side panel. `box` makes it a drop target for Checky with that title. */
+function SideBlock({ title, count, action, box, children }: { title: ReactNode; count?: number; action?: ReactNode; box?: string; children: ReactNode }) {
   return (
-    <section className="flex min-w-0 flex-col gap-2 border-b border-border p-4 last:border-b-0">
+    <section data-checky-box={box ? "" : undefined} data-checky-title={box} className="flex min-w-0 flex-col gap-2 border-b border-border p-4 last:border-b-0">
       <div className="flex items-center justify-between gap-2">
         <h3 className={SIDE_TITLE}>
           {title}
@@ -617,7 +618,7 @@ export function ModuleMapCanvas({ data: base, highlight, initial, syncUrl = fals
         <div className="relative min-w-0 border-border max-lg:border-t lg:border-l">
           <aside className="flex min-w-0 flex-col lg:absolute lg:inset-0 lg:overflow-y-auto" aria-label="Details">
             {edge ? (
-              <SideBlock title="Edge" action={<CloseButton onClick={() => setEdge(null)} />}>
+              <SideBlock title="Edge" box={`Edge from ${edge.src} to ${edge.dst}`} action={<CloseButton onClick={() => setEdge(null)} />}>
                 <p className="font-mono text-[13px] font-semibold [overflow-wrap:anywhere]">
                   <AppLink href={moduleHref(data.repo, edge.src, data.snapshot || undefined)} className="link-line">
                     {edge.src}
@@ -686,7 +687,7 @@ export function ModuleMapCanvas({ data: base, highlight, initial, syncUrl = fals
                 )}
               </SideBlock>
             ) : panelNode ? (
-              <SideBlock title="Module" action={selected ? <CloseButton onClick={() => setSelected(null)} /> : undefined}>
+              <SideBlock title="Module" box={selected ? panelNode.id : undefined} action={selected ? <CloseButton onClick={() => setSelected(null)} /> : undefined}>
                 <p className="font-mono text-[13px] font-semibold [overflow-wrap:anywhere]">{panelNode.id}</p>
                 <Facts node={panelNode} measure={panelMeasure(activeIndex)} />
                 {pairs ? (
@@ -722,7 +723,7 @@ export function ModuleMapCanvas({ data: base, highlight, initial, syncUrl = fals
               </SideBlock>
             )}
 
-            <SideBlock title="Cycles" count={data.cycles.length}>
+            <SideBlock title="Cycles" box="Cycles in the map" count={data.cycles.length}>
               {data.cycles.length === 0 ? (
                 <p className={DIM_TEXT}>No cycle between modules.</p>
               ) : (

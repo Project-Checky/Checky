@@ -25,6 +25,8 @@ interface HeadlineProps {
   firstMarked: string;
   /** Number of caveats the report states. */
   limits: number;
+  /** The id of the cohort report the figures come from. */
+  source: string;
 }
 
 /** "26 months", "1 day": a period of a few days, as in a young repository, still reads. */
@@ -88,7 +90,7 @@ function pin(fraction: number): { style: { left: string }; className: string } {
  * changes with a visible AI marker, and a time strip with its marks named on the strip itself. The strip
  * matters because the periods differ in length, which is why the figures are rates, medians and shares.
  */
-export function Headline({ month, shifts, sentence, marker, marked, changes, windowFrom, cutoff, windowTo, firstMarked, limits }: HeadlineProps) {
+export function Headline({ month, shifts, sentence, marker, marked, changes, windowFrom, cutoff, windowTo, firstMarked, limits, source }: HeadlineProps) {
   const ribbon = periodRibbon({ windowFrom, cutoff, windowTo, firstMarked });
   const at = ribbon.cutoff;
   const stats = shifts.map(statOf).filter((stat): stat is Stat => stat !== null);
@@ -99,7 +101,7 @@ export function Headline({ month, shifts, sentence, marker, marked, changes, win
   const milestones = milestoneMarks({ windowFrom, cutoff, windowTo });
 
   return (
-    <section aria-label={`What changed since ${month}`} data-checky-data={`${sentence} ${marker}`} className={cn(surface, surfacePad, "flex min-w-0 flex-col gap-6")}>
+    <section aria-label={`What changed since ${month}`} data-checky-box="" data-checky-sources={source} data-checky-data={`${sentence} ${marker}`} className={cn(surface, surfacePad, "flex min-w-0 flex-col gap-6")}>
       <div className="flex flex-col gap-4">
         <h2 className={cardTitle}>What changed since {month}</h2>
         {stats.length > 0 ? null : <p className="max-w-[86ch] text-base leading-snug text-pretty text-muted-foreground">{sentence}</p>}

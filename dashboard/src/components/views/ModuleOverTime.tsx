@@ -13,6 +13,7 @@ export async function ModuleOverTime({ repo, module }: { repo: string; module: s
   if (series.length === 0) return null;
   return (
     <Panel
+      data-checky-title={`${module} over time`}
       title="Over time"
       description="this module at every snapshot, quarterly ones included"
       info="One small chart per measure on a shared time axis. Instability is uses divided by uses plus used by: 0 means only other modules depend on this one, 1 means it only depends on others. Used by and uses count modules, not references. A module that did not exist at an early snapshot starts later."

@@ -20,6 +20,7 @@ export type LineMoment =
   | "failed"
   | "answerReady"
   | "noRight"
+  | "dragMe"
   | "pickedUp"
   | "putDown"
   | "petted"
@@ -51,6 +52,8 @@ export const LINES: Record<LineMoment, readonly string[]> = {
   failed: ["That did not work.", "Hm. That didn't land.", "No luck. Try again?"],
   answerReady: ["Got your answer.", "Your answer is ready."],
   noRight: ["This login can read, not ask.", "Read-only here. I can still show you around."],
+  // Replaces the hover line until the first drop in this browser, because nothing else hints at dragging.
+  dragMe: ["Drop me on a box and I'll explain it.", "Curious about a box? Drag me onto it."],
   pickedUp: ["Whee.", "Whoa!", "Up we go.", "Careful!"],
   putDown: ["Fine here.", "Good spot.", "Comfy.", "I'll watch from here."],
   petted: ["Hehe.", "That tickles.", "Okay, okay.", "Again?"],

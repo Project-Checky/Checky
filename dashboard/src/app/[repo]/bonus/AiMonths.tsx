@@ -235,6 +235,7 @@ export async function AiMonthsPanel({ repo }: { repo: string }) {
 
   return (
     <Panel
+      data-checky-sources={note.id}
       title={TITLE}
       description={first && last ? `${monthLabel(first.month)} to ${monthLabel(last.month)}, from the first marked change` : "from the first marked change"}
       info={

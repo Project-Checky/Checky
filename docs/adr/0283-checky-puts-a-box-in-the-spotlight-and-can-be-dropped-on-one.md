@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted. Extends 0261 and 0289.
+Accepted. Extends 0261 and 0289. Refined by 0358.
 
 ## Date
 

@@ -64,8 +64,9 @@ export async function answerTargets(repo: string, answer: Note): Promise<AnswerT
         const note = index.get(id);
         if (!note) continue;
         if (decided.has(id)) {
-          // The page of one decision (decisionHref in components/DecisionRow.tsx); its first panel is "Decision".
-          add({ label: str(note.payload.title, note.summary).trim(), href: `/${encodeURIComponent(repo)}/adrs/${encodeURIComponent(id)}`, box: "Decision" });
+          // The page of one decision (decisionHref in components/DecisionRow.tsx); its first panel is a box by the title of the decision.
+          const title = str(note.payload.title, note.summary).trim();
+          add({ label: title, href: `/${encodeURIComponent(repo)}/adrs/${encodeURIComponent(id)}`, box: title });
           continue;
         }
         for (const subject of note.subject) if (subject.type === "module") add(moduleTarget(subject.ref));

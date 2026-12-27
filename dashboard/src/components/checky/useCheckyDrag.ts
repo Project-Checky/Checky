@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef } from "react";
 import type { PointerEvent as ReactPointerEvent } from "react";
 
-import { nearestSnap, type SnapPoint } from "@/lib/checkyGuide";
+import { edgeScroll, nearestSnap, type SnapPoint } from "@/lib/checkyGuide";
 
 import { BOX_SELECTOR } from "./stage";
 import type { CheckyApi } from "./types";
@@ -15,6 +15,8 @@ export interface CheckyDrag {
 
 /** Pixels between pointer down and a move that turn a click into a drag. */
 const DRAG_AFTER = 6;
+/** Short, because the line covers the name of the box under him. */
+const PICKED_UP_MS = 900;
 /** How near a drop must be to his seat to land in it. */
 const SNAP_WITHIN = 140;
 /** The corner seat of the stage, while the bar with his seat is scrolled away. */
@@ -29,8 +31,8 @@ function prevent(event: Event): void {
 }
 
 /**
- * The box under his centre: the topmost element there that is not Checky himself (his figure and his
- * bubble), and the nearest box around it. The spotlight takes no pointer events, so it is not found.
+ * The box at a point: the topmost element there that is not Checky himself (his figure and his bubble),
+ * and the nearest box around it. The rings take no pointer events, so they are not found.
  */
 function boxAt(x: number, y: number): HTMLElement | null {
   const under = document.elementsFromPoint(x, y).find((element) => !element.closest(".checky-figure"));
@@ -39,19 +41,42 @@ function boxAt(x: number, y: number): HTMLElement | null {
   return box?.closest("main") ? box : null;
 }
 
+/** His place on this page (docs/adr/0303) as a snap point, if it is visible. */
+function placePoints(): SnapPoint<null>[] {
+  return Array.from(document.querySelectorAll<HTMLElement>("main [data-checky-perch]"))
+    .map((place) => place.getBoundingClientRect())
+    .filter((box) => box.width > 0 && box.bottom > 0 && box.top < window.innerHeight)
+    .map((box) => ({ x: box.left + box.width / 2, y: box.top + box.height / 2, item: null }));
+}
+
 /** His seat as a point to snap to: its centre, or the corner seat while the bar is out of view. */
-function seatPoint(api: CheckyApi): SnapPoint<() => void> {
+function seatPoint(): SnapPoint<null> {
   const seat = Array.from(document.querySelectorAll<HTMLElement>("[data-checky-home]")).find((element) => element.getClientRects().length > 0);
   const box = seat?.getBoundingClientRect();
-  const item = () => api.park("home");
-  if (box && box.bottom > 0 && box.top + box.height / 2 > 0) return { x: box.left + box.width / 2, y: box.top + box.height / 2, item };
-  return { x: CORNER.x + CORNER.size / 2, y: CORNER.y + CORNER.size / 2, item };
+  if (box && box.bottom > 0 && box.top + box.height / 2 > 0) return { x: box.left + box.width / 2, y: box.top + box.height / 2, item: null };
+  return { x: CORNER.x + CORNER.size / 2, y: CORNER.y + CORNER.size / 2, item: null };
 }
 
 /**
- * Dragging Checky: pick up after 6 px, follow the pointer, land on the drop. Dropped on a box he stands in
- * its corner and the onDrop listeners hear of it; else he snaps to his seat when near, or stays where he
- * is. The drag ends only his walk: the bubble, a tour and the spotlight go on.
+ * Where a drop would land: a box, "home", or null for free space. The box under the pointer wins; his
+ * centre is the fallback for the gaps between boxes. Used for both the preview and the drop.
+ */
+function landingAt(x: number, y: number, centerX: number, centerY: number): HTMLElement | "home" | null {
+  // The box that holds his place on this page (the hero of the briefing) puts him home: the user
+  // puts him back, and wants no explanation of it (docs/adr/0303).
+  const resolve = (box: HTMLElement) => (box.querySelector("[data-checky-perch]") ? "home" : box);
+  const under = boxAt(x, y);
+  if (under) return resolve(under);
+  if (nearestSnap(centerX, centerY, [seatPoint(), ...placePoints()], SNAP_WITHIN)) return "home";
+  const beside = boxAt(centerX, centerY);
+  return beside ? resolve(beside) : null;
+}
+
+/**
+ * Dragging Checky with a mouse, pen or finger (docs/adr/0358). The drag starts after 6 px. A ring marks the
+ * box under the pointer, and the page scrolls near the window edges. Dropped on a box, he stands in its
+ * corner and the onDrop listeners are called; otherwise he snaps home when close, or stays where he is.
+ * Escape cancels. Also works with reduced motion, just without the glide and the wiggle.
  */
 export function useCheckyDrag(api: CheckyApi): CheckyDrag {
   const dragged = useRef(false);
@@ -70,10 +95,10 @@ export function useCheckyDrag(api: CheckyApi): CheckyDrag {
 
   const onPointerDown = useCallback(
     (event: ReactPointerEvent<HTMLElement>) => {
-      if (event.button !== 0 || event.pointerType === "touch") return;
-      if (event.pointerType !== "mouse" && !window.matchMedia("(pointer: fine)").matches) return;
+      // Ignore a second finger.
+      if (event.button !== 0 || !event.isPrimary) return;
       // A press holds the click of the user (a lead); a plain walk may be interrupted.
-      if (api.still() || api.pressing()) return;
+      if (api.pressing()) return;
       const checky = api.element() ?? event.currentTarget;
       const start = checky.getBoundingClientRect();
       if (start.width === 0 || start.height === 0) return;
@@ -90,6 +115,11 @@ export function useCheckyDrag(api: CheckyApi): CheckyDrag {
       let y = startY;
       let dragging = false;
       let frame = 0;
+      let lastTime = 0;
+      let scrollRest = 0;
+      // His seat is at the top edge, so grabbing him there would scroll at once. Wait until the pointer has left the edge.
+      let leftTop = false;
+      let leftBottom = false;
       const listeners = new AbortController();
       const { signal } = listeners;
 
@@ -104,6 +134,39 @@ export function useCheckyDrag(api: CheckyApi): CheckyDrag {
           width,
           height,
         };
+      };
+
+      const landing = (at: ReturnType<typeof corner>) => landingAt(x, y, at.x + at.width / 2, at.y + at.height / 2);
+
+      const scrollAtEdge = (seconds: number) => {
+        const speed = edgeScroll(y, window.innerHeight);
+        if (speed >= 0) leftTop = true;
+        if (speed <= 0) leftBottom = true;
+        if (speed === 0 || (speed < 0 ? !leftTop : !leftBottom)) {
+          scrollRest = 0;
+          return;
+        }
+        // Some browsers round scroll offsets, so slow scrolling would never move. Collect whole pixels instead.
+        scrollRest += speed * seconds;
+        const by = Math.trunc(scrollRest);
+        scrollRest -= by;
+        if (by !== 0) window.scrollBy({ top: by, behavior: "instant" });
+      };
+
+      // Runs every frame, because the page keeps scrolling while the pointer rests at an edge.
+      const tick = (time: number) => {
+        // The desk opened and moved him there.
+        if (api.atDesk()) {
+          drop();
+          return;
+        }
+        frame = requestAnimationFrame(tick);
+        scrollAtEdge(lastTime === 0 ? 0 : Math.min((time - lastTime) / 1000, 0.05));
+        lastTime = time;
+        const at = corner();
+        api.hold({ x: at.x, y: at.y });
+        const goal = landing(at);
+        api.aim(goal instanceof HTMLElement ? goal : null);
       };
 
       const stop = () => {
@@ -132,65 +195,87 @@ export function useCheckyDrag(api: CheckyApi): CheckyDrag {
         forget.current = done;
       };
 
-      const drop = () => {
+      /** Ends the drag without placing him. */
+      const release = () => {
         stop();
-        if (!dragging) return;
         try {
           if (checky.hasPointerCapture(pointerId)) checky.releasePointerCapture(pointerId);
         } catch {
           // the pointer is gone already
         }
-        const at = corner();
         api.effect(null);
         api.hold(null);
-        const found = boxAt(at.x + at.width / 2, at.y + at.height / 2);
-        // The box that holds his place on this page (the hero of the briefing) puts him home: the user
-        // puts him back, and wants no explanation of it (docs/adr/0303).
-        const home = found?.querySelector("[data-checky-perch]") ? found : null;
-        const box = home ? null : found;
-        if (home) api.park("home");
-        else if (box) api.park(box, { corner: true });
-        else {
-          const snap = nearestSnap(at.x + at.width / 2, at.y + at.height / 2, [seatPoint(api)], SNAP_WITHIN);
-          if (snap) snap.item();
-          else api.park({ x: at.x, y: at.y });
+      };
+
+      const drop = () => {
+        if (!dragging) {
+          stop();
+          return;
         }
-        api.effect("squash");
+        const at = corner();
+        const goal = landing(at);
+        release();
+        waitForClick();
+        if (api.atDesk()) return;
+        const box = goal instanceof HTMLElement ? goal : null;
+        if (box) void api.land(box, { corner: true });
+        else if (goal === "home") void api.land("home");
+        else {
+          api.park({ x: at.x, y: at.y });
+          api.effect("squash");
+        }
         // On a box the listener explains it, so his "put down" line would only be overwritten. In an
         // open bubble (a chat, a tour stop) the line would replace what the user reads there.
         const quiet = api.bubbleOpen();
         if (!box && !quiet) api.sayMoment("putDown");
         const heard = api.dropped(box);
         if (box && !heard && !quiet) api.sayMoment("putDown");
-        waitForClick();
+      };
+
+      /** Escape. The button is still down, so the click to ignore comes later than after a drop. */
+      const cancel = () => {
+        release();
+        void api.putBack();
+        const up = new AbortController();
+        const ended = (last: PointerEvent) => {
+          if (last.pointerId !== pointerId) return;
+          up.abort();
+          waitForClick();
+        };
+        window.addEventListener("pointerup", ended, { signal: up.signal });
+        window.addEventListener("pointercancel", ended, { signal: up.signal });
+        forget.current = () => {
+          up.abort();
+          dragged.current = false;
+          forget.current = null;
+        };
       };
 
       const gesture = { stop, drop };
 
       const onMove = (move: PointerEvent) => {
         if (move.pointerId !== pointerId) return;
+        // The pointerup got lost. Without this he would stick to the mouse.
+        if ((move.buttons & 1) === 0) {
+          drop();
+          return;
+        }
         x = move.clientX;
         y = move.clientY;
-        if (!dragging) {
-          if (Math.hypot(x - startX, y - startY) <= DRAG_AFTER) return;
-          dragging = true;
-          forget.current?.();
-          dragged.current = true;
-          try {
-            // Keeps the moves coming over a frame of another page and outside the window.
-            checky.setPointerCapture(pointerId);
-          } catch {
-            // the window listeners still follow the pointer
-          }
-          api.effect("wiggle");
-          if (!api.bubbleOpen()) api.sayMoment("pickedUp");
+        if (dragging || Math.hypot(x - startX, y - startY) <= DRAG_AFTER) return;
+        dragging = true;
+        forget.current?.();
+        dragged.current = true;
+        try {
+          // Keeps the moves coming over a frame of another page and outside the window.
+          checky.setPointerCapture(pointerId);
+        } catch {
+          // the window listeners still follow the pointer
         }
-        if (frame) return;
-        frame = requestAnimationFrame(() => {
-          frame = 0;
-          const at = corner();
-          api.hold({ x: at.x, y: at.y });
-        });
+        api.effect("wiggle");
+        // Keep the "checking" line, he may be put back with Escape.
+        if (!api.bubbleOpen() && !api.asking()) api.sayMoment("pickedUp", { ms: PICKED_UP_MS });
+        frame = requestAnimationFrame(tick);
       };
 
       const onUp = (up: PointerEvent) => {
@@ -205,12 +290,34 @@ export function useCheckyDrag(api: CheckyApi): CheckyDrag {
         if (lost.pointerId === pointerId) drop();
       };
 
+      const onKey = (key: KeyboardEvent) => {
+        if (key.key !== "Escape" || !dragging) return;
+        // The bubble, the tour and the desk listen for Escape too.
+        key.preventDefault();
+        key.stopImmediatePropagation();
+        cancel();
+      };
+
+      // After a context menu (ctrl click on a Mac) the pointer up never arrives. A long press on a
+      // touch screen also asks for a menu; suppress it there and keep dragging.
+      const onMenu = (menu: Event) => {
+        if (event.pointerType === "touch") menu.preventDefault();
+        else drop();
+      };
+
       window.addEventListener("pointermove", onMove, { signal });
       window.addEventListener("pointerup", onUp, { signal });
       window.addEventListener("pointercancel", onLost, { signal });
-      checky.addEventListener("lostpointercapture", onLost, { signal });
-      // After a context menu (ctrl click on a Mac) the pointer up never arrives.
-      window.addEventListener("contextmenu", drop, { signal });
+      checky.addEventListener(
+        "lostpointercapture",
+        (lost) => {
+          // On touch, the child element under the finger has the capture first. Its loss bubbles up here.
+          if (lost.target === checky) onLost(lost);
+        },
+        { signal },
+      );
+      window.addEventListener("keydown", onKey, { signal, capture: true });
+      window.addEventListener("contextmenu", onMenu, { signal });
       // No text selection and no image drag by the browser while he is held.
       window.addEventListener("selectstart", prevent, { signal });
       window.addEventListener("dragstart", prevent, { signal });

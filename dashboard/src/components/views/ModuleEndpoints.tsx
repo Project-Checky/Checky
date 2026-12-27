@@ -55,7 +55,7 @@ export async function ModuleEndpoints({ repo, module, frame, commit, label, gith
 
   return (
     <Fold summary="Endpoints" count={formatInt(endpoints.length)} className="col-span-12" contentClassName="mt-2">
-      <Card data-checky-box="" data-checky-title="Endpoints" data-checky-sources={note.id} className="min-w-0 gap-0 py-0">
+      <Card data-checky-box="" data-checky-title={`Endpoints of ${module}`} data-checky-sources={note.id} className="min-w-0 gap-0 py-0">
         <DataTable
           columns={columns}
           rows={endpoints}

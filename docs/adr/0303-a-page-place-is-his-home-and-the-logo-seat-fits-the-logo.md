@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted. Refines 0289. Refined by 0357.
+Accepted. Refines 0289. Refined by 0357 and 0358.
 
 ## Date
 
