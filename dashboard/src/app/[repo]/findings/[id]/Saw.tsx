@@ -182,7 +182,7 @@ export function Saw({ repo, finding, statement, graph, parts, snapshotLabel, hot
                     <li key={edge.selector} className="flex flex-wrap items-baseline justify-between gap-x-3 py-1">
                       <AppLink
                         href={mapHref(repo, { snapshot: snapshotLabel, highlight: parts.involved.slice(0, 40), edge: edge.selector })}
-                        className="font-mono text-[13px] no-underline hover:underline"
+                        className="font-mono text-[13px] link-line"
                       >
                         {edge.src} → {edge.dst}
                       </AppLink>

@@ -42,7 +42,7 @@ export const GLIDE_MS = 420;
 export const DESK_MS = 520;
 /** Frames without a change before he stops following the element he stands at. */
 const STABLE_FRAMES = 6;
-/** How long the control he presses stays yellow, and how long he waits before its click. */
+/** How long the control he presses stays marked, and how long he waits before its click. */
 export const PRESS_MS = 400;
 export const GREETED_KEY = "checky:greeted";
 

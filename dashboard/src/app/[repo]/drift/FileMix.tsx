@@ -12,7 +12,7 @@ const SIZE = { width: 300, height: 170 };
 const MARGIN = { top: 12, right: 14, bottom: 36, left: 44 };
 const PLOT = { width: SIZE.width - MARGIN.left - MARGIN.right, height: SIZE.height - MARGIN.top - MARGIN.bottom };
 
-// Data marks are navy (chart-1) for the code and the tests, grey for the rest. Spelled out so Tailwind sees every class.
+// Data marks are blue (chart-1) for the code and the tests, grey for the rest. Spelled out so Tailwind sees every class.
 const FILL: Record<Role, string> = {
   production: "fill-chart-1",
   test: "fill-chart-1/45",

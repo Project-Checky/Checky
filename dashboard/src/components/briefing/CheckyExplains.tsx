@@ -77,11 +77,11 @@ export function CheckyExplains({ repo, title, text, sources, initial, mood = "at
             {answer.sources.map((source) => (
               <li key={source.href} className="min-w-0">
                 {source.external ? (
-                  <a href={source.href} target="_blank" rel="noreferrer" className="text-primary no-underline hover:underline">
+                  <a href={source.href} target="_blank" rel="noreferrer" className="link-line">
                     {source.title}
                   </a>
                 ) : (
-                  <AppLink href={source.href} className="text-primary no-underline hover:underline">
+                  <AppLink href={source.href} className="link-line">
                     {source.title}
                   </AppLink>
                 )}

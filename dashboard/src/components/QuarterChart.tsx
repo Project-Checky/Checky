@@ -58,7 +58,7 @@ function dateAt(points: readonly QuarterPoint[], date: string, band: number): nu
 }
 
 /**
- * One value per calendar quarter, as columns or as a line, in the idiom of the drift charts: navy marks,
+ * One value per calendar quarter, as columns or as a line, in the idiom of the drift charts: blue marks,
  * grid lines at round numbers, years under the axis and a tooltip per quarter. A partial quarter keeps the
  * hue but is drawn hollow and dashed, so it reads as unfinished rather than as a drop.
  */

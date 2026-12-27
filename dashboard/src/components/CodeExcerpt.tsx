@@ -37,7 +37,7 @@ export function CodeExcerpt({ path, start, end, text, language, commit, url, max
         {language ? <span className="whitespace-nowrap text-code-faint">{language}</span> : null}
         {commit ? <span className="whitespace-nowrap text-code-faint">@{shortCommit(commit)}</span> : null}
         {url ? (
-          <a className="ml-auto font-sans whitespace-nowrap text-code-link no-underline hover:underline" href={url} target="_blank" rel="noreferrer">
+          <a className="ml-auto font-sans whitespace-nowrap text-code-link link-line" href={url} target="_blank" rel="noreferrer">
             Open on GitHub
           </a>
         ) : null}

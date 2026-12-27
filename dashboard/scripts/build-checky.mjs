@@ -3,7 +3,7 @@
 //
 // Each animated file carries its own <style>. Browsers run CSS animations inside an SVG that a page shows
 // with <img>, and the media query for reduced motion switches them off. A still file is the same drawing
-// without the style, for small sizes and for the `still` prop of <Mascot>.
+// without the motion, for small sizes and for the `still` prop of <Mascot>.
 
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -278,10 +278,21 @@ function style(mood) {
   return `<style>\n${rules}\n${frames}\n</style>`;
 }
 
+/*
+  His outline is dark ink and would vanish on a dark page. An SVG in an <img> resolves prefers-color-scheme
+  from the color-scheme of the element that shows it, and the .dark class sets that one, so the file follows
+  the theme of the dashboard without a second set of drawings.
+*/
+const DARK_OUTLINE = `@media (prefers-color-scheme:dark){[stroke="${O}"]{stroke:#b7d3e8}}`;
+
+/** The lines of the wave reach past the right edge of the common box. */
+const VIEW_BOX = { waving: "0 -2 122 122" };
+
 function svg(mood, animated) {
   return (
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" class="${mood}" fill="none" stroke-linecap="round" stroke-linejoin="round" role="img" aria-labelledby="title">\n` +
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${VIEW_BOX[mood] ?? "0 0 120 120"}" class="${mood}" fill="none" stroke-linecap="round" stroke-linejoin="round" role="img" aria-labelledby="title">\n` +
     `<title id="title">Checky, ${mood}</title>\n` +
+    `<style>${DARK_OUTLINE}</style>\n` +
     (animated ? style(mood) + "\n" : "") +
     defs + "\n" + DRAWINGS[mood] + "\n</svg>\n"
   );

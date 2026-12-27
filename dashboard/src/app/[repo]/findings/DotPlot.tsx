@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent, type PointerEvent } from "react";
 
 import { AppLink } from "@/components/AppLink";
+import { RING_PATH } from "@/components/Mark";
 import { RankNumeral } from "@/components/ScoreBadge";
 import { overlay } from "@/components/surface";
 import { cn } from "@/lib/utils";
@@ -325,6 +326,8 @@ export function DotPlot({ geom, selection, label }: DotPlotProps) {
   const draftLeft = draft ? x(draft.lo) : 0;
   const draftRight = draft ? x(draft.hi + 1) : 0;
   const highlighted = [shown, markedIndex].filter((index): index is number => index !== null && index !== undefined);
+  // The finding the list opens with: the highest score that is in the selection.
+  const first = order.filter((index) => dot(index).info.status === 0).sort((a, b) => (dot(a).info.rank ?? Infinity) - (dot(b).info.rank ?? Infinity))[0];
   const current = shown === null ? null : dot(shown).info;
 
   return (
@@ -334,7 +337,7 @@ export function DotPlot({ geom, selection, label }: DotPlotProps) {
         role="group"
         aria-label={label}
         viewBox={`0 0 ${geom.width} ${geom.height}`}
-        className={cn("block h-auto w-full touch-pan-y select-none", draft ? "cursor-ew-resize" : "cursor-crosshair")}
+        className={cn("block h-auto w-full touch-pan-y overflow-visible select-none", draft ? "cursor-ew-resize" : "cursor-crosshair")}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
@@ -389,9 +392,16 @@ export function DotPlot({ geom, selection, label }: DotPlotProps) {
             </a>
           );
         })}
-        {highlighted.map((index) => {
+        {/* Checky's pen: the first finding of the list, or the one under the pointer. */}
+        {(highlighted.length > 0 ? highlighted : first === undefined ? [] : [first]).map((index) => {
           const { cx, cy } = dot(index);
-          return <circle key={`ring-${index}`} className="pointer-events-none fill-none stroke-foreground" cx={cx} cy={cy} r={geom.radius * 2.1} strokeWidth={Math.max(1.2, geom.radius * 0.4)} />;
+          const size = Math.max(geom.radius * 5, 20);
+          return (
+            // The box of the ring is 100 x 100; the scale brings it to the size of the dot.
+            <g key={`ring-${index}`} className="pointer-events-none" transform={`translate(${cx - size / 2} ${cy - size / 2}) scale(${size / 100})`}>
+              <path className={cn("fill-none stroke-marker", highlighted.length === 0 && "mark-ring")} pathLength={100} vectorEffect="non-scaling-stroke" strokeWidth={3} d={RING_PATH} />
+            </g>
+          );
         })}
         <line className="stroke-border-strong" x1={geom.inset} x2={geom.right} y1={geom.base + 0.5} y2={geom.base + 0.5} />
         {geom.ticks.map((tick) => (
@@ -433,7 +443,7 @@ export function DotPlot({ geom, selection, label }: DotPlotProps) {
       {draft ? (
         <span
           aria-live="polite"
-          className="pointer-events-none absolute top-1 rounded-full bg-secondary-foreground px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap text-secondary tabular-nums"
+          className="pointer-events-none absolute top-1 rounded-sm bg-secondary-foreground px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap text-secondary tabular-nums"
           style={draftLeft / geom.width > 0.55 ? { right: `calc(100% - ${percent(draftRight)})` } : { left: percent(draftLeft) }}
         >
           {rangeLabel(draft)}, {inDraft} {inDraft === 1 ? "finding" : "findings"}
@@ -467,7 +477,7 @@ export function DotPlot({ geom, selection, label }: DotPlotProps) {
           <div className="mt-2 flex flex-wrap items-baseline gap-x-1.5 pl-10 text-xs">
             <span className="text-muted-foreground">Score</span>
             <span className="text-base leading-none text-foreground tabular-nums">{current.score}</span>
-            <span className="font-semibold text-chart-1">{current.band}</span>
+            <span className="font-semibold text-foreground">{current.band}</span>
           </div>
           {current.dismissed !== null ? (
             <p className="mt-1.5 pl-10 text-xs text-muted-foreground">Dismissed{current.dismissed ? `: ${current.dismissed}` : "."}</p>
@@ -478,7 +488,7 @@ export function DotPlot({ geom, selection, label }: DotPlotProps) {
             <p className="mt-1.5 pl-10 text-xs text-muted-foreground">On page {current.page} of the list.</p>
           ) : null}
           {pinned !== null ? (
-            <AppLink href={current.href} className="mt-2 ml-10 inline-flex text-sm text-primary no-underline hover:underline">
+            <AppLink href={current.href} className="mt-2 ml-10 inline-flex text-sm link-line">
               Open finding
             </AppLink>
           ) : null}

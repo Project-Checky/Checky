@@ -1,13 +1,13 @@
 "use client";
 
-import { CheckIcon, FolderGit2Icon } from "lucide-react";
+import { CheckIcon, ChevronDownIcon, GitBranchIcon } from "lucide-react";
 
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import type { RepoRef } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 import { AppLink } from "./AppLink";
-import { brandFocus, brandGhost, headerItem, headerItemLabel } from "./shell";
+import { headerFocus, headerGhost, headerItem } from "./shell";
 
 /** The current repository as a header item; the menu lists every repository. */
 export function RepoSwitcher({ repos, current }: { repos: readonly RepoRef[]; current: string }) {
@@ -18,10 +18,12 @@ export function RepoSwitcher({ repos, current }: { repos: readonly RepoRef[]; cu
       <DropdownMenuTrigger
         aria-label={`Repository: ${name}. Switch repository`}
         title="Switch repository"
-        className={cn(headerItem, brandGhost, brandFocus)}
+        className={cn(headerItem, headerGhost, headerFocus)}
       >
-        <FolderGit2Icon aria-hidden="true" />
-        <span className={headerItemLabel}>{name}</span>
+        <GitBranchIcon aria-hidden="true" />
+        {/* This label stays visible on a phone, so you can see which repository is open. */}
+        <span className="max-w-32 truncate max-sm:max-w-24">{name}</span>
+        <ChevronDownIcon aria-hidden="true" className="size-4! text-muted-foreground" />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-auto min-w-64 p-1.5">
         <DropdownMenuLabel className="px-2.5 pt-1.5 pb-1 text-xs font-normal">Repositories</DropdownMenuLabel>

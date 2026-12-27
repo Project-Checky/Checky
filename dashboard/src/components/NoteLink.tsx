@@ -23,7 +23,7 @@ export function NoteLink({ repo, id, children, className, title }: NoteLinkProps
     <AppLink
       href={noteHref(repo, id)}
       className={cn(
-        "text-primary no-underline hover:text-primary-hover hover:underline",
+        "link-line hover:text-primary-hover",
         children ? null : "font-mono text-xs whitespace-nowrap",
         className,
       )}

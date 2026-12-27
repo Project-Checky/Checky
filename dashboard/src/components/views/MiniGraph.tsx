@@ -46,7 +46,7 @@ const fixed = (value: number): string => value.toFixed(1);
 /** The red border and tint of NODE_CYCLE (flow/marks.ts), as SVG classes. */
 const SVG_CYCLE = "fill-danger-bg stroke-destructive stroke-[1.5]";
 
-// The same marks as the canvases (flow/marks.ts): navy for what the finding names, red for a cycle,
+// The same marks as the canvases (flow/marks.ts): blue for what the finding names, red for a cycle,
 // grey for the rest. The picture stays a server-drawn SVG; only its vocabulary is shared.
 const EDGE_TONE = {
   plain: { tone: "plain", width: 1.5 },
@@ -133,7 +133,7 @@ export function MiniGraph({ repo, graph, modules, highlight, snapshot }: MiniGra
               <polygon points={`${fixed(ex)},${fixed(ey)} ${wing(0.4)} ${wing(-0.4)}`} className={ARROW_FILL[tone]} />
               {isHot ? (
                 <g className={EDGE_LABEL[tone]}>
-                  <rect x={fixed(lx - pill / 2)} y={fixed(ly - 9)} width={fixed(pill)} height={18} rx={9} className="fill-card stroke-border" />
+                  <rect x={fixed(lx - pill / 2)} y={fixed(ly - 9)} width={fixed(pill)} height={18} rx={5} className="fill-card stroke-border" />
                   <text x={fixed(lx)} y={fixed(ly + 4)} className="fill-current font-mono text-[11px] font-semibold" textAnchor="middle">
                     {label}
                   </text>

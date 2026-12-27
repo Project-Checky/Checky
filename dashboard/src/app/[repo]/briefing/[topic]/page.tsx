@@ -83,7 +83,7 @@ function Bars({ rows, max, unit }: { rows: readonly { name: string; value: numbe
       {rows.map((row) => (
         <div key={row.name} className="contents">
           {row.href ? (
-            <a href={row.href} target="_blank" rel="noreferrer" className="min-w-0 font-mono text-xs text-primary no-underline [overflow-wrap:anywhere] hover:underline">
+            <a href={row.href} target="_blank" rel="noreferrer" className="min-w-0 font-mono text-xs link-line [overflow-wrap:anywhere]">
               {row.name}
             </a>
           ) : (
@@ -122,7 +122,7 @@ export default async function BriefingTopicPage(props: PageProps<"/[repo]/briefi
   const since = facts.compare === today.byDefault ? undefined : facts.compare;
   const known = await getNoteIndex(repo);
   const back = (
-    <AppLink href={withParams(`/${repo}`, { since })} className="inline-flex items-center gap-1 text-[13px] text-primary no-underline hover:underline">
+    <AppLink href={withParams(`/${repo}`, { since })} className="inline-flex items-center gap-1 text-[13px] link-line">
       <ChevronLeftIcon className="size-4" aria-hidden="true" />
       Briefing, {comparisonPhrase(facts)}
     </AppLink>

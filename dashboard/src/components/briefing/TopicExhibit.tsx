@@ -1,12 +1,13 @@
 import { ArrowRightIcon } from "lucide-react";
 import { Fragment, type ReactNode } from "react";
 
+import { PenRing } from "@/components/Mark";
 import { Badge } from "@/components/ui/badge";
 import { changeTitle, cycleCounts, endpointCounts, findingCounts, hotFiles, largeLimit, newUsages, ruleBreakCounts, type LookFirst, type Topic } from "@/lib/briefingRows";
 import { shortDay, type Facts } from "@/lib/today";
 import { cn } from "@/lib/utils";
 
-import { formatCount } from "./words";
+import { formatCount, markedFigure } from "./words";
 
 // The chart of one topic. Each type of news has one form that fits it, and every number comes from the facts.
 // A chart fills the width of its zone: one part across, or two parts side by side.
@@ -90,20 +91,24 @@ interface DayPoint {
 }
 
 /** One column per day with its number on top. A dashed line marks the usual value of a day. */
-function Days({ points, usual, unit }: { points: readonly DayPoint[]; usual: number | null; unit: string }) {
+function Days({ points, usual, unit, marked = false }: { points: readonly DayPoint[]; usual: number | null; unit: string; /** Circle the largest day of the period: the figure of this chart is the marked one. */ marked?: boolean }) {
   const max = Math.max(...points.map((point) => point.value), usual ?? 0, 1);
   const some = points.some((point) => point.inWindow) && !points.every((point) => point.inWindow);
   const mid = Math.floor(points.length / 2);
+  const peak = marked ? points.filter((point) => point.inWindow).sort((a, b) => b.value - a.value)[0] : undefined;
   return (
-    <div role="img" aria-label={`${unit} per day: ${points.map((point) => `${shortDay(point.date)} ${point.value}`).join(", ")}`} className="mt-4 flex flex-col gap-1">
-      <div className="relative grid h-[92px] auto-cols-fr grid-flow-col items-end gap-1.5 border-b border-border-strong">
+    <div role="img" aria-label={`${unit} per day: ${points.map((point) => `${shortDay(point.date)} ${point.value}`).join(", ")}`} className="mt-5 flex flex-col gap-1">
+      <div className="relative grid h-[120px] auto-cols-fr grid-flow-col items-end gap-1.5 border-b border-border-strong">
         {points.map((point) => (
           <span
             key={point.date}
             className={cn("relative min-h-0.5 rounded-t-sm", !some || point.inWindow ? "bg-chart-1" : "bg-muted-foreground/35")}
             style={{ height: `${Math.max(3, (point.value / max) * 100)}%` }}
           >
-            <span className="absolute bottom-full left-1/2 mb-px -translate-x-1/2 text-[11px] font-semibold tabular-nums">{point.value}</span>
+            <span className="absolute bottom-full left-1/2 mb-px -translate-x-1/2 text-[11px] font-semibold tabular-nums">
+              {point.value}
+              {point === peak ? <PenRing className="-inset-x-2 -inset-y-0.5" /> : null}
+            </span>
           </span>
         ))}
         {usual !== null ? <span className="absolute inset-x-0 border-t border-dashed border-muted-foreground" style={{ bottom: `${(usual / max) * 100}%` }} /> : null}
@@ -174,7 +179,7 @@ export function TopicExhibit({ topic, facts }: TopicExhibitProps) {
               </p>
             ) : null}
           </div>
-          <Days points={figure.series.map((point) => ({ ...point, inWindow: point.date >= start }))} usual={perDay ? (candidate.usual?.value ?? null) : null} unit="Bug reports" />
+          <Days points={figure.series.map((point) => ({ ...point, inWindow: point.date >= start }))} usual={perDay ? (candidate.usual?.value ?? null) : null} unit="Bug reports" marked={markedFigure(facts, [topic]) === figure.id} />
           {entries.length > 0 ? (
             <>
               <Caption>The newest ones</Caption>

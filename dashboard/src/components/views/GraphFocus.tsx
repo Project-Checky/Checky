@@ -35,7 +35,7 @@ const FILE_EDGES = 30;
 
 const MISSING = cn(surfaceInset, "text-[13px] text-muted-foreground");
 const PADDED = "px-5 pb-5 text-[13px] text-muted-foreground";
-const MONO_LINK = "font-mono text-xs text-primary hover:underline [overflow-wrap:anywhere]";
+const MONO_LINK = "font-mono text-xs [overflow-wrap:anywhere] link-line";
 
 const baseName = (path: string): string => path.split("/").at(-1) ?? path;
 
@@ -107,7 +107,7 @@ export async function GraphFocus({ repo, module, snapshot, frame }: GraphFocusPr
         {graph ? (
           <>
             The dependency graph of {graph.snapshot?.label ?? "this snapshot"} has no module named <code>{module}</code>.{" "}
-            <AppLink href={mapHref(repo, { snapshot: graph.snapshot?.label })} className="text-primary hover:underline">
+            <AppLink href={mapHref(repo, { snapshot: graph.snapshot?.label })} className="link-line">
               Open the map
             </AppLink>
           </>
@@ -257,7 +257,7 @@ export async function GraphFocus({ repo, module, snapshot, frame }: GraphFocusPr
           description={`direct dependencies at ${label ?? "this snapshot"}`}
           info="The number on the right of a neighbour is the count of references; it opens the edge in the map."
           actions={
-            <AppLink href={mapHref(repo, { snapshot: label, select: module })} className="text-[13px] text-primary hover:underline">
+            <AppLink href={mapHref(repo, { snapshot: label, select: module })} className="text-[13px] link-line">
               Show in the map
             </AppLink>
           }
@@ -298,7 +298,7 @@ export async function GraphFocus({ repo, module, snapshot, frame }: GraphFocusPr
                     {name === module ? (
                       <b className="font-semibold">{name}</b>
                     ) : (
-                      <AppLink href={moduleHref(repo, name, label)} className="text-primary hover:underline">
+                      <AppLink href={moduleHref(repo, name, label)} className="link-line">
                         {name}
                       </AppLink>
                     )}

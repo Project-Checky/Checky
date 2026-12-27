@@ -10,7 +10,7 @@ import { PageStack } from "@/components/PageGrid";
 import { PageHeader } from "@/components/PageHeader";
 import { Button } from "@/components/ui/button";
 import { SnapshotSwitch } from "@/components/views/SnapshotSwitch";
-import { detectorCap, getManifest, getNotes } from "@/lib/board";
+import { detectorCap, getManifest, getNoteIndex, getNotes, getRelations } from "@/lib/board";
 import { categoryName, detectorName } from "@/lib/detectors";
 import { compareFindings, findingsAnalysed, getFindingIndex, getFindings, type Finding } from "@/lib/findings";
 import { findingsOverTime } from "@/lib/findingsOverTime";
@@ -19,12 +19,15 @@ import { parsePersona, personaInfo, withPersona, type Persona } from "@/lib/pers
 import { SNAPSHOT_PARAM, firstParam } from "@/lib/snapshots";
 import { getDismissals, getOpenIssues, triageKey } from "@/lib/triage";
 import type { Snapshot } from "@/lib/types";
+import { cn } from "@/lib/utils";
 
+import { codeEvidence } from "./[id]/evidence";
 import { BAND_PARAM, RANGE_PARAM, bandCounts, bandId, bandRangeLabel, distributionSentence, inRange, parseBand, parseRange, rangeLabel, rangeParam, reaches } from "./bands";
 import { FilterRow, type ActiveFilter, type FilterGroup } from "./FilterRow";
 import { FindingsOverTime } from "./FindingsOverTime";
 import { GoneList, NotAnalysedList, UnrankedList } from "./OtherLists";
 import { Paging } from "./Paging";
+import { placesOf } from "./places";
 import { ResultList, type FindingLabel, type Triage } from "./ResultList";
 import { ScoreChart } from "./ScoreChart";
 
@@ -164,6 +167,9 @@ export default async function FindingsPage(props: PageProps<"/[repo]/findings">)
   const pages = Math.max(1, Math.ceil(ranked.length / PAGE));
   const page = Number.isInteger(pageParam) && pageParam >= 1 ? Math.min(pageParam, pages) : 1;
   const shown = ranked.slice((page - 1) * PAGE, page * PAGE);
+  // Only the places of the findings on this page are read, for the code under each row.
+  const [index, relations] = shown.length > 0 ? await Promise.all([getNoteIndex(repo), getRelations(repo)]) : [null, null];
+  const places = new Map(index && relations ? shown.map((finding) => [finding.id, placesOf(finding, codeEvidence(finding, index, relations), manifest?.github, snapshot?.commit)]) : []);
   const filtered = chosen.detector !== "" || chosen.category !== "" || chosen.module !== "" || onlyNew;
 
   // Every list of the page is filtered, so the counts cover all of them. A snapshot without findings
@@ -257,7 +263,7 @@ export default async function FindingsPage(props: PageProps<"/[repo]/findings">)
       </EmptyState>
     ) : (
       <PageStack>
-        <ResultList repo={repo} findings={shown} persona={persona} snapshotOf={snapshotOf} label={label} triage={triage} />
+        <ResultList repo={repo} findings={shown} persona={persona} snapshotOf={snapshotOf} label={label} triage={triage} places={places} markFirst={page === 1} />
         <Paging page={page} pages={pages} from={(page - 1) * PAGE + 1} to={(page - 1) * PAGE + shown.length} total={ranked.length} hrefFor={(number) => findingsHref(repo, { ...current, page: number > 1 ? String(number) : undefined })} />
       </PageStack>
     );
@@ -314,6 +320,8 @@ export default async function FindingsPage(props: PageProps<"/[repo]/findings">)
 
       {findings.ranked.length > 0 || groups.length > 0 || dismissedToggle ? (
         <div className="flex flex-col gap-4">
+          {/* The two charts side by side, so the list starts on the first screen. */}
+          <div className={cn("grid min-w-0 gap-4", findings.ranked.length > 0 && overTime && "xl:grid-cols-[minmax(0,1fr)_340px]")}>
           {findings.ranked.length > 0 ? (
             <ScoreChart
               findings={findings.ranked}
@@ -332,6 +340,7 @@ export default async function FindingsPage(props: PageProps<"/[repo]/findings">)
             />
           ) : null}
           {overTime ? <FindingsOverTime chart={overTime} hrefFor={hrefFor} /> : null}
+          </div>
           {groups.length > 0 || dismissedToggle ? (
             <FilterRow
               active={active}

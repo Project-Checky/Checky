@@ -36,7 +36,7 @@ export function MascotCallout({ repo, note, mood = "attentive", text, detail, hr
   const full = typeof note === "object" && note !== null ? note : null;
   const sentence = text ?? full?.summary ?? "";
   const sentenceClass = "text-sm leading-snug font-semibold text-foreground [overflow-wrap:anywhere]";
-  const linkClass = cn(sentenceClass, "text-primary no-underline hover:underline");
+  const linkClass = cn(sentenceClass, "link-line");
 
   return (
     <div className={cn("flex min-w-0 items-center gap-4 max-sm:items-start", framed && [surface, surfacePad], className)}>

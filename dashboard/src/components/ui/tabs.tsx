@@ -23,11 +23,11 @@ function Tabs({
   )
 }
 
-// Check24 draws tabs as one pill-shaped track with a hairline border; the active segment is a light blue pill.
+// Tabs are one track with a hairline border; the active segment is filled with ink.
 // Horizontal tracks scroll inside their own box on narrow screens so they never widen the page,
-// unless `wrap` is set: then they wrap below sm, and a pill would cut into the corner items of two rows, so the track turns into a box.
+// unless `wrap` is set: then they wrap below sm, onto a second row.
 const tabsListVariants = cva(
-  "group/tabs-list inline-flex items-center text-muted-foreground group-data-horizontal/tabs:w-full group-data-horizontal/tabs:justify-start group-data-horizontal/tabs:gap-1 group-data-horizontal/tabs:overflow-x-auto group-data-horizontal/tabs:rounded-full group-data-horizontal/tabs:bg-card group-data-horizontal/tabs:p-1 group-data-horizontal/tabs:shadow-[inset_0_0_0_1px_var(--border)] group-data-horizontal/tabs:[scrollbar-width:none] group-data-horizontal/tabs:sm:w-fit group-data-horizontal/tabs:sm:max-w-full group-data-vertical/tabs:h-fit group-data-vertical/tabs:flex-col group-data-vertical/tabs:items-stretch group-data-vertical/tabs:shadow-[inset_-1px_0_0_var(--border)]",
+  "group/tabs-list inline-flex items-center text-muted-foreground group-data-horizontal/tabs:w-full group-data-horizontal/tabs:justify-start group-data-horizontal/tabs:gap-1 group-data-horizontal/tabs:overflow-x-auto group-data-horizontal/tabs:rounded-lg group-data-horizontal/tabs:bg-card group-data-horizontal/tabs:p-1 group-data-horizontal/tabs:shadow-[inset_0_0_0_1px_var(--border)] group-data-horizontal/tabs:[scrollbar-width:none] group-data-horizontal/tabs:sm:w-fit group-data-horizontal/tabs:sm:max-w-full group-data-vertical/tabs:h-fit group-data-vertical/tabs:flex-col group-data-vertical/tabs:items-stretch group-data-vertical/tabs:shadow-[inset_-1px_0_0_var(--border)]",
   {
     variants: {
       variant: {
@@ -35,7 +35,7 @@ const tabsListVariants = cva(
         line: "",
       },
       wrap: {
-        true: "group-data-horizontal/tabs:max-sm:flex-wrap group-data-horizontal/tabs:max-sm:rounded-lg",
+        true: "group-data-horizontal/tabs:max-sm:flex-wrap",
         false: "",
       },
     },
@@ -71,8 +71,8 @@ function TabsTrigger({
     <TabsPrimitive.Trigger
       data-slot="tabs-trigger"
       className={cn(
-        "relative inline-flex shrink-0 items-center justify-center gap-1.5 border-0 bg-transparent text-sm font-semibold whitespace-nowrap text-foreground transition-colors outline-none hover:text-primary focus-visible:ring-3 focus-visible:ring-ring/40 disabled:pointer-events-none disabled:opacity-50 data-active:bg-secondary data-active:text-primary [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
-        "group-data-horizontal/tabs:h-10 group-data-horizontal/tabs:rounded-full group-data-horizontal/tabs:px-4 group-data-vertical/tabs:h-9 group-data-vertical/tabs:w-full group-data-vertical/tabs:justify-start group-data-vertical/tabs:rounded-md group-data-vertical/tabs:px-3",
+        "relative inline-flex shrink-0 items-center justify-center gap-1.5 border-0 bg-transparent text-sm font-semibold whitespace-nowrap text-foreground transition-colors outline-none hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/40 disabled:pointer-events-none disabled:opacity-50 data-active:bg-primary data-active:text-primary-foreground data-active:[&_*]:text-inherit [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+        "group-data-horizontal/tabs:h-9 group-data-horizontal/tabs:rounded-md group-data-horizontal/tabs:px-4 group-data-vertical/tabs:h-9 group-data-vertical/tabs:w-full group-data-vertical/tabs:justify-start group-data-vertical/tabs:rounded-md group-data-vertical/tabs:px-3",
         className
       )}
       {...props}

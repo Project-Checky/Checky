@@ -25,7 +25,7 @@ const plural = (count: number, word: string) => `${formatInt(count)} ${word}${co
 /** The mark of the module filter in the header of the page. The cross clears the filter. */
 export function ModuleFilter({ module, clearHref }: { module: string; clearHref: string }) {
   return (
-    <span className="inline-flex min-h-7 max-w-full items-center gap-1 rounded-full bg-muted py-0.5 pr-0.5 pl-2.5 text-xs text-foreground">
+    <span className="inline-flex min-h-7 max-w-full items-center gap-1 rounded-sm bg-muted py-0.5 pr-0.5 pl-2.5 text-xs text-foreground">
       <span className="min-w-0 [overflow-wrap:anywhere]">
         Filtered to <span className="font-mono font-semibold">{module}</span>
       </span>
@@ -153,7 +153,7 @@ export function ModulePanel({ repo, facts, role, module, byModule, since }: Modu
             </ul>
             {more.length > 0 ? (
               <details className="text-[13px]">
-                <summary className="w-fit cursor-pointer text-primary hover:underline">Show {formatInt(more.length)} more</summary>
+                <summary className="w-fit cursor-pointer link-line">Show {formatInt(more.length)} more</summary>
                 <ul className="m-0 mt-2 flex list-none flex-col divide-y divide-border border-t border-border p-0 pt-2">
                   {more.map((change) => (
                     <ChangeRow key={change.ref} change={change} />

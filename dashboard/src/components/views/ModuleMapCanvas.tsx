@@ -50,7 +50,7 @@ function parseEdge(value: string | undefined): EdgeRef | null {
 
 const SIDE_TITLE = subTitle;
 const DIM_TEXT = "text-[13px] text-muted-foreground";
-const SIDE_LINK = "text-[13px] text-primary hover:underline";
+const SIDE_LINK = "text-[13px] link-line";
 const MEMBER_LINK = "font-mono text-xs text-foreground hover:text-primary hover:underline";
 
 function Fact({ label, children }: { label: string; children: ReactNode }) {
@@ -175,7 +175,7 @@ function ChordSwatch({ tone }: { tone: string }) {
 const ALL_GROUPS = "__all__";
 /** Up to this many groups are buttons next to each other; more are a menu. */
 const MAX_GROUP_BUTTONS = 4;
-const SEGMENT_BUTTON = cn(segmentItemClass, "cursor-pointer aria-pressed:bg-secondary aria-pressed:text-primary");
+const SEGMENT_BUTTON = cn(segmentItemClass, "cursor-pointer aria-pressed:bg-primary aria-pressed:text-primary-foreground aria-pressed:[&_*]:text-inherit");
 
 /** The interactive part of the module map: the rings, their controls and the panel next to them. */
 export function ModuleMapCanvas({ data: base, highlight, initial, syncUrl = false, overlay = null }: ModuleMapCanvasProps) {
@@ -619,11 +619,11 @@ export function ModuleMapCanvas({ data: base, highlight, initial, syncUrl = fals
             {edge ? (
               <SideBlock title="Edge" action={<CloseButton onClick={() => setEdge(null)} />}>
                 <p className="font-mono text-[13px] font-semibold [overflow-wrap:anywhere]">
-                  <AppLink href={moduleHref(data.repo, edge.src, data.snapshot || undefined)} className="text-primary hover:underline">
+                  <AppLink href={moduleHref(data.repo, edge.src, data.snapshot || undefined)} className="link-line">
                     {edge.src}
                   </AppLink>
                   <span aria-label="depends on" className="text-muted-foreground"> → </span>
-                  <AppLink href={moduleHref(data.repo, edge.dst, data.snapshot || undefined)} className="text-primary hover:underline">
+                  <AppLink href={moduleHref(data.repo, edge.dst, data.snapshot || undefined)} className="link-line">
                     {edge.dst}
                   </AppLink>
                 </p>
@@ -655,7 +655,7 @@ export function ModuleMapCanvas({ data: base, highlight, initial, syncUrl = fals
                           <li key={index} className="flex min-w-0 flex-col border-l-2 border-border pl-2">
                             <span className="font-mono text-xs [overflow-wrap:anywhere]" title={sample.srcFile}>
                               {sample.url ? (
-                                <a href={sample.url} target="_blank" rel="noreferrer" className="text-primary hover:underline">
+                                <a href={sample.url} target="_blank" rel="noreferrer" className="link-line">
                                   {sample.srcFile.split("/").at(-1)}
                                   {sample.line ? `:${sample.line}` : ""}
                                 </a>
@@ -739,7 +739,7 @@ export function ModuleMapCanvas({ data: base, highlight, initial, syncUrl = fals
                         ))}
                         {members.length > 12 ? <span className="text-xs text-muted-foreground">+{members.length - 12}</span> : null}
                       </span>
-                      <AppLink href={mapHref(data.repo, { snapshot: data.snapshot || undefined, highlight: members.slice(0, 40) })} className="text-xs text-primary hover:underline">
+                      <AppLink href={mapHref(data.repo, { snapshot: data.snapshot || undefined, highlight: members.slice(0, 40) })} className="text-xs link-line">
                         Mark in the map
                       </AppLink>
                     </li>

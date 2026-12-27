@@ -1,5 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" class="walk" fill="none" stroke-linecap="round" stroke-linejoin="round" role="img" aria-labelledby="title">
 <title id="title">Checky, walk</title>
+<style>@media (prefers-color-scheme:dark){[stroke="#22325a"]{stroke:#b7d3e8}}</style>
 <style>
 svg g,svg ellipse{transform-box:view-box}.fb{transform-box:fill-box!important;transform-origin:center}
 .hd{transform-origin:60px 102px}.shd{transform-origin:60px 108px}.fc{transform-origin:60px 70px}.hair{transform-origin:60px 41px}

@@ -25,7 +25,7 @@ const MARK_STEP = 14;
 /** Below this many spans there is no course of time to draw: one sentence says when the decisions were made. */
 const FEWEST_SPANS = 3;
 
-// A documented or confirmed decision is solid navy, a draft is hollow, dashed and amber: Checky wrote it (docs/adr/0109).
+// A documented or confirmed decision is solid blue, a draft is hollow, dashed and amber: Checky wrote it (docs/adr/0109).
 const SOLID = "bg-chart-1";
 const DRAFT = "border border-dashed border-llm-strong bg-llm-bg";
 

@@ -4,6 +4,7 @@ import { navFor } from "@/lib/nav";
 import { cn } from "@/lib/utils";
 
 import { AppLink } from "./AppLink";
+import { Logo } from "./Logo";
 import { shellContainer } from "./shell";
 import { ShownTo } from "./ShownTo";
 import { cardTitle } from "./type";
@@ -11,8 +12,7 @@ import { cardTitle } from "./type";
 const link = "text-foreground no-underline hover:underline";
 
 /**
- * Closing band, the way check24.de ends its pages: link columns, then one
- * legal-style line behind a hairline. Inside a repo the second column lists its
+ * The end of a page: link columns, then one line behind a hairline with the licence. Inside a repo the second column lists its
  * views, on the home routes it lists the repositories.
  */
 export async function Footer({ repo }: { repo?: string }) {
@@ -22,11 +22,11 @@ export async function Footer({ repo }: { repo?: string }) {
   const exported = formatDate(snapshot?.date ?? manifest?.generated_at);
 
   return (
-    <footer className="mt-auto border-t border-border bg-surface-hover text-sm">
+    <footer className="mt-auto border-t border-border text-sm">
       <div className={shellContainer}>
         <div className="grid gap-8 py-8 sm:grid-cols-2">
           <section>
-            <h2 className={cn(cardTitle, "mb-3")}>About Checky</h2>
+            <Logo className="mb-3 h-[30px] text-foreground" />
             <p className="m-0 max-w-prose text-muted-foreground">
               Checky reads a Git repository and ranks what to fix first. Every statement leads back to the lines of code behind it.
             </p>
@@ -56,7 +56,7 @@ export async function Footer({ repo }: { repo?: string }) {
           </nav>
         </div>
         <p className="m-0 border-t border-border py-4 text-xs text-muted-foreground">
-          Built at hackaTUM 2026 for the CHECK24 challenge &quot;Visualise and judge a codebase&quot;
+          Open source under the AGPL-3.0
           {exported ? ` · Export of ${exported}` : ""}
         </p>
       </div>

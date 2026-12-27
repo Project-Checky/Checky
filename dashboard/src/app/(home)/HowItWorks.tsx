@@ -1,51 +1,38 @@
 import { shellContainer } from "@/components/shell";
 import { cardTitle, sectionTitle } from "@/components/type";
 import { cn } from "@/lib/utils";
-import {
-  BookOpenCheckIcon,
-  CalculatorIcon,
-  CodeXmlIcon,
-  DownloadIcon,
-  GitCompareIcon,
-  ListOrderedIcon,
-  MessageSquareTextIcon,
-  NetworkIcon,
-  SearchIcon,
-  type LucideIcon,
-} from "lucide-react";
+import { BookOpenCheckIcon, CalculatorIcon, CodeXmlIcon, GitCompareIcon, type LucideIcon } from "lucide-react";
 
-interface Block {
-  icon: LucideIcon;
+interface Step {
   title: string;
   text: string;
 }
 
+interface Block extends Step {
+  icon: LucideIcon;
+}
+
 // The way of one analysis, in the order of the levels of the pipeline (README, "How it works").
-const STEPS: readonly Block[] = [
+const STEPS: readonly Step[] = [
   {
-    icon: DownloadIcon,
     title: "Read",
     text: "Thinkers collect the commits and files from Git, and the pull requests, issues, reviews and CI runs from GitHub.",
   },
   {
-    icon: NetworkIcon,
     title: "Map",
     text: "They parse the code and work out which file imports which, how the modules depend on each other and how often each file changes.",
   },
   {
-    icon: SearchIcon,
     title: "Detect",
     text: "Detectors look for trouble: dependency cycles, hotspot files, code without tests, broken architecture rules and duplicated code.",
   },
   {
-    icon: ListOrderedIcon,
     title: "Rank",
     text: "Every finding gets a score, and the finding with the highest score comes first.",
   },
   {
-    icon: MessageSquareTextIcon,
     title: "Explain",
-    text: "Checky writes the briefing from the measured facts and answers your questions. Text that a model wrote carries his mark.",
+    text: "Checky writes the briefing from the measured facts and answers your questions. Text that a model wrote is labelled.",
   },
 ];
 
@@ -75,7 +62,7 @@ const CLAIMS: readonly Block[] = [
 
 export function HowItWorks() {
   return (
-    <section className={cn(shellContainer, "mt-14 flex flex-col gap-6")} aria-labelledby="how-heading">
+    <section className={cn(shellContainer, "mt-16 flex flex-col gap-6")} aria-labelledby="how-heading">
       <div className="flex flex-col gap-3">
         <h2 id="how-heading" className={sectionTitle}>
           How Checky works
@@ -87,26 +74,25 @@ export function HowItWorks() {
         </p>
       </div>
 
-      <ol className="grid gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-5">
-        {STEPS.map(({ icon: Icon, title, text }, index) => (
-          <li key={title} className="flex min-w-0 flex-col gap-3 rounded-lg bg-muted p-5">
-            <div className="flex items-center justify-between">
-              <Icon className="size-8 stroke-[1.5] text-foreground" aria-hidden="true" />
-              <span className="font-mono text-sm text-muted-foreground" aria-hidden="true">
-                {index + 1}/{STEPS.length}
-              </span>
-            </div>
-            <h3 className={cardTitle}>{title}</h3>
+      <ol className="grid border-t-2 border-foreground sm:grid-cols-2 sm:gap-x-6 lg:grid-cols-5">
+        {STEPS.map(({ title, text }, index) => (
+          <li key={title} className="flex min-w-0 flex-col gap-1.5 pt-4 pb-2">
+            <span className="text-3xl leading-none font-semibold tabular-nums" aria-hidden="true">
+              {index + 1}
+            </span>
+            <h3 className={cn(cardTitle, "mt-1.5")}>{title}</h3>
             <p className="text-sm leading-relaxed text-muted-foreground">{text}</p>
           </li>
         ))}
       </ol>
 
-      <div className="mt-4 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="mt-4 grid gap-x-8 gap-y-6 rounded-lg bg-muted px-5 py-6 sm:grid-cols-2 sm:px-7 lg:grid-cols-4">
         {CLAIMS.map(({ icon: Icon, title, text }) => (
-          <div key={title} className="flex min-w-0 flex-col gap-3">
-            <Icon className="size-10 stroke-[1.5] text-foreground" aria-hidden="true" />
-            <h3 className={cardTitle}>{title}</h3>
+          <div key={title} className="flex min-w-0 flex-col gap-1.5">
+            <h3 className={cn(cardTitle, "flex items-center gap-2")}>
+              <Icon className="size-[18px] shrink-0" strokeWidth={1.75} aria-hidden="true" />
+              {title}
+            </h3>
             <p className="text-sm leading-relaxed text-muted-foreground">{text}</p>
           </div>
         ))}

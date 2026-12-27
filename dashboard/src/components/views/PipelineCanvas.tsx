@@ -341,7 +341,7 @@ function SourceCard({ data }: NodeProps<SourceNode>) {
   return (
     <div
       className={cn(
-        "flex size-full items-center rounded-full border border-dashed border-border-strong bg-muted px-3.5 text-xs font-medium text-foreground transition-opacity",
+        "flex size-full items-center rounded-md border border-dashed border-border-strong bg-muted px-3.5 text-xs font-medium text-foreground transition-opacity",
         data.faded && FADED,
       )}
       title={`${data.name}: a first input. It lies outside the board, and the thinkers it points at read it and write the first notes from it.`}

@@ -122,7 +122,7 @@ export async function RepoOverview({ repo, embedded = false }: { repo: string; e
       cell: (row) => {
         const url = commitUrl(row.commit);
         return url ? (
-          <a href={url} target="_blank" rel="noreferrer" className="font-mono text-primary no-underline hover:underline">
+          <a href={url} target="_blank" rel="noreferrer" className="font-mono link-line">
             {shortCommit(row.commit)}
           </a>
         ) : (
@@ -256,7 +256,7 @@ export async function RepoOverview({ repo, embedded = false }: { repo: string; e
         </AccordionTrigger>
         {/* forceMount keeps the tables in the server HTML. Radix then never hides the content itself, and the
             className lands on the inner wrapper, so the wrapper hides itself while the item is closed. */}
-        <AccordionContent forceMount className="h-auto pb-2 in-data-[state=closed]:hidden [&_a]:no-underline [&_a]:hover:underline">
+        <AccordionContent forceMount className="h-auto pb-2 in-data-[state=closed]:hidden">
           <Tabs defaultValue={sections[0]?.value} className="gap-3">
             <TabsList className="px-5">
               {sections.map((section) => (
@@ -286,7 +286,7 @@ export async function RepoOverview({ repo, embedded = false }: { repo: string; e
         meta={
           <>
             {manifest.github ? (
-              <a href={`https://github.com/${manifest.github}`} target="_blank" rel="noreferrer" className="text-primary no-underline hover:underline">
+              <a href={`https://github.com/${manifest.github}`} target="_blank" rel="noreferrer" className="link-line">
                 {manifest.github}
               </a>
             ) : null}

@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import { AppLink } from "@/components/AppLink";
 import { Mascot } from "@/components/Mascot";
 import { Segmented } from "@/components/Segmented";
-import { brandFocus, shellContainer } from "@/components/shell";
+import { headerFocus, shellContainer } from "@/components/shell";
 import { Button } from "@/components/ui/button";
 import { comparisonLabel, comparisonPhrase, comparisonTitle, dayLabel, type Facts, type TodayBriefing } from "@/lib/today";
 import { cn } from "@/lib/utils";
@@ -31,7 +31,7 @@ interface HeroProps {
 export function ModuleChip({ module, clearHref }: { module: string; clearHref: string }) {
   return (
     <p className="flex max-w-full flex-wrap items-center gap-x-3 gap-y-1.5 text-[13px] text-brand-foreground/80">
-      <span data-briefing-filter={module} className="inline-flex min-h-7 max-w-full items-center gap-1 rounded-full bg-brand-muted py-0.5 pr-0.5 pl-2.5 text-xs text-brand-foreground">
+      <span data-briefing-filter={module} className="inline-flex min-h-7 max-w-full items-center gap-1 rounded-sm bg-brand-muted py-0.5 pr-0.5 pl-2.5 text-xs text-brand-foreground">
         <span className="min-w-0 [overflow-wrap:anywhere]">
           Filtered to <span className="font-mono font-semibold">{module}</span>
         </span>
@@ -40,7 +40,7 @@ export function ModuleChip({ module, clearHref }: { module: string; clearHref: s
           scroll={false}
           aria-label={`Clear the filter ${module}`}
           title="Show the whole repository"
-          className={cn("inline-flex size-6 shrink-0 items-center justify-center rounded-full text-brand-foreground transition-colors hover:bg-brand-muted", brandFocus)}
+          className={cn("inline-flex size-6 shrink-0 items-center justify-center rounded-full text-brand-foreground transition-colors hover:bg-brand-muted", headerFocus)}
         >
           <X className="size-3.5" aria-hidden="true" />
         </AppLink>
@@ -51,7 +51,7 @@ export function ModuleChip({ module, clearHref }: { module: string; clearHref: s
 }
 
 /**
- * What Checky says first, in the header's blue. The section lies on the edges of <main> (the page sets
+ * What Checky says first, on the band. The section lies on the edges of <main> (the page sets
  * data-shell-wide), and the key figures below hang over its lower edge, which the bottom padding leaves room for.
  */
 export function Hero({ repo, facts, briefing, comparisons, hrefFor, firstTile, children }: HeroProps) {
@@ -66,7 +66,6 @@ export function Hero({ repo, facts, briefing, comparisons, hrefFor, firstTile, c
   // dependencies appeared" reads "16 new dependencies appeared".
   const opened = briefing.headline.replace(/^Since [^,:]{1,40}[,:]\s+/, "");
   const headline = opened.charAt(0).toUpperCase() + opened.slice(1);
-  const action = "bg-cta text-brand hover:bg-cta/90 hover:text-brand focus-visible:ring-brand-foreground/60";
 
   return (
     <section
@@ -75,12 +74,11 @@ export function Hero({ repo, facts, briefing, comparisons, hrefFor, firstTile, c
       data-checky-say={`This is "Briefing of the day": ${briefing.headline}`}
       // What stands behind the text (docs/adr/0324): the briefing a model wrote, and the facts it was written from.
       data-checky-sources={`${briefing.note.id} ${facts.note.id}`}
-      className="-mx-4 -mt-6 bg-brand text-brand-foreground sm:-mx-6"
+      className="band -mx-4 -mt-6 text-brand-foreground sm:-mx-6"
       aria-label="Briefing of the day"
     >
-      <div className={cn(shellContainer, "flex flex-col gap-3 pt-6 pb-[76px] sm:pt-8")}>
-        {/* The day on the left, the choice of the period at the right end of the row. */}
-        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+      <div className={cn(shellContainer, "relative flex flex-col gap-4 pt-6 pb-[84px] sm:pt-7")}>
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
           <p className="text-[13px] text-brand-foreground/80">
             {day ? <span className="font-semibold text-brand-foreground">{day}</span> : null}
             {day ? " · " : null}
@@ -102,15 +100,15 @@ export function Hero({ repo, facts, briefing, comparisons, hrefFor, firstTile, c
 
         <div className="flex items-center gap-6 max-sm:flex-col max-sm:items-start max-sm:gap-4 lg:gap-12">
         <div className="flex min-w-0 flex-1 flex-col items-start gap-3">
-          <h1 className="max-w-[34ch] text-[26px] leading-[1.18] font-normal [overflow-wrap:anywhere] sm:text-[32px] lg:text-[38px]">
+          <h1 className="max-w-[34ch] text-[30px] leading-[1.12] font-semibold [overflow-wrap:anywhere] sm:text-[36px] lg:text-[40px]">
             {headline}
           </h1>
-          {detail ? <p className="max-w-[68ch] text-base text-brand-foreground/90 sm:text-lg">{detail}</p> : null}
+          {detail ? <p className="max-w-[68ch] text-base sm:text-lg">{detail}</p> : null}
           {children}
 
           {/* With Checky on the page the button starts his walk through the boxes below (data-checky-show,
               useCheckyTour); without him it stays a link. */}
-          <Button asChild size="lg" className={cn("mt-1", action)}>
+          <Button asChild size="lg" className="mt-2">
             {firstTile ? (
               <a href={`#${tileAnchor(firstTile)}`} data-checky-show="">
                 Walk me through this page
@@ -128,7 +126,7 @@ export function Hero({ repo, facts, briefing, comparisons, hrefFor, firstTile, c
           data-checky-perch
           data-checky-mood={briefing.mood}
           title={briefing.moodReason || undefined}
-          className="shrink-0 max-sm:order-first [&>span]:size-[88px]! sm:[&>span]:size-[132px]! lg:[&>span]:size-[168px]!"
+          className="shrink-0 self-end max-sm:absolute max-sm:right-3 max-sm:bottom-[42px] sm:mr-4 sm:-mb-[48px] [&>span]:size-[104px]! sm:[&>span]:size-[140px]! lg:[&>span]:size-[176px]!"
         >
           <Mascot mood={briefing.mood} size={168} label={`Checky, ${briefing.mood}`} />
         </div>

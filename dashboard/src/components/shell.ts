@@ -2,7 +2,7 @@
 
 /**
  * Page width and side padding. Header rows and <main> use the same box so their edges line up.
- * The cap is the 1280px content column of Check24 plus the side padding, so the content itself is 1280 wide.
+ * The cap is a 1280px content column plus the side padding, so the content itself is 1280 wide.
  */
 export const shellContainer = "mx-auto w-full max-w-[1328px] px-4 sm:px-6";
 
@@ -13,17 +13,11 @@ export const shellContainer = "mx-auto w-full max-w-[1328px] px-4 sm:px-6";
  */
 export const shellMain = `${shellContainer} min-w-0 pt-6 pb-12 has-[[data-shell-wide]]:max-w-none`;
 
-/*
-  The global focus outline uses --ring, a blue that vanishes on the brand bar.
-  Every control on the bar swaps it for a white outline; the Button ring is
-  switched off so the two do not stack.
-*/
-export const brandFocus =
-  "outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-brand-foreground focus-visible:ring-0";
+/** Focus of the controls in the header: the standard outline, with the ring of the Button switched off so the two do not stack. */
+export const headerFocus = "outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-ring focus-visible:ring-0";
 
-/** Quiet control on the brand bar: white text, translucent white on hover and while its menu is open. */
-export const brandGhost =
-  "text-brand-foreground no-underline transition-colors hover:bg-brand-muted hover:text-brand-foreground aria-expanded:bg-brand-muted";
+/** Quiet control in the header: ink, with a light fill on hover and while its menu is open. */
+export const headerGhost = "text-foreground no-underline transition-colors hover:bg-accent aria-expanded:bg-accent";
 
 /**
  * For a block inside a full-width <main>: lines up with the header box. The
@@ -33,12 +27,11 @@ export const brandGhost =
 export const shellWideAlign = "mx-auto w-full max-w-[1280px]";
 
 /**
- * An icon with a small label under it, the way Check24 draws "Mein Konto" and
- * friends. Below sm only the icon stays; the label then becomes sr-only, and
+ * An icon with its label beside it. Below sm only the icon stays; the label then becomes sr-only, and
  * `relative` keeps that absolutely positioned label from widening the page.
  */
 export const headerItem =
-  "relative inline-flex h-14 min-w-14 shrink-0 flex-col items-center justify-center gap-1 rounded-lg px-2 text-xs leading-none font-normal whitespace-nowrap [&_svg]:size-6 [&_svg]:shrink-0 max-sm:h-10 max-sm:min-w-10 max-sm:px-1.5 max-sm:[&_svg]:size-5";
+  "relative inline-flex h-9 shrink-0 items-center justify-center gap-2 rounded-md px-2.5 text-sm font-medium whitespace-nowrap [&_svg]:size-[18px] [&_svg]:shrink-0 max-sm:h-10 max-sm:min-w-10 max-sm:px-2";
 
-/** The label under a header item's icon. */
-export const headerItemLabel = "max-w-24 truncate max-sm:sr-only";
+/** The label next to a header item's icon. */
+export const headerItemLabel = "max-w-32 truncate max-sm:sr-only";

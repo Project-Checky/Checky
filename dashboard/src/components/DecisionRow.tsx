@@ -83,7 +83,7 @@ export function DecisionSources({ groups, shown }: { groups: SourceGroups; shown
             {row.title}
             {row.statesReason ? <Chip tone="success">states the reason</Chip> : null}
             {row.url ? (
-              <a href={row.url} target="_blank" rel="noreferrer" className="text-xs whitespace-nowrap text-primary no-underline hover:underline">
+              <a href={row.url} target="_blank" rel="noreferrer" className="text-xs whitespace-nowrap link-line">
                 on GitHub
               </a>
             ) : null}

@@ -16,7 +16,7 @@ import {
 import { DEFAULT_PERSONA, PERSONA_PARAM, PERSONAS, parsePersona, personaInfo, type Persona } from "@/lib/persona";
 import { cn } from "@/lib/utils";
 
-import { brandFocus, brandGhost, headerItem, headerItemLabel } from "./shell";
+import { headerFocus, headerGhost, headerItem, headerItemLabel } from "./shell";
 
 function Menu({ pathname, query, active }: { pathname: string; query: string; active: Persona }) {
   // Builds the current URL with another persona. A plain Link on purpose: AppLink
@@ -34,7 +34,7 @@ function Menu({ pathname, query, active }: { pathname: string; query: string; ac
       <DropdownMenuTrigger
         aria-label={`Reading as ${personaInfo(active).label}. Change role`}
         title="Read the dashboard as"
-        className={cn(headerItem, brandGhost, brandFocus)}
+        className={cn(headerItem, headerGhost, headerFocus)}
       >
         <UserRoundIcon aria-hidden="true" />
         <span className={headerItemLabel}>{personaInfo(active).label}</span>

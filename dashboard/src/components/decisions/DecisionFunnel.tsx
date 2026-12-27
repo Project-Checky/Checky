@@ -12,7 +12,7 @@ interface DecisionFunnelProps {
   decisions: readonly Pick<Decision, "origin" | "kind">[];
 }
 
-// As in the history chart: a counted bar is navy, a count of drafts is hollow, dashed and amber, because Checky
+// As in the history chart: a counted bar is blue, a count of drafts is hollow, dashed and amber, because Checky
 // wrote those drafts with a model (docs/adr/0109).
 const SOLID = "bg-chart-1";
 const DRAFT = "border border-dashed border-llm-strong bg-llm-bg";

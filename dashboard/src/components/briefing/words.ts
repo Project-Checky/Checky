@@ -1,5 +1,6 @@
+import type { Topic } from "@/lib/briefingRows";
 import { formatInt } from "@/lib/format";
-import type { Candidate, Usual } from "@/lib/today";
+import type { Candidate, Facts, Usual } from "@/lib/today";
 
 // Words and numbers shared by the pieces of the briefing of the day.
 
@@ -38,6 +39,22 @@ export function usualText(usual: Usual | null): string {
   if (usual.of !== null) return `usual ${formatCount(usual.value)} of ${formatCount(usual.of)}`;
   if (usual.basis.startsWith("median per day")) return `usual ${formatCount(usual.value)} a day`;
   return usual.basis ? `usual ${formatCount(usual.value)} in ${usual.basis}` : `usual ${formatCount(usual.value)}`;
+}
+
+/** The figure that counts what a topic is about, for the topics that have one. */
+const FIGURE_OF: Record<string, string> = { "rule-break": "rule_breaks", "bug-reports": "bug_reports", review: "unapproved_merges" };
+
+/**
+ * The figure Checky circles with his pen, or none: new rule breaks first, then a figure the facts mark to
+ * watch, then the figure of a topic the briefing puts under "What is wrong" or "Keep an eye on". The choice
+ * uses only what the facts or the briefing already say.
+ */
+export function markedFigure(facts: Facts, topics: readonly Topic[]): string | null {
+  const measured = facts.figures.filter((figure) => figure.value !== null && figure.value > 0);
+  const pointed = new Set(topics.filter((topic) => topic.section !== "happened").map((topic) => FIGURE_OF[topic.candidate.type]));
+  const marked =
+    measured.find((figure) => figure.id === "rule_breaks") ?? measured.find((figure) => figure.state === "watch") ?? measured.find((figure) => pointed.has(figure.id));
+  return marked?.id ?? null;
 }
 
 /** The candidates a role sees, in the order of the facts. */

@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react";
 
 import { surfaceInset } from "@/components/surface";
+import { PenRing } from "@/components/Mark";
 import { StatCard } from "@/components/Tiles";
 import { figureSources } from "@/lib/checkySources";
 import type { Figure } from "@/lib/today";
@@ -10,7 +11,7 @@ import { Spark } from "./Spark";
 import { formatCount, usualText } from "./words";
 
 /** One key figure. A figure that was not measured is a quiet grey tile without a number and shows only why. */
-function FigureCard({ figure, index, factsId }: { figure: Figure; index: number; factsId?: string }) {
+function FigureCard({ figure, index, factsId, marked }: { figure: Figure; index: number; factsId?: string; marked: boolean }) {
   const usual = usualText(figure.usual);
   // What Checky reads as notable (docs/adr/0302): a new rule break, or a value marked against its usual one.
   // The hint of the rule breaks names the rules checked, not why the count is marked.
@@ -18,9 +19,9 @@ function FigureCard({ figure, index, factsId }: { figure: Figure; index: number;
   const delay = { animationDelay: `${index * 60}ms` };
 
   if (figure.value === null) {
-    // The muted fill without the hairline sets it apart from the white tiles; the grid row gives it their height.
+    // The muted fill sets it apart from the white tiles; the grid row gives it their height.
     return (
-      <dl className={cn(surfaceInset, "briefing-in flex min-w-0 flex-col gap-1 px-5 py-4 max-sm:last:odd:col-span-2")} style={delay}>
+      <dl className={cn(surfaceInset, "shadow-card briefing-in flex min-w-0 flex-col gap-1 px-5 py-4 max-sm:last:odd:col-span-2")} style={delay}>
         <dt className="text-sm leading-snug text-muted-foreground lg:min-h-[2lh]">{figure.label}</dt>
         <dd className="text-sm text-muted-foreground">{figure.hint || "Not measured"}</dd>
       </dl>
@@ -43,10 +44,14 @@ function FigureCard({ figure, index, factsId }: { figure: Figure; index: number;
       label={figure.label}
       value={
         <>
-          <span className="flex flex-wrap items-baseline gap-x-2">
+          <span className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
             <span>
-              <span data-briefing-count={figure.value} data-checky-tone={newBreaks ? "new" : undefined}>
-                {formatCount(figure.value)}
+              {/* The count animation (Motion.tsx) rewrites the text of its element, so the ring has to be outside it. */}
+              <span className={cn("relative inline-block", marked && "mr-2.5")}>
+                {marked ? <PenRing className="-top-0.5 -left-3.5 h-[calc(100%+0.25rem)] w-[calc(100%+1.75rem)]" /> : null}
+                <span data-briefing-count={figure.value} data-checky-tone={newBreaks ? "new" : undefined}>
+                  {formatCount(figure.value)}
+                </span>
               </span>
               {figure.of !== null ? <span className="text-sm font-medium text-muted-foreground"> of {formatCount(figure.of)}</span> : null}
             </span>
@@ -81,11 +86,11 @@ function FigureCard({ figure, index, factsId }: { figure: Figure; index: number;
 }
 
 /**
- * The fixed key figures. The row hangs over the lower edge of the hero, like the search field of the home page.
+ * The fixed key figures. The row hangs over the lower edge of the hero, like the picker of the start page.
  * A phone shows two columns, a laptop one column per figure. `factsId` is the note of the facts the figures
  * come from: each card names it as its source for Checky.
  */
-export function Figures({ figures, factsId }: { figures: readonly Figure[]; factsId?: string }) {
+export function Figures({ figures, factsId, marked }: { figures: readonly Figure[]; factsId?: string; /** The figure Checky circles (words.ts, markedFigure). */ marked?: string | null }) {
   if (figures.length === 0) return null;
   return (
     <section
@@ -95,7 +100,7 @@ export function Figures({ figures, factsId }: { figures: readonly Figure[]; fact
       style={{ "--figures": figures.length } as CSSProperties}
     >
       {figures.map((figure, index) => (
-        <FigureCard key={figure.id} figure={figure} index={index} factsId={factsId} />
+        <FigureCard key={figure.id} figure={figure} index={index} factsId={factsId} marked={figure.id === marked} />
       ))}
     </section>
   );
