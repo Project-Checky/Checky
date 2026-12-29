@@ -98,8 +98,9 @@ prints a warning, because that folder could be someone else's repository. Set `C
 
 To pause a plugin without removing it, add its name to `features.yaml` ([features.md](features.md)).
 
-If a plugin does not work, Checky skips it with a warning and runs everything else. A program that did not start is tried
-again after ten minutes, or right away once you change it or its entry.
+If a plugin does not work, Checky skips it with a warning and runs everything else. After the next round it
+is listed as not running on the page "Runs and cost", where admins also see the reason. A program that did not start is
+tried again after ten minutes, or right away once you change it or its entry.
 
 ## The thinker
 

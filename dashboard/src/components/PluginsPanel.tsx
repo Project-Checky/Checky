@@ -24,7 +24,9 @@ export function PluginsPanel({ repo, rows, names }: PluginsPanelProps) {
       header: "State",
       nowrap: true,
       cell: (row) =>
-        row.open > 0 ? (
+        row.problem ? (
+          <span className="text-destructive">not running</span>
+        ) : row.open > 0 ? (
           <a href="#open" className="text-destructive">
             {row.open} {row.open === 1 ? "run" : "runs"} with work left
           </a>
@@ -36,6 +38,7 @@ export function PluginsPanel({ repo, rows, names }: PluginsPanelProps) {
       id: "findings",
       header: "Findings",
       cell: (row) => {
+        if (row.problem) return <span className="text-muted-foreground [overflow-wrap:anywhere]">{row.problem}</span>;
         const rest = row.detectors.slice(NAMED).reduce((sum, detector) => sum + detector.count, 0);
         if (row.detectors.length === 0) return <span className="text-muted-foreground">none</span>;
         return (
@@ -65,7 +68,7 @@ export function PluginsPanel({ repo, rows, names }: PluginsPanelProps) {
       info="Module metrics are on the page of each module, which you can open from the map. All others are under More metrics on the page Insights."
       flush
     >
-      <DataTable columns={columns} rows={rows} rowKey={(row) => row.name} />
+      <DataTable columns={columns} rows={rows} rowKey={(row, index) => `${row.name}:${index}`} />
     </Panel>
   );
 }

@@ -42,6 +42,8 @@ type manifest struct {
 
 	// SwitchedOff lets a page say why it is empty. It is absent when everything is on.
 	SwitchedOff []SwitchedOff `json:"switched_off,omitempty"`
+	// BrokenPlugins is absent when every plugin works.
+	BrokenPlugins []BrokenPlugin `json:"broken_plugins,omitempty"`
 
 	Runs          []shownRun `json:"runs"`
 	Rounds        []round    `json:"rounds"`
@@ -61,6 +63,12 @@ type SwitchedOff struct {
 	ID     string `json:"id"`
 	Label  string `json:"label"`
 	Reason string `json:"reason"` // "switched off", or what it needs
+}
+
+// BrokenPlugin is a plugin in plugins.yaml that does not work.
+type BrokenPlugin struct {
+	Name   string `json:"name"`
+	Reason string `json:"reason"` // one line
 }
 
 // snapshot is a commit that was analysed.
@@ -88,7 +96,7 @@ func (e *Exporter) manifest(ctx context.Context, repo *config.Repo, src *source,
 	m := &manifest{
 		Repo: repo.Name, DisplayName: repo.DisplayName, GitHub: orNull(repo.GitHub), DefaultRef: repo.DefaultRef,
 		Cutoff: repo.Cutoff, GeneratedAt: isotime.Format(e.Now()), Demo: repo.DemoUpstream != "",
-		SwitchedOff: e.SwitchedOff,
+		SwitchedOff: e.SwitchedOff, BrokenPlugins: e.BrokenPlugins,
 	}
 	m.addFrames(frames)
 	for _, add := range []func() error{
@@ -99,7 +107,7 @@ func (e *Exporter) manifest(ctx context.Context, repo *config.Repo, src *source,
 		func() (err error) { m.Budget, err = e.Budget(); return err },
 		func() (err error) { m.Backups, err = e.Backups(repo.Name); return err },
 		func() (err error) { m.Catalogue, err = e.catalogue(); return err },
-		func() (err error) { m.ExportCode, err = codeOf(m.Catalogue); return err },
+		func() (err error) { m.ExportCode, err = codeOf(m.Catalogue, e.BrokenPlugins); return err },
 		func() error { return m.addNotes(chosen) },
 		func() error { return m.addDrift(ctx, src) },
 		func() error { return m.addHeadSource(ctx, src, frames) },

@@ -37,7 +37,8 @@ type Options struct {
 	Results  string               // the folder of the results
 	Thinkers []thinker.Registered // the whole catalogue
 
-	SwitchedOff []SwitchedOff // the features that do not run
+	SwitchedOff   []SwitchedOff  // the features that do not run
+	BrokenPlugins []BrokenPlugin // the plugins that do not work
 
 	// Budget returns the limits of the paid models and what is spent, per provider. It is asked at every export and
 	// goes into the manifest as it is.
@@ -138,23 +139,27 @@ func (e *Exporter) write(ctx context.Context, repo *config.Repo, src *source, fr
 	return writeIndented(filepath.Join(folder, manifestFile), m)
 }
 
-// Code returns a fingerprint of what writes the export: this package and the catalogue of the thinkers. A board that
-// did not change still needs a new export when this changed, for example after a deploy that adds a field to the
-// manifest (docs/adr/0294).
+// Code returns a fingerprint of what writes the export: this package, the catalogue of the thinkers and the plugins that do
+// not work. A board that did not change still needs a new export when this changed, for example after a deploy that adds a
+// field to the manifest (docs/adr/0294).
 func (e *Exporter) Code() (string, error) {
 	c, err := e.catalogue()
 	if err != nil {
 		return "", err
 	}
-	return codeOf(c)
+	return codeOf(c, e.BrokenPlugins)
 }
 
-func codeOf(c Catalogue) (string, error) {
+func codeOf(c Catalogue, broken []BrokenPlugin) (string, error) {
 	written, err := thinker.HashSources(thinker.Source{Package: "internal/export", Files: files})
 	if err != nil {
 		return "", err
 	}
-	return canon.Hash([]any{written, c}, 16)
+	parts := []any{written, c}
+	if len(broken) > 0 { // a plugin that never worked has no thinkers, so it is not in the catalogue
+		parts = append(parts, broken)
+	}
+	return canon.Hash(parts, 16)
 }
 
 // Outdated reports whether the export of a repository is missing, cannot be read, or was written by other code.

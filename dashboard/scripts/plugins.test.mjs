@@ -33,10 +33,12 @@ test("a plugin is one row, however much it reports", () => {
     [{ detector: "acme.long" }, { detector: "acme.big" }, { detector: "acme.big" }, { detector: "acmes.x" }, { detector: "hotspot" }],
     [metric("a", "acme.todo"), metric("b", "acme.todo"), metric("c", "acme.more"), metric("d", "repo.loc")],
     new Set(["failed", "partial"]),
+    [{ name: "gone", reason: "no such file" }],
   );
   assert.deepEqual(rows, [
-    { name: "acme", open: 2, ran: true, detectors: [{ id: "acme.big", count: 2 }, { id: "acme.long", count: 1 }], metrics: 2 },
-    { name: "todo", open: 0, ran: false, detectors: [], metrics: 0 },
+    { name: "gone", open: 0, ran: false, detectors: [], metrics: 0, problem: "no such file" },
+    { name: "acme", open: 2, ran: true, detectors: [{ id: "acme.big", count: 2 }, { id: "acme.long", count: 1 }], metrics: 2, problem: "" },
+    { name: "todo", open: 0, ran: false, detectors: [], metrics: 0, problem: "" },
   ]);
 });
 

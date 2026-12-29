@@ -43,17 +43,21 @@ export interface PluginRow {
   detectors: { id: string; count: number }[];
   /** How many different metrics it reported. */
   metrics: number;
+  /** Why it does not work, "" if it does. */
+  problem: string;
 }
 
-/** One row per plugin that runs. findings are from the newest snapshot. open holds the states that count as unfinished. */
+/** One row per plugin, broken ones first. findings are from the newest snapshot. open holds the states that count as unfinished. */
 export function pluginRows(
   states: readonly ThinkerState[],
   findings: readonly { detector: string }[],
   metricNotes: readonly Note[],
   open: ReadonlySet<string>,
+  broken: readonly { name: string; reason: string }[] = [],
 ): PluginRow[] {
   const names = [...new Set(states.map((state) => state.thinker.plugin).filter(Boolean))].sort();
-  return names.map((name) => {
+  const failed = broken.map(({ name, reason }) => ({ name, open: 0, ran: false, detectors: [], metrics: 0, problem: reason || "no reason given" }));
+  const running = names.map((name) => {
     const own = states.filter((state) => state.thinker.plugin === name);
     const counts = new Map<string, number>();
     for (const { detector } of findings) if (detector.startsWith(`${name}.`)) counts.set(detector, (counts.get(detector) ?? 0) + 1);
@@ -64,8 +68,10 @@ export function pluginRows(
       ran: own.some((state) => state.runs.length > 0),
       detectors: [...counts].map(([id, count]) => ({ id, count })).sort((a, b) => b.count - a.count || a.id.localeCompare(b.id)),
       metrics: metrics.size,
+      problem: "",
     };
   });
+  return [...failed, ...running];
 }
 
 /** At most three decimals, so a share stays readable. Very small numbers keep three digits, so they are not shown as 0. */

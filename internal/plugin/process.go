@@ -26,6 +26,7 @@ import (
 	"google.golang.org/protobuf/proto"
 
 	"github.com/Project-Checky/Checky/internal/atomicfile"
+	"github.com/Project-Checky/Checky/internal/textutil"
 	"github.com/Project-Checky/Checky/sdk/pluginv1"
 )
 
@@ -68,7 +69,7 @@ func (l *loader) open(e entry) (*described, error) {
 		return known, nil
 	}
 	if reason := l.failedBefore(key); reason != "" {
-		return nil, fmt.Errorf("%s (Checky tries again %s after that, or when the program or its entry changes)", reason, retryAfter)
+		return nil, &failedEarlier{reason}
 	}
 	// started only to ask, because many commands read the catalogue and never run a thinker
 	p, err := start(context.Background(), d)
@@ -190,7 +191,7 @@ func start(ctx context.Context, d *described) (*process, error) {
 
 func (p *process) connect(ctx context.Context, d *described) (err error) {
 	if p.plugin, err = pluginv1.Connect(p.client); err != nil {
-		return fmt.Errorf("it does not start as a plugin: %w", err)
+		return &startError{err}
 	}
 	ctx, cancel := context.WithTimeoutCause(ctx, startLimit, fmt.Errorf("it did not describe itself within %s", startLimit))
 	defer cancel()
@@ -270,8 +271,24 @@ func (p *process) killGroup() {
 	}
 }
 
+// startError is an error from go-plugin while starting a program. The original text has many lines about the handshake.
+type startError struct{ err error }
+
+func (e *startError) Error() string { return "it did not start: " + textutil.FirstLine(e.err.Error()) }
+
+func (e *startError) Unwrap() error { return e.err }
+
 // explain makes the error of a call readable. If the program is gone, it adds the last output.
 func (p *process) explain(err error) error {
+	if start, ok := errors.AsType[*startError](err); ok {
+		switch printed := p.output.String(); {
+		case strings.Contains(start.err.Error(), "timeout"):
+			return fmt.Errorf("it did not start within %s", startLimit)
+		case printed != "": // more useful than the message of go-plugin
+			return errors.New("it did not start: " + printed[strings.LastIndexByte(printed, '\n')+1:])
+		}
+		return start
+	}
 	if s, ok := status.FromError(err); ok {
 		if s.Code() == codes.Unavailable && p.gone() {
 			return errors.New(strings.TrimSpace("the plugin ended: " + p.output.String()))

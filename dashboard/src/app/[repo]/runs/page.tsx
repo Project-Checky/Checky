@@ -76,7 +76,7 @@ export default async function RunsPage(props: PageProps<"/[repo]/runs">) {
   // the frames whose last attempt did not get through, with the reason the run gave
   const open = states.flatMap((state) => state.dots.filter((dot) => OPEN.has(dot.status)).map((dot) => ({ state, dot })));
   const [findings, metricNotes] = await Promise.all([getFindings(repo), getNotes(repo, "metric.value")]);
-  const plugins = pluginRows(states, findings.ranked, metricNotes, OPEN);
+  const plugins = pluginRows(states, findings.ranked, metricNotes, OPEN, manifest.broken_plugins);
   const openThinkers = new Set(open.map((item) => item.state.thinker.id)).size;
   const head = headSnapshot(manifest);
   const usage = manifest.usage;
