@@ -87,6 +87,52 @@ jobs:
       - run: pnpm build
       - run: pnpm test:ask-regression
 
+  # The demo on GitHub Pages (docs/adr/0363). Pull requests build and check it too, because an update of Next.js can break it.
+  demo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 11
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: dashboard/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+        working-directory: dashboard
+      - run: demo/build.sh "$RUNNER_TEMP/demo"
+      - name: Click through the demo
+        run: |
+          npm install -g @playwright/cli@0.1.27
+          playwright-cli install-browser chromium
+          node demo/serve.mjs "$RUNNER_TEMP/demo/site" /Checky 4750 &
+          demo/check.sh http://127.0.0.1:4750/Checky
+      - uses: actions/upload-pages-artifact@v5
+        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+        with:
+          path: ${{ runner.temp }}/demo/site
+
+  # Needs "GitHub Actions" as the source under Settings, Pages.
+  pages:
+    needs: [dashboard, demo]
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
+
   # The image of deploy/Dockerfile is built once here. The smoke test runs this image, and on main the same
   # image goes to GHCR, and in a manual run also to the server (docs/adr/0271, 0304).
   image:
