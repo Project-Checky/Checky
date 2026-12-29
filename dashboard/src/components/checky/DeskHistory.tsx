@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 
 import type { QuestionEntry, QuestionList } from "@/lib/checkyTypes";
+import { BASE_PATH } from "@/lib/demo";
 import { cn } from "@/lib/utils";
 
 interface DeskHistoryProps {
@@ -70,7 +71,7 @@ export function DeskHistory({ repo, active, onOpen }: DeskHistoryProps) {
 
   useEffect(() => {
     let wanted = true;
-    fetch(`/api/${encodeURIComponent(repo)}/questions`, { cache: "no-store" })
+    fetch(`${BASE_PATH}/api/${encodeURIComponent(repo)}/questions`, { cache: "no-store" })
       .then(async (response) => (await response.json()) as QuestionList)
       .then((list) => {
         if (!wanted) return;

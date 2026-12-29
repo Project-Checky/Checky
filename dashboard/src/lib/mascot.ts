@@ -1,6 +1,8 @@
 // Checky, the mascot. The drawings are SVG files in public/checky/<variant>/<mood>.svg, written by
 // scripts/build-checky.mjs. Each animated file has a still copy in still/ and a head for small sizes in small/.
 
+import { BASE_PATH } from "./demo";
+
 export const MASCOT_VARIANTS = ["a"] as const;
 export type MascotVariant = (typeof MASCOT_VARIANTS)[number];
 
@@ -64,5 +66,5 @@ export type MascotForm = "moving" | "still" | "small";
 export const SMALL_MAX = 32;
 
 export function mascotSrc(variant: MascotVariant, mood: MascotMood, form: MascotForm = "moving"): string {
-  return `/checky/${variant}/${form === "moving" ? "" : `${form}/`}${mood}.svg`;
+  return `${BASE_PATH}/checky/${variant}/${form === "moving" ? "" : `${form}/`}${mood}.svg`;
 }

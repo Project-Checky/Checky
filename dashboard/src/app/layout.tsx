@@ -2,10 +2,12 @@ import type { Metadata } from "next";
 import localFont from "next/font/local";
 import { Suspense, type ReactNode } from "react";
 
+import { DemoBanner } from "@/components/DemoBanner";
 import { Companion } from "@/components/checky/Companion";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { listRepos } from "@/lib/board";
+import { BASE_PATH } from "@/lib/demo";
 import { currentViewer } from "@/lib/viewer";
 
 import "./globals.css";
@@ -33,7 +35,7 @@ const geistMono = localFont({
 export const metadata: Metadata = {
   title: { default: "checky", template: "%s · checky" },
   description: "Notes about a codebase, each one traceable to a line of code.",
-  icons: { icon: "/checky/logo-icon.svg" },
+  icons: { icon: `${BASE_PATH}/checky/logo-icon.svg` },
 };
 
 // Every page reads the exported JSON files when it is requested, so a new export shows up without a rebuild.
@@ -49,6 +51,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
       <body className="flex min-h-screen flex-col">
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
           <TooltipProvider>
+            <DemoBanner />
             {children}
             {/* One Checky for every page (docs/adr/0261). In a Suspense, because he reads the search params. */}
             <Suspense fallback={null}>

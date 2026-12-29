@@ -1,3 +1,4 @@
+import { BASE_PATH } from "@/lib/demo";
 import { cn } from "@/lib/utils";
 
 /*
@@ -9,7 +10,8 @@ export function Logo({ className, title = "Checky" }: { className?: string; titl
     <span
       role="img"
       aria-label={title}
-      className={cn("block aspect-[123/35] h-8 bg-current [mask:url(/checky/logo-white.svg)_center/contain_no-repeat]", className)}
+      className={cn("block aspect-[123/35] h-8 bg-current", className)}
+      style={{ mask: `url(${BASE_PATH}/checky/logo-white.svg) center / contain no-repeat` }}
     />
   );
 }

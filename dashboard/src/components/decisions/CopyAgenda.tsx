@@ -5,6 +5,7 @@ import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { agendaText, type AgendaPoint } from "@/lib/agenda";
+import { BASE_PATH } from "@/lib/demo";
 
 async function copy(text: string): Promise<boolean> {
   try {
@@ -34,7 +35,7 @@ export function CopyAgenda({ heading, points }: { heading: string; points: reado
       variant="outline"
       size="sm"
       onClick={async () => {
-        if (!(await copy(agendaText(heading, points, window.location.origin)))) return;
+        if (!(await copy(agendaText(heading, points, window.location.origin + BASE_PATH)))) return;
         setCopied(true);
         window.setTimeout(() => setCopied(false), 2000);
       }}

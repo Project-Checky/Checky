@@ -3,6 +3,8 @@
 // that was prefetched, is there at once. A drop and a notice ask for the deeper answer with the sources of
 // the box (docs/adr/0324). It imports nothing, so the tests can load it in Node.
 
+import { BASE_PATH } from "./demo";
+
 export interface ExplainBox {
   title: string;
   /** The visible text of the box: boxContext(title, lines) of lib/checkyBoxes.ts. */
@@ -85,7 +87,7 @@ async function fetchAnswer(repo: string, box: ExplainBox, persona: string, ask: 
   const timer = setTimeout(() => controller.abort(), ask ? DEEP_TIMEOUT_MS : TIMEOUT_MS);
   const deep = ask ? { mode: ask.mode, sources: ask.sources, ...(ask.said ? { said: ask.said.slice(0, MAX_SAID) } : {}) } : {};
   try {
-    const response = await fetcher(`/api/${encodeURIComponent(repo)}/explain`, {
+    const response = await fetcher(`${BASE_PATH}/api/${encodeURIComponent(repo)}/explain`, {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ title: box.title, text: box.text.slice(0, MAX_TEXT), page: box.page ?? "", persona, ...deep }),

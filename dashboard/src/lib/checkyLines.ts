@@ -3,6 +3,8 @@
 // (built from the export, shown with a mark that says where they come from).
 // No server code here: the companion in the browser and the tests both import this file.
 
+import { DEMO } from "./demo";
+
 /** A moment in which Checky says a character line. */
 export type LineMoment =
   | "greetMorning"
@@ -51,7 +53,7 @@ export const LINES: Record<LineMoment, readonly string[]> = {
   unknown: ["Hm? I don't have that.", "Not sure what you mean."],
   failed: ["That did not work.", "Hm. That didn't land.", "No luck. Try again?"],
   answerReady: ["Got your answer.", "Your answer is ready."],
-  noRight: ["This login can read, not ask.", "Read-only here. I can still show you around."],
+  noRight: [DEMO ? "I only have saved answers in this demo." : "This login can read, not ask.", "Read-only here. I can still show you around."],
   // Replaces the hover line until the first drop in this browser, because nothing else hints at dragging.
   dragMe: ["Drop me on a box and I'll explain it.", "Curious about a box? Drag me onto it."],
   pickedUp: ["Whee.", "Whoa!", "Up we go.", "Careful!"],

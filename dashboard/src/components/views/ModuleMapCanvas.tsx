@@ -16,6 +16,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Slider } from "@/components/ui/slider";
+import { BASE_PATH } from "@/lib/demo";
 import { mapHref, moduleHref } from "@/lib/links";
 import { CHORDS_PARAM, COLOUR_PARAM, measureLabel, type MapOverlay } from "@/lib/moduleFacts";
 import { cn } from "@/lib/utils";
@@ -334,7 +335,7 @@ export function ModuleMapCanvas({ data: base, highlight, initial, syncUrl = fals
     // The id of the graph note goes along: the answer must come from the graph this map was drawn from.
     const params = new URLSearchParams({ src: edge.src, dst: edge.dst, graph: data.graphNote });
     if (data.snapshot) params.set("snapshot", data.snapshot);
-    fetch(`/api/${encodeURIComponent(data.repo)}/edge?${params.toString()}`, { signal: abort.signal })
+    fetch(`${BASE_PATH}/api/${encodeURIComponent(data.repo)}/edge?${params.toString()}`, { signal: abort.signal })
       .then(async (response) => {
         // 409: a new export gave the snapshot another graph note after this page was loaded.
         if (response.status === 409) return { key: edgeKey, value: null, stale: true };

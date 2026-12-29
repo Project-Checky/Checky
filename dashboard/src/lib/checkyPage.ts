@@ -4,6 +4,7 @@
 
 import { describeBox, findBoxes } from "./checkyBoxes";
 import { viewOf } from "./checkyGuide";
+import { currentPath } from "./demo";
 
 /** The most page context a question carries, in characters. `checky ask --context` cuts at the same length. */
 export const MAX_PAGE_CONTEXT = 4000;
@@ -71,8 +72,8 @@ function entry(box: HTMLElement, loose: boolean): string {
  * first in a section of its own (askRun.ts), so it is left out here.
  */
 export function pageContext(skip: HTMLElement | null = null): string {
-  const { view } = viewOf(window.location.pathname);
-  const address = cut(`${window.location.pathname}${window.location.search}`, 200);
+  const { view } = viewOf(currentPath());
+  const address = cut(`${currentPath()}${window.location.search}`, 200);
   const all = findBoxes();
   const boxes = all.filter((box) => box !== skip);
   // A chart in no box reads like a box: its summary is its line.

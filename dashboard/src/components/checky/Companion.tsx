@@ -10,6 +10,7 @@ import { PAGE_LINES, matchView, scrollToShow, viewOf } from "@/lib/checkyGuide";
 import { DEEP_WAIT_MS, THINKING_LINE, questionsOf, type BoxAnswer } from "@/lib/checkyExplainClient";
 import { ABOUT_ASK, ABOUT_QUESTIONS, MARK_BOARD, MARK_WRITTEN } from "@/lib/checkyLines";
 import type { CheckyInfo } from "@/lib/checkyTypes";
+import { BASE_PATH, currentPath } from "@/lib/demo";
 import { PERSONA_PARAM, parsePersona, withPersona } from "@/lib/persona";
 
 import { ChatPanel } from "./ChatPanel";
@@ -484,7 +485,7 @@ function CheckyOnStage({ repos }: CompanionProps) {
   useEffect(() => {
     if (repo === null) return;
     let wanted = true;
-    fetch(`/api/${encodeURIComponent(repo)}/checky?${PERSONA_PARAM}=${persona}`)
+    fetch(`${BASE_PATH}/api/${encodeURIComponent(repo)}/checky?${PERSONA_PARAM}=${persona}`)
       .then((response) => (response.ok ? (response.json() as Promise<CheckyInfo>) : null))
       .then((data) => {
         if (wanted) setLoaded(data);
@@ -730,7 +731,7 @@ function CheckyOnStage({ repos }: CompanionProps) {
     api.closeBubble();
     if (deskOpen) closeDesk();
     const url = new URL(withPersona(target.href, persona), window.location.origin);
-    if (samePath(url.pathname, window.location.pathname)) {
+    if (samePath(url.pathname, currentPath())) {
       pendingGo.current = null;
       const visit = route.visit;
       // After the render that closes the desk, so he is back on the page.
@@ -918,7 +919,7 @@ function CheckyOnStage({ repos }: CompanionProps) {
       for (const entry of repos) {
         chips.push(
           chip(`repo-${entry.name}`, entry.displayName, () => {
-            const links = Array.from(document.querySelectorAll<HTMLElement>(`main a[href="/${CSS.escape(entry.name)}"], main a[href^="/${CSS.escape(entry.name)}?"]`)).filter(shown);
+            const links = Array.from(document.querySelectorAll<HTMLElement>(`main a[href="${BASE_PATH}/${CSS.escape(entry.name)}"], main a[href^="${BASE_PATH}/${CSS.escape(entry.name)}?"]`)).filter(shown);
             // Other links of the start page lead to the repository too; its card is the one with a heading.
             const card = links.find((link) => link.querySelector("h3") !== null) ?? links[0];
             if (card) void api.press(card);

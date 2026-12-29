@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useRef } from "react";
+import { BASE_PATH } from "@/lib/demo";
 
 const EVERY_MS = 30_000;
 
@@ -18,7 +19,7 @@ export function LiveReload({ repo, stamp }: { repo: string; stamp: string | null
     const timer = setInterval(async () => {
       if (document.hidden) return;
       try {
-        const reply = await fetch(`/api/${encodeURIComponent(repo)}/stamp`, { cache: "no-store" });
+        const reply = await fetch(`${BASE_PATH}/api/${encodeURIComponent(repo)}/stamp`, { cache: "no-store" });
         if (!reply.ok) return;
         const { generated_at } = (await reply.json()) as { generated_at: string | null };
         if (generated_at && generated_at !== seen.current) {

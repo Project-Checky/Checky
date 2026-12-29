@@ -3,6 +3,7 @@ import { surface, surfacePad } from "@/components/surface";
 import { cardCaption, cardTitle } from "@/components/type";
 import { Button } from "@/components/ui/button";
 import { joinClauses, topList } from "@/lib/chartSummary";
+import { DEMO } from "@/lib/demo";
 import { detectorName } from "@/lib/detectors";
 import type { Finding } from "@/lib/findings";
 import { SCORE_BANDS, formatScore, scoreBand, type ScoreBand } from "@/lib/scoreBand";
@@ -127,7 +128,7 @@ export function ScoreChart(props: ScoreChartProps) {
               All findings by score
             </h2>
             <p className={cn(cardCaption, "max-w-[62ch]")}>
-              Each dot is one ranked finding, placed by its score. Point at a dot to see it, drag across the chart or choose a band to narrow the list.
+              Each dot is one ranked finding, placed by its score. Point at a dot to see it{DEMO ? " or" : ", drag across the chart or"} choose a band to narrow the list.
             </p>
           </div>
           {legend.length > 0 ? <Legend entries={legend} /> : null}
