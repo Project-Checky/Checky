@@ -50,20 +50,32 @@ type Options struct {
 	Warn     func(string) // gets each problem once
 }
 
+// Broken is a plugin of the list that does not work.
+type Broken struct {
+	Name   string
+	Reason string
+}
+
+// failedEarlier is the reason a program did not start, from an attempt that is not repeated yet.
+type failedEarlier struct{ reason string }
+
+func (e *failedEarlier) Error() string {
+	return fmt.Sprintf("%s (Checky tries again %s after that, or when the program or its entry changes)", e.reason, retryAfter)
+}
+
 // Catalogue returns a function that adds the plugins to the built-in thinkers. A plugin that does not work is
-// skipped with a warning. A list that cannot be read is an error.
+// skipped with a warning and returned as broken. A list that cannot be read is an error.
 //
 // Plugins named in off are not started.
-func Catalogue(builtin func() ([]thinker.Registered, error), o Options) func(off []string) ([]thinker.Registered, error) {
+func Catalogue(builtin func() ([]thinker.Registered, error), o Options) func(off []string) ([]thinker.Registered, []Broken, error) {
 	l := &loader{Options: o, known: make(map[string]*described), warned: make(map[string]bool)}
-	return func(off []string) ([]thinker.Registered, error) {
-		all, err := builtin()
-		if err != nil {
-			return nil, err
+	return func(off []string) (all []thinker.Registered, broken []Broken, err error) {
+		if all, err = builtin(); err != nil {
+			return nil, nil, err
 		}
 		entries, err := l.read()
 		if err != nil {
-			return nil, err
+			return nil, nil, err
 		}
 		reserved := reservedNames(all)
 		for _, name := range o.Reserved {
@@ -75,13 +87,18 @@ func Catalogue(builtin func() ([]thinker.Registered, error), o Options) func(off
 			}
 			next, err := l.add(all, e, reserved)
 			if err != nil {
-				l.warn(fmt.Sprintf("The plugin %s is left out: %v", cmp.Or(e.Name, "without a name"), err))
+				one := Broken{Name: cmp.Or(e.Name, "without a name"), Reason: err.Error()}
+				if earlier, ok := errors.AsType[*failedEarlier](err); ok {
+					one.Reason = earlier.reason // the same as at the first attempt, so nothing looks changed
+				}
+				l.warnFor(one, err.Error())
+				broken = append(broken, one)
 				continue
 			}
 			all = next
 		}
 		slices.SortFunc(all, func(a, b thinker.Registered) int { return cmp.Compare(a.Manifest.ID, b.Manifest.ID) })
-		return all, nil
+		return all, broken, nil
 	}
 }
 
@@ -114,6 +131,18 @@ func (l *loader) warn(text string) {
 		l.Warn(text)
 	}
 	l.warned[text] = true
+}
+
+// warnFor says once per reason that a plugin is left out. text can say more than the reason.
+func (l *loader) warnFor(one Broken, text string) {
+	l.mu.Lock()
+	key := one.Name + "\x00" + one.Reason
+	said := l.warned[key]
+	l.warned[key] = true
+	l.mu.Unlock()
+	if !said {
+		l.warn(fmt.Sprintf("The plugin %s is left out: %s", one.Name, text))
+	}
 }
 
 func (l *loader) read() ([]entry, error) {

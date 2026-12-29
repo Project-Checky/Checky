@@ -39,6 +39,8 @@ type Setup struct {
 
 	// SwitchedOff returns the features that do not run, for the export. nil: none.
 	SwitchedOff func() ([]export.SwitchedOff, error)
+	// BrokenPlugins returns the plugins that do not work, for the export. nil: none.
+	BrokenPlugins func() ([]export.BrokenPlugin, error)
 	// SkipEndpoints returns the endpoints of GitHub that are not needed. nil: none.
 	SkipEndpoints func() ([]string, error)
 
@@ -113,8 +115,14 @@ func (s Setup) Exporter() (*export.Exporter, error) {
 			return nil, err
 		}
 	}
+	var broken []export.BrokenPlugin
+	if s.BrokenPlugins != nil {
+		if broken, err = s.BrokenPlugins(); err != nil {
+			return nil, err
+		}
+	}
 	return export.New(export.Options{
-		Results: s.Dirs.Results, Thinkers: thinkers, SwitchedOff: off, Now: s.Now,
+		Results: s.Dirs.Results, Thinkers: thinkers, SwitchedOff: off, BrokenPlugins: broken, Now: s.Now,
 		Budget: func() (any, error) { return s.budget() },
 		Backups: func(repo string) ([]backup.Backup, error) {
 			return backup.In(s.Dirs.Data, repo).List()

@@ -60,7 +60,7 @@ type app struct {
 	dirs    config.Dirs
 	warned  map[string]bool // see warnOnce
 	plugins plugin.Options
-	loaded  func(off []string) ([]thinker.Registered, error) // the built-in thinkers and those of the plugins
+	loaded  func(off []string) ([]thinker.Registered, []plugin.Broken, error) // the built-in thinkers and those of the plugins
 	log     *slog.Logger
 	logFile io.Closer
 }
@@ -149,7 +149,7 @@ func (a *app) setup(o options) round.Setup {
 	return round.Setup{
 		Dirs:        dirs,
 		Thinkers:    a.thinkers,
-		SwitchedOff: a.switchedOff, SkipEndpoints: a.skippedEndpoints,
+		SwitchedOff: a.switchedOff, BrokenPlugins: a.brokenPlugins, SkipEndpoints: a.skippedEndpoints,
 		Models: func(env llm.Env) (llm.Gateway, error) {
 			return live.Open(o.models, live.Source{Env: env, ConfigDir: dirs.Config, DataDir: dirs.Data})
 		},

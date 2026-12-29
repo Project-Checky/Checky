@@ -8,6 +8,7 @@ import (
 	"github.com/Project-Checky/Checky/internal/catalog"
 	"github.com/Project-Checky/Checky/internal/export"
 	"github.com/Project-Checky/Checky/internal/plugin"
+	"github.com/Project-Checky/Checky/internal/textutil"
 	"github.com/Project-Checky/Checky/internal/thinker"
 )
 
@@ -43,7 +44,7 @@ func (a *app) thinkers() ([]thinker.Registered, error) {
 	if err != nil {
 		return nil, err
 	}
-	all, err := a.loaded(off)
+	all, _, err := a.loaded(off)
 	if err != nil {
 		return nil, err
 	}
@@ -74,7 +75,7 @@ func (a *app) features() ([]catalog.State, error) {
 	if err != nil {
 		return nil, err
 	}
-	all, err := a.loaded(off)
+	all, broken, err := a.loaded(off)
 	if err != nil {
 		return nil, err
 	}
@@ -84,12 +85,30 @@ func (a *app) features() ([]catalog.State, error) {
 		if !s.On {
 			s.Reason = "switched off"
 		}
+		for _, one := range broken {
+			if one.Name == name {
+				s.Reason = "does not work: " + textutil.FirstLine(one.Reason)
+			}
+		}
 		states = append(states, s)
 	}
 	for _, one := range lost {
 		states = append(states, catalog.State{Feature: catalog.Feature{ID: one.Thinker, Label: one.Thinker + " of the plugin " + one.Plugin}, Reason: one.Reason})
 	}
 	return states, nil
+}
+
+func (a *app) brokenPlugins() ([]export.BrokenPlugin, error) {
+	off, _, err := a.off()
+	if err != nil {
+		return nil, err
+	}
+	_, broken, err := a.loaded(off)
+	var out []export.BrokenPlugin
+	for _, one := range broken {
+		out = append(out, export.BrokenPlugin{Name: one.Name, Reason: textutil.Truncate(textutil.FirstLine(one.Reason), 300)})
+	}
+	return out, err
 }
 
 func (a *app) switchedOff() ([]export.SwitchedOff, error) {

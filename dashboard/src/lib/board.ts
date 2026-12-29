@@ -199,6 +199,8 @@ export async function getManifest(repo: string): Promise<Manifest | null> {
   if ((await currentViewer())?.role === "admin") return manifest;
   return {
     ...manifest,
+    // the reason can hold a path of the server or what the program printed
+    broken_plugins: manifest.broken_plugins.map((plugin) => ({ ...plugin, reason: "the reason is shown to admins" })),
     runs: manifest.runs.map((run) =>
       QUESTION_THINKERS.has(run.thinker)
         ? {
@@ -320,6 +322,9 @@ async function loadManifest(repo: string): Promise<Manifest | null> {
     switched_off: asArray(data.switched_off)
       .filter(isRecord)
       .map((item) => ({ id: asString(item.id), label: asString(item.label, asString(item.id)), reason: asString(item.reason) })),
+    broken_plugins: asArray(data.broken_plugins)
+      .filter(isRecord)
+      .map((item) => ({ name: asString(item.name), reason: asString(item.reason) })),
     thinkers: Array.isArray(data.thinkers) ? catalogThinkers(data.thinkers) : null,
     resolution: isRecord(data.resolution) ? data.resolution : {},
   };

@@ -246,7 +246,7 @@ func writeList(t *testing.T, s settings, more ...string) string {
 func load(t *testing.T, o Options) (thinkers []thinker.Registered, warnings []string) {
 	t.Helper()
 	o.Warn = func(text string) { warnings = append(warnings, text) }
-	all, err := Catalogue(catalog.All, o)(nil)
+	all, _, err := Catalogue(catalog.All, o)(nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -461,7 +461,7 @@ func TestAPluginThatIsSwitchedOffIsNotStarted(t *testing.T) {
 	if names, complete, err := Names(o); err != nil || !complete || !slices.Equal(names, []string{"acme"}) {
 		t.Errorf("got %v, %v", names, err)
 	}
-	if _, err := Catalogue(catalog.All, o)([]string{"acme"}); err != nil {
+	if _, _, err := Catalogue(catalog.All, o)([]string{"acme"}); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := os.Stat(trace); !errors.Is(err, os.ErrNotExist) {
@@ -506,7 +506,7 @@ func TestAScriptWhoseChildHangsIsEnded(t *testing.T) {
 		t.Fatal(err)
 	}
 	began := time.Now()
-	if _, warnings := load(t, Options{List: path}); len(warnings) != 1 || time.Since(began) > startLimit+10*time.Second {
+	if _, warnings := load(t, Options{List: path}); len(warnings) != 1 || !strings.Contains(warnings[0], "did not start within") || time.Since(began) > startLimit+10*time.Second {
 		t.Errorf("after %s: %q", time.Since(began), warnings)
 	}
 }
@@ -552,8 +552,48 @@ func TestAMisspeltListIsAnError(t *testing.T) {
 	if err := os.WriteFile(path, []byte("plugin: []"), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := Catalogue(catalog.All, Options{List: path})(nil); err == nil || !strings.Contains(err.Error(), `unknown field "plugin"`) {
+	if _, _, err := Catalogue(catalog.All, Options{List: path})(nil); err == nil || !strings.Contains(err.Error(), `unknown field "plugin"`) {
 		t.Errorf("got %v", err)
+	}
+}
+
+func TestTheReasonIsWhatTheProgramSays(t *testing.T) {
+	t.Parallel()
+	for text, want := range map[string]string{
+		"#!/bin/sh\necho starting >&2\necho 'license file not found' >&2\nexit 1\n": "it did not start: license file not found",
+		"#!/bin/sh\nexit 1\n": "it did not start: ",
+	} {
+		folder := t.TempDir()
+		if err := os.WriteFile(filepath.Join(folder, "p.sh"), []byte(text), 0o700); err != nil { //nolint:gosec // a program
+			t.Fatal(err)
+		}
+		list := filepath.Join(folder, "plugins.yaml")
+		if err := os.WriteFile(list, []byte("plugins: [{name: acme, command: [p.sh]}]"), 0o600); err != nil {
+			t.Fatal(err)
+		}
+		_, broken, err := Catalogue(catalog.All, Options{List: list})(nil)
+		if err != nil || len(broken) != 1 || !strings.HasPrefix(broken[0].Reason, want) || strings.Contains(broken[0].Reason, "\n") {
+			t.Errorf("got %q, %v", broken, err)
+		}
+	}
+}
+
+func TestABrokenPluginIsReturnedWithTheSameReasonEveryTime(t *testing.T) {
+	t.Parallel()
+	o := Options{List: writeList(t, settings{Fault: "start", File: filepath.Join(t.TempDir(), "trace")}), State: t.TempDir()}
+	said := 0
+	o.Warn = func(string) { said++ }
+	load := Catalogue(catalog.All, o)
+	var reasons []string
+	for range 2 { // the second attempt only reads why the first one failed
+		_, broken, err := load(nil)
+		if err != nil || len(broken) != 1 || broken[0].Name != "acme" || broken[0].Reason == "" {
+			t.Fatalf("got %+v, %v", broken, err)
+		}
+		reasons = append(reasons, broken[0].Reason)
+	}
+	if reasons[0] != reasons[1] || said != 1 {
+		t.Errorf("got %q, said %d times", reasons, said)
 	}
 }
 
