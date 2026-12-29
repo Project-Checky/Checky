@@ -30,15 +30,14 @@ func (a *app) off() (off, plugins []string, err error) {
 		return nil, nil, err
 	}
 	off, err = catalog.ReadOff(a.dirs.Features, plugins)
-	if unknown, ok := errors.AsType[*catalog.UnknownError](err); ok && !complete { // it can be a plugin of the list that is not used
+	if unknown, ok := errors.AsType[*catalog.UnknownError](err); ok && !complete { // it may be a plugin from the list we could not use
 		a.warnOnce(unknown.Error())
 		err = nil
 	}
 	return off, plugins, err
 }
 
-// thinkers returns the thinkers that run: the built-in ones and those of the plugins, without what is switched off. They
-// are new for every round.
+// thinkers returns the thinkers that are switched on, built-in and from plugins. Every round gets new ones.
 func (a *app) thinkers() ([]thinker.Registered, error) {
 	off, _, err := a.off()
 	if err != nil {
@@ -55,7 +54,7 @@ func (a *app) thinkers() ([]thinker.Registered, error) {
 	return kept, nil
 }
 
-// skippedEndpoints returns what is not fetched. It starts no plugin, because plugins need no endpoint.
+// skippedEndpoints returns what is not fetched. Plugins never need an endpoint, so it does not start them.
 func (a *app) skippedEndpoints() ([]string, error) {
 	off, _, err := a.off()
 	if err != nil {
@@ -69,7 +68,7 @@ func (a *app) skippedEndpoints() ([]string, error) {
 	return catalog.SkippedEndpoints(states), nil
 }
 
-// features returns the state of the features, and of the plugins as features without a sentence of their own.
+// features returns the state of all features and plugins.
 func (a *app) features() ([]catalog.State, error) {
 	off, plugins, err := a.off()
 	if err != nil {
@@ -104,7 +103,7 @@ func (a *app) switchedOff() ([]export.SwitchedOff, error) {
 	return out, err
 }
 
-// printFeatures shows what an admin can choose from.
+// printFeatures prints what can be switched off.
 func (a *app) printFeatures() error {
 	states, err := a.features()
 	if err != nil {

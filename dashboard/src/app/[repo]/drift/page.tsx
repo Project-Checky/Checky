@@ -68,7 +68,7 @@ export default async function DriftPage(props: PageProps<"/[repo]/drift">) {
     );
   }
 
-  // without this the page would count zero differences, as if nothing had changed
+  // otherwise the page would show zero differences, as if nothing had changed
   if (switchedOff(manifest, "drift")) {
     return (
       <PageStack>

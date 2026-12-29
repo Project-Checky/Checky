@@ -8,9 +8,9 @@ import { reviewCommand } from "./review";
 import type { Manifest } from "./types";
 
 // Which thinkers there are, their levels and what they read and write. The dashboard asks `checky catalog --pipeline`
-// for it, so a new thinker shows after a deploy, without waiting for an export (docs/adr/0294). It asks again when an
-// export is newer than the answer: features and plugins change while the server runs (docs/adr/0361). The state of
-// each thinker comes from the export.
+// for it, so a new thinker shows after a deploy, without waiting for an export (docs/adr/0294). It asks again when
+// there is a newer export, because features and plugins can change while the server runs (docs/adr/0361). The state
+// of each thinker comes from the export.
 
 export type Catalogue = ReturnType<typeof parseCatalogue>;
 
@@ -47,7 +47,7 @@ function ask(): Promise<Catalogue | null> {
   });
 }
 
-/** The catalogue of the running code, or null when the command cannot be run. exportedAt is the time of the export it goes with. */
+/** The catalogue of the running code, or null when the command cannot be run. It asks again if exportedAt is newer than the last answer. */
 export function getCatalogue(exportedAt = ""): Promise<Catalogue | null> {
   const holder = globalThis as unknown as Record<symbol, Held | undefined>;
   const held = holder[KEY];

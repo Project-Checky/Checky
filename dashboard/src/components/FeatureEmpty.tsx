@@ -6,13 +6,13 @@ import type { Manifest } from "@/lib/types";
 
 interface FeatureEmptyProps {
   manifest: Pick<Manifest, "switched_off"> | null;
-  /** Id of the feature that fills the page, as `checky catalog --features` lists it. */
+  /** Id of the feature behind the page, see `checky catalog --features`. */
   feature: string;
-  /** What the page says when the feature is on and there is still nothing to show. */
+  /** Shown when the feature is on but there is no data yet. */
   children: ReactNode;
 }
 
-/** The empty state of a page. If its feature is switched off, it says so instead of asking for another run. */
+/** The empty state of a page. It says so if the feature behind the page is switched off. */
 export function FeatureEmpty({ manifest, feature, children }: FeatureEmptyProps) {
   const off = switchedOff(manifest, feature);
   if (!off) return children;

@@ -39,7 +39,7 @@ type Setup struct {
 
 	// SwitchedOff returns the features that do not run, for the export. nil: none.
 	SwitchedOff func() ([]export.SwitchedOff, error)
-	// SkipEndpoints returns the endpoints of GitHub nobody reads. nil: none.
+	// SkipEndpoints returns the endpoints of GitHub that are not needed. nil: none.
 	SkipEndpoints func() ([]string, error)
 
 	Env     llm.Env          // nil: that of the process

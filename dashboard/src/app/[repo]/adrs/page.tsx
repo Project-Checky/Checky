@@ -357,7 +357,7 @@ export default async function DecisionsPage(props: PageProps<"/[repo]/adrs">) {
         </Alert>
       ) : null}
 
-      {/* Without the feature there are no decisions to count, and a zero would read as if the team had made none. */}
+      {/* A count of zero would look as if the team had made no decisions. */}
       {off ? (
         <FeatureEmpty manifest={manifest} feature="decisions">
           {null}

@@ -20,7 +20,7 @@ func without(shop *roundtest.Shop, off ...string) {
 	}
 }
 
-// Nothing reads module.facts, so without the feature no thinker has new input.
+// No thinker reads module.facts, so nothing runs after the switch.
 func TestARoundAfterASwitchWritesTheExport(t *testing.T) {
 	t.Parallel()
 	shop := roundtest.New(t)
@@ -33,7 +33,7 @@ func TestARoundAfterASwitchWritesTheExport(t *testing.T) {
 		t.Fatal("the export has no module.facts to lose")
 	}
 	without(shop, "modules")
-	// an export between the switch and the round already names the new catalogue
+	// checky export between the switch and the next round already uses the new catalogue
 	exporter, err := shop.Setup.Exporter()
 	if err != nil {
 		t.Fatal(err)

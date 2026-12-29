@@ -45,7 +45,7 @@ type Options struct {
 	List     string       // path of plugins.yaml. No plugins without the file
 	Named    bool         // the user set the path, so a missing file is a mistake
 	Foreign  bool         // ignore the list and warn, see config.Dirs.PluginsForeign
-	Reserved []string     // names no plugin may have, beside those of thinkers, kinds, detectors and metrics
+	Reserved []string     // more names that plugins cannot use
 	State    string       // folder for the records of plugins that did not start
 	Warn     func(string) // gets each problem once
 }
@@ -53,7 +53,7 @@ type Options struct {
 // Catalogue returns a function that adds the plugins to the built-in thinkers. A plugin that does not work is
 // skipped with a warning. A list that cannot be read is an error.
 //
-// The programs of the plugins named in off are not started.
+// Plugins named in off are not started.
 func Catalogue(builtin func() ([]thinker.Registered, error), o Options) func(off []string) ([]thinker.Registered, error) {
 	l := &loader{Options: o, known: make(map[string]*described), warned: make(map[string]bool)}
 	return func(off []string) ([]thinker.Registered, error) {
@@ -85,8 +85,8 @@ func Catalogue(builtin func() ([]thinker.Registered, error), o Options) func(off
 	}
 }
 
-// Names returns the names in the list, also of plugins that do not work. complete is false when there should be a list but
-// it is not used, see Options.Foreign and Options.Named: then nobody knows all names.
+// Names returns the names in the list, including plugins that do not work. complete is false if the list is missing or
+// ignored although there should be one, see Options.Foreign and Options.Named.
 func Names(o Options) (names []string, complete bool, err error) {
 	complete = true
 	o.Warn = func(string) { complete = false } // Catalogue tells the user

@@ -50,7 +50,7 @@ func (s Setup) cycle(ctx context.Context, c Cycle, b *board.Board) (exported boo
 			state.State, state.Source, state.Interval = status.Running, c.Source, new(int(c.Interval/time.Second))
 		})
 	}
-	// Without the thinkers of a feature that was switched off, their notes are gone from the views, also if nothing else ran.
+	// Switching a feature off removes its notes, so the export has to be written even if no thinker ran.
 	same, err := sameWriters(ctx, b.Reader, r)
 	if err != nil {
 		return false, errors.Join(err, r.Close())
@@ -84,7 +84,7 @@ func (s Setup) cycle(ctx context.Context, c Cycle, b *board.Board) (exported boo
 	return true, nil
 }
 
-// sameWriters reports whether the thinkers of a round are those of the last one.
+// sameWriters reports whether this round has the same thinkers as the last one.
 func sameWriters(ctx context.Context, b *board.Reader, r *runner.Runner) (bool, error) {
 	var recorded []string
 	_, err := b.Meta(ctx, board.MetaThinkers, &recorded)

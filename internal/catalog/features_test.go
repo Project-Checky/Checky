@@ -47,7 +47,7 @@ func TestEveryThinkerOfAFeatureExistsOnce(t *testing.T) {
 	}
 }
 
-// Whatever is off, the core stays whole, and what is left can be put in order.
+// Any feature can be off without breaking the thinkers that always run.
 func TestAnyFeatureCanGo(t *testing.T) {
 	t.Parallel()
 	thinkers := all(t)

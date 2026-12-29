@@ -41,7 +41,7 @@ type origin struct {
 	connect  func(ctx context.Context) github.Transport
 	cloneURL func(name string) string
 	log      *slog.Logger
-	skip     func() ([]string, error) // endpoints nobody reads
+	skip     func() ([]string, error) // endpoints that are not needed
 }
 
 func newSources(env llm.Env, log *slog.Logger, skip func() ([]string, error)) *Sources {

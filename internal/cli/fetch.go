@@ -33,7 +33,7 @@ func (a *app) fetchCommand() *cobra.Command {
 					return err
 				}
 				if len(skipped) > 0 {
-					a.out.say("not fetched, because the features that read it are switched off: " + strings.Join(skipped, ", "))
+					a.out.say("skipped, because the features that need them are switched off: " + strings.Join(skipped, ", "))
 				}
 				wanted = slices.DeleteFunc(wanted, func(name string) bool { return slices.Contains(skipped, name) })
 			}

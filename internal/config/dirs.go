@@ -32,7 +32,7 @@ type Dirs struct {
 	// programs must not run. See LoadEnvFile, which leaves a .env file alone for the same reason.
 	PluginsForeign bool
 
-	Features string // CHECKY_FEATURES: what is switched off, features.yaml in Config by default. It need not exist
+	Features string // CHECKY_FEATURES: the list of features to switch off, by default features.yaml in Config. Optional
 }
 
 // DirsFromEnv reads the folders from the environment. Call LoadEnvFile first, the .env file may name them.

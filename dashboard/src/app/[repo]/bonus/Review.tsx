@@ -137,7 +137,7 @@ interface ReviewTrendProps {
   review: ReviewBlock | null;
   cutoff: string;
   thin: ThinFindings;
-  /** Set when the feature that measures the reviews does not run. */
+  /** Set if the review feature is switched off. */
   off: SwitchedOff | null;
 }
 

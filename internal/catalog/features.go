@@ -11,17 +11,17 @@ import (
 	"github.com/Project-Checky/Checky/internal/thinker"
 )
 
-// Feature is a group of thinkers an admin can switch off. A thinker in no feature is part of the core and always runs.
+// Feature is a group of thinkers an admin can switch off. Thinkers without a feature always run.
 type Feature struct {
 	ID       string
 	Label    string
 	About    string   // one sentence for the admin
 	Thinkers []string // ids
-	// Endpoints are the data of GitHub that only this feature reads. It is not fetched while the feature is off.
+	// Endpoints of GitHub that only this feature needs. They are not fetched while it is off.
 	Endpoints []string
 }
 
-// Features returns every feature, in the order an admin reads them.
+// Features returns every feature, in the order they are shown.
 func Features() []Feature {
 	return []Feature{
 		{
@@ -85,9 +85,9 @@ func (e *UnknownError) Error() string {
 	return fmt.Sprintf("%s: there is no feature or plugin %q. There are: %s", e.Path, e.Name, strings.Join(e.Known, ", "))
 }
 
-// ReadOff returns the names in a features.yaml, nil without the file. plugins are the names it may hold beside those of
-// the features. With a name nobody knows it returns an *UnknownError beside the names: after a typing error in "team" the
-// comments would still be read.
+// ReadOff returns the names in a features.yaml, or nil if the file does not exist. plugins are the names allowed besides the
+// features. For an unknown name it returns the names together with an *UnknownError. Ignoring a typo in "team" would mean
+// that comments are still read.
 func ReadOff(path string, plugins []string) ([]string, error) {
 	file, err := config.ReadYAML(path, struct {
 		Off []string `json:"off"`
@@ -130,9 +130,9 @@ type Lost struct {
 	Reason          string // "needs API surface"
 }
 
-// SwitchOff returns the thinkers without those of the features in off, the state of every feature, and the thinkers of
-// plugins that went with them. A feature that
-// needs the output of another one goes off with it as a whole: the rest of it would only cost time and money.
+// SwitchOff removes the thinkers of the features in off. It returns the remaining thinkers, the state of every feature, and
+// the plugin thinkers that can no longer run. A feature that needs one of these features is switched off as well, because
+// what is left of it would run without a result.
 func SwitchOff(all []thinker.Registered, off []string) (kept []thinker.Registered, states []State, lost []Lost) {
 	for _, f := range Features() {
 		s := State{Feature: f, On: !slices.Contains(off, f.ID)}
@@ -170,7 +170,7 @@ func SwitchOff(all []thinker.Registered, off []string) (kept []thinker.Registere
 
 func (f Feature) has(t thinker.Registered) bool { return slices.Contains(f.Thinkers, t.Manifest.ID) }
 
-// needs names the features that wrote what some thinkers need and nobody writes any more: "needs Review depth".
+// needs says which switched-off features some thinkers depend on, for example "needs Review depth".
 func needs(all, kept []thinker.Registered, some func(thinker.Registered) bool, states []State) string {
 	written := make(map[string]bool)
 	for _, t := range kept {
@@ -198,7 +198,7 @@ func needs(all, kept []thinker.Registered, some func(thinker.Registered) bool, s
 	return "needs " + strings.Join(labels, " and ")
 }
 
-// SkippedEndpoints returns the endpoints of GitHub that nobody reads, because their features are off.
+// SkippedEndpoints returns the endpoints of GitHub that are not needed, because their features are off.
 func SkippedEndpoints(states []State) []string {
 	var skipped []string
 	for _, s := range states {

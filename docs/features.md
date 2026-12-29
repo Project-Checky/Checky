@@ -1,13 +1,12 @@
 # Switching features off
 
-Checky runs everything by default. If you do not want a part of it, for example the team analysis, name it in
-`config/features.yaml`:
+Checky runs everything by default. To leave something out, for example the team analysis, add it to `config/features.yaml`:
 
 ```yaml
 off: [team, judgment]
 ```
 
-`bin/checky catalog --features` lists what you can switch off, what calls models, and which file is read:
+`bin/checky catalog --features` shows all features, which of them call models, and where Checky looks for the file:
 
 | Name | Feature |
 |---|---|
@@ -24,16 +23,17 @@ off: [team, judgment]
 | `scanners` | Scanner reports |
 | `modules` | Module details |
 
-Plugins from `plugins.yaml` can be switched off by their name too. If a plugin needs a feature that is off, Checky says so. Everything else belongs to the core and always runs.
+You can also switch off plugins by their name. If a plugin needs a feature that is off, Checky prints a warning. Everything
+else always runs.
 
 Good to know:
 
-- A change takes effect with the next round. Until then the old results stay visible.
+- A change takes effect with the next round. Until then you still see the old results.
 - Nothing is deleted. Old notes stay on the board and in backups, and downloaded data stays in the cache. To get rid of it,
   first run `checky rebuild <repo>`, which moves the old board into a backup. Then delete `$CHECKY_DATA/backup/<repo>` and
   `$CHECKY_DATA/github-cache/<repo>`.
 - With `team` off, Checky no longer downloads comments. With `reviews` off, it downloads neither reviews nor comments.
-- Other features then have less to work with. That can cause new model calls once, because their input changed.
+- Other features may use the data of the one you switch off. They run again without it, which can cause new model calls once.
 - The setting applies to all repositories.
 
 `CHECKY_FEATURES` names another file. In the Docker image it is `/data/features.yaml`, so both containers use the same one.

@@ -121,8 +121,8 @@ func (w *watcher) round(ctx context.Context, repo *config.Repo) error {
 	return err
 }
 
-// due returns the sources to fetch now. The time counts from the start of a fetch, also of one that fails. A feature that
-// was switched on again needs its data at once, and not after the interval.
+// due returns the sources to fetch now. The time counts from the start of a fetch, also of one that fails. After a
+// feature was switched on, everything is due, because its data was not fetched before.
 func (w *watcher) due(repo string) []Source {
 	var due []Source
 	if w.SkipEndpoints != nil {
