@@ -92,8 +92,8 @@ export function askCommand(repo: string, text: string, persona: Persona, save = 
   return { program, args, cwd: root };
 }
 
-/** Variables that name a folder of the command line. A relative value is relative to the folder of the dashboard. */
-const PATH_VARIABLES = ["CHECKY_DATA", "CHECKY_BOARDS", "CHECKY_REPOS", "CHECKY_CONFIG"] as const;
+/** Variables that name a folder or file of the command line. A relative value is relative to the folder of the dashboard. */
+const PATH_VARIABLES = ["CHECKY_DATA", "CHECKY_BOARDS", "CHECKY_REPOS", "CHECKY_CONFIG", "CHECKY_PLUGINS"] as const;
 
 /**
  * The environment of the command: the one of this server, with every folder as an absolute path.

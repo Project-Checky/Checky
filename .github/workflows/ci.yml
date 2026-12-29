@@ -33,6 +33,25 @@ jobs:
         env:
           CHECKY_LLM_MODE: fake
 
+  # sdk has its own go.mod, so ./... in the root does not cover it.
+  sdk:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: sdk
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+          cache-dependency-path: sdk/go.sum
+      - run: go vet ./...
+      - uses: golangci/golangci-lint-action@v9
+        with:
+          version: v2.16.0
+          working-directory: sdk
+      - run: go test -race ./...
+
   # A job of its own, because the race detector makes the tests several times slower.
   race:
     runs-on: ubuntu-latest
@@ -113,7 +132,7 @@ jobs:
   # or `gh workflow run ci.yml --ref main`. After every job is green, the server pulls the image of this commit
   # (docs/adr/0227). It gets only the commit and a read-only token valid for this job.
   deploy:
-    needs: [go, race, dashboard, image]
+    needs: [go, race, sdk, dashboard, image]
     if: github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     environment: production

@@ -17,6 +17,7 @@ import (
 	"io"
 	"log/slog"
 	"os"
+	"path/filepath"
 	"strings"
 
 	"github.com/spf13/cobra"
@@ -27,7 +28,9 @@ import (
 	"github.com/Project-Checky/Checky/internal/config/logfile"
 	"github.com/Project-Checky/Checky/internal/llm"
 	"github.com/Project-Checky/Checky/internal/llm/live"
+	"github.com/Project-Checky/Checky/internal/plugin"
 	"github.com/Project-Checky/Checky/internal/round"
+	"github.com/Project-Checky/Checky/internal/thinker"
 )
 
 // Main runs the command that args name, without the name of the program, and returns the exit code of the process. It
@@ -54,9 +57,11 @@ type app struct {
 	args     []string
 	out, err *printer
 
-	dirs    config.Dirs
-	log     *slog.Logger
-	logFile io.Closer
+	dirs config.Dirs
+	// thinkers returns the built-in thinkers and those of the plugins, new for every round.
+	thinkers func() ([]thinker.Registered, error)
+	log      *slog.Logger
+	logFile  io.Closer
 }
 
 func (a *app) root() *cobra.Command {
@@ -115,6 +120,9 @@ func (a *app) prepare() (err error) {
 	if a.dirs, err = config.DirsFromEnv(); err != nil {
 		return err
 	}
+	a.thinkers = plugin.Catalogue(catalog.All, plugin.Options{
+		List: a.dirs.Plugins, Named: a.dirs.PluginsNamed, Foreign: a.dirs.PluginsForeign, State: filepath.Join(a.dirs.Data, "plugins"), Warn: a.err.say,
+	})
 	// two words tell the command and mostly the repository. The rest can be a question somebody asked
 	command := strings.Join(append([]string{"checky"}, a.args[:min(len(a.args), 2)]...), " ")
 	a.log, a.logFile, err = logfile.Setup(a.dirs.LogFile, os.Getenv("CHECKY_LOG_LEVEL"), command, a.err)
@@ -135,7 +143,7 @@ func (a *app) setup(o options) round.Setup {
 	}
 	return round.Setup{
 		Dirs:     dirs,
-		Thinkers: catalog.All,
+		Thinkers: a.thinkers,
 		Models: func(env llm.Env) (llm.Gateway, error) {
 			return live.Open(o.models, live.Source{Env: env, ConfigDir: dirs.Config, DataDir: dirs.Data})
 		},

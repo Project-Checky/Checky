@@ -1,0 +1,203 @@
+// Package plugin runs thinkers that live in separate programs, built with the module sdk. See docs/plugins.md.
+//
+// It starts the program, talks to it over the protocol in sdk/pluginv1 and checks what it reports. The runner sees an
+// ordinary thinker.Thinker. Plugins are trusted: the checks catch mistakes, not attacks.
+package plugin
+
+import (
+	"cmp"
+	"encoding/json/jsontext"
+	"encoding/json/v2"
+	"errors"
+	"fmt"
+	"io/fs"
+	"path/filepath"
+	"slices"
+	"strings"
+	"sync"
+
+	"github.com/Project-Checky/Checky/internal/config"
+	"github.com/Project-Checky/Checky/internal/kind"
+	"github.com/Project-Checky/Checky/internal/thinker"
+	"github.com/Project-Checky/Checky/internal/thinkers/shared/detectors"
+)
+
+// list is plugins.yaml.
+type list struct {
+	Plugins []entry `json:"plugins"`
+
+	Unknown jsontext.Value `json:",embed"`
+}
+
+// entry is one plugin in plugins.yaml.
+type entry struct {
+	Name    string         `json:"name"`
+	Command []string       `json:"command"` // the program and its arguments. A relative path counts from the folder of the list
+	SHA256  string         `json:"sha256"`  // when set, only a program with this hash is started
+	Env     []string       `json:"env"`     // the variables it sees besides PATH, HOME, TMPDIR and LANG
+	Config  jsontext.Value `json:"config"`  // passed to the plugin unchanged
+
+	Unknown jsontext.Value `json:",embed"`
+}
+
+// Options say where the plugins are.
+type Options struct {
+	List    string       // path of plugins.yaml. No plugins without the file
+	Named   bool         // the user set the path, so a missing file is a mistake
+	Foreign bool         // ignore the list and warn, see config.Dirs.PluginsForeign
+	State   string       // folder for the records of plugins that did not start
+	Warn    func(string) // gets each problem once
+}
+
+// Catalogue returns a function that adds the plugins to the built-in thinkers. A plugin that does not work is
+// skipped with a warning. A list that cannot be read is an error.
+func Catalogue(builtin func() ([]thinker.Registered, error), o Options) func() ([]thinker.Registered, error) {
+	l := &loader{Options: o, known: make(map[string]*described), warned: make(map[string]bool)}
+	return func() ([]thinker.Registered, error) {
+		all, err := builtin()
+		if err != nil {
+			return nil, err
+		}
+		entries, err := l.read()
+		if err != nil {
+			return nil, err
+		}
+		reserved := reservedNames(all)
+		for _, e := range entries {
+			next, err := l.add(all, e, reserved)
+			if err != nil {
+				l.warn(fmt.Sprintf("The plugin %s is left out: %v", cmp.Or(e.Name, "without a name"), err))
+				continue
+			}
+			all = next
+		}
+		slices.SortFunc(all, func(a, b thinker.Registered) int { return cmp.Compare(a.Manifest.ID, b.Manifest.ID) })
+		return all, nil
+	}
+}
+
+// loader remembers the plugins between calls, because checky watch asks for the catalogue in every round.
+type loader struct {
+	Options
+
+	mu     sync.Mutex
+	known  map[string]*described // by the key of the program and its configuration
+	warned map[string]bool
+}
+
+func (l *loader) warn(text string) {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	if !l.warned[text] && l.Warn != nil {
+		l.Warn(text)
+	}
+	l.warned[text] = true
+}
+
+func (l *loader) read() ([]entry, error) {
+	read, err := config.ReadYAML(l.List, list{})
+	if errors.Is(err, fs.ErrNotExist) {
+		if l.Named {
+			l.warn("CHECKY_PLUGINS names " + l.List + ", which does not exist. Checky runs without plugins.")
+		}
+		return nil, nil
+	}
+	if l.Foreign {
+		l.warn(l.List + " is not read, because this program lies outside of that checkout. Name the file in CHECKY_PLUGINS to use it.")
+		return nil, nil
+	}
+	if err != nil {
+		return nil, err
+	}
+	if err := unknown(read.Unknown); err != nil {
+		return nil, fmt.Errorf("%s: %w", l.List, err)
+	}
+	return read.Plugins, nil
+}
+
+// unknown refuses misspelt fields. A typo in sha256 would otherwise switch the check off silently.
+func unknown(fields jsontext.Value) error {
+	var names map[string]jsontext.Value
+	if len(fields) == 0 {
+		return nil
+	}
+	if err := json.Unmarshal(fields, &names); err != nil {
+		return err
+	}
+	for name := range names {
+		return fmt.Errorf("unknown field %q", name)
+	}
+	return nil
+}
+
+// add returns the thinkers with those of one plugin, or an error when they do not fit together.
+func (l *loader) add(all []thinker.Registered, e entry, reserved map[string]bool) ([]thinker.Registered, error) {
+	if err := unknown(e.Unknown); err != nil {
+		return nil, err
+	}
+	if reserved[e.Name] {
+		return nil, errors.New("the name is taken: checky or another plugin uses it")
+	}
+	reserved[e.Name] = true // for a second entry with the same name
+	p, err := l.open(e)
+	if err != nil {
+		return nil, err
+	}
+	next := slices.Clone(all)
+	round := &shared{described: p} // new for every catalogue, because a round ends the process it has started
+	for _, m := range p.thinkers {
+		for _, in := range m.GetConsumes() {
+			if _, known := kind.Lookup(in.GetKind()); !known {
+				return nil, fmt.Errorf("%s reads the kind %q, which this version of Checky does not have", m.GetId(), in.GetKind())
+			}
+		}
+		next = append(next, thinker.Register(newRemote(round, m), p.code))
+	}
+	kept, _ := thinker.DropStarved(next)
+	for _, t := range next {
+		starved := !slices.ContainsFunc(kept, func(k thinker.Registered) bool { return k.Manifest.ID == t.Manifest.ID })
+		if starved && strings.HasPrefix(t.Manifest.ID, e.Name+".") {
+			return nil, fmt.Errorf("%s needs a kind of note that nothing writes", t.Manifest.ID)
+		}
+	}
+	// checked after each plugin, so only the one that closes a cycle is skipped
+	if _, err := thinker.Order(kept); err != nil {
+		return nil, err
+	}
+	return next, nil
+}
+
+// reservedNames are the first parts of the names Checky uses. A plugin "cycle" could state the detector "cycle.module".
+func reservedNames(builtin []thinker.Registered) map[string]bool {
+	names := map[string]bool{"checky": true, "module": true, "repo": true, "file": true} // the last three are prefixes of metrics
+	reserve := func(name string) {
+		first, _, _ := strings.Cut(name, ".")
+		names[first] = true
+	}
+	for _, t := range builtin {
+		reserve(t.Manifest.ID)
+	}
+	for _, w := range thinker.ExternalWriters() {
+		reserve(w.ID)
+	}
+	for _, w := range detectors.Writers() {
+		for _, name := range w.Detectors {
+			reserve(name)
+		}
+	}
+	for _, spec := range kind.All() {
+		reserve(spec.Kind)
+	}
+	return names
+}
+
+func (l *loader) program(e entry) (string, error) {
+	if len(e.Command) == 0 || e.Command[0] == "" {
+		return "", errors.New("it has no command")
+	}
+	path := config.ExpandHome(e.Command[0])
+	if !filepath.IsAbs(path) {
+		path = filepath.Join(filepath.Dir(l.List), path)
+	}
+	return filepath.Abs(path)
+}
