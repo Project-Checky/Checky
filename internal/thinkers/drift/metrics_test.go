@@ -124,8 +124,13 @@ func TestAMetricOfAPluginIsComparedAsItsNoteSays(t *testing.T) {
 		t.Fatalf("got %v", keys(byTitle(items)))
 	}
 	first := items[0]
-	if first.Title != "Überdeckung of a fell from 0.8 to 0.4" || first.Direction != kind.Worse || !near(first.Magnitude, 0.2) {
+	if first.Title != "Überdeckung of a fell from 0.8 to 0.4" || first.Direction != kind.Worse || !near(first.Magnitude, 0.25) { // half of the value, in half of the code
 		t.Errorf("got %q, %s, %v", first.Title, first.Direction, first.Magnitude)
+	}
+	// an average has no upper end, but a magnitude has
+	d = compare(t, side(map[string]float64{"acme.cover a": 10}, 1), side(map[string]float64{"acme.cover a": 400}, 1))
+	if long := d.moduleMetrics(); len(long) != 1 || !near(long[0].Magnitude, 0.5) {
+		t.Errorf("got %+v", long)
 	}
 	if !strings.HasSuffix(first.summary, "überdeckung of a fell from 0.8 to 0.4 (-50%).") {
 		t.Errorf("got %q", first.summary)

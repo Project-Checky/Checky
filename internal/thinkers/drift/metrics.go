@@ -248,7 +248,13 @@ func (d comparison) moduleMetrics() []item {
 		case defined != stillDefined:
 			out = append(out, d.definition(change, stillDefined))
 		case !defined || change.before == change.after || !d.movedClearly(relativeChange(change.before, change.after)):
-		case isRatio(of.metric, change.details): // already relative to the module: weighted with its share of the code
+		case change.details.Ratio: // of a plugin, on any scale, so only the relative change says how much it moved
+			moved := 1.0
+			if relative := relativeChange(change.before, change.after); relative != nil {
+				moved = min(1, math.Abs(*relative))
+			}
+			out = append(out, change.item(d.between, moved*d.shareOfCode(of.module), ""))
+		case of.metric == "module.instability": // already relative to the module: weighted with its share of the code
 			out = append(out, change.item(d.between, math.Abs(change.after-change.before)*d.shareOfCode(of.module), ""))
 		default:
 			if i := d.againstRepo(change, before[of.metric], after[of.metric]); i != nil {
