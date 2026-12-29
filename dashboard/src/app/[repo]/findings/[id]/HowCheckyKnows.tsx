@@ -104,7 +104,7 @@ function ladder(repo: string, finding: Finding, anchor: Note, sources: Chain, de
     const candidate = measured.find((group) => group.kind === "finding.candidate");
     const values = measured.find((group) => group.kind === "metric.value");
     const parts = [
-      candidate ? `The ${detectorNoun(finding.detector, 1)} check result` : null,
+      candidate ? `The ${detectorNoun(finding.detector, 1, finding.names)} check result` : null,
       values ? `${plural(values.notes.length, "measured value", "measured values")} it rests on` : null,
       ...measured.filter((group) => group !== candidate && group !== values).map((group) => plural(group.notes.length, kindName(group.kind, 1), kindName(group.kind, 2))),
     ].filter((part): part is string => part !== null);

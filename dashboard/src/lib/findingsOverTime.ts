@@ -1,5 +1,5 @@
 import { joinClauses, topList } from "./chartSummary";
-import { detectorName, detectorNoun } from "./detectors";
+import { detectorName, detectorNoun, type DetectorNames } from "./detectors";
 import { formatDate } from "./format";
 
 // "Findings over time" on the findings page: the ranked findings of every key snapshot, counted per detector.
@@ -22,7 +22,7 @@ export interface OverTimeInput {
   /** Every snapshot of the manifest, in the order of the analysis. */
   snapshots: readonly OverTimeSnapshot[];
   /** The ranked findings of every snapshot: their frame and their detector. */
-  findings: readonly { frame: string; detector: string }[];
+  findings: readonly { frame: string; detector: string; names?: DetectorNames | null }[];
   /** The cap the detector wrote its findings under at a frame; null when not known (lib/board.ts detectorCap). */
   capOf: (frame: string, detector: string) => number | null;
   /** True when the page can list the findings of this snapshot label. */
@@ -100,10 +100,12 @@ function timeOf(date: string): string {
 /** The bars of the chart, oldest snapshot first. null with fewer than two snapshots that have ranked findings. */
 export function findingsOverTime(input: OverTimeInput): FindingsOverTime | null {
   const byFrame = new Map<string, Map<string, number>>();
+  const declared = new Map<string, DetectorNames | null | undefined>();
   for (const finding of input.findings) {
     const counts = byFrame.get(finding.frame) ?? new Map<string, number>();
     counts.set(finding.detector, (counts.get(finding.detector) ?? 0) + 1);
     byFrame.set(finding.frame, counts);
+    declared.set(finding.detector, finding.names);
   }
 
   // One bar per key snapshot with ranked findings. A frame listed twice counts once. Two snapshots can share
@@ -128,7 +130,7 @@ export function findingsOverTime(input: OverTimeInput): FindingsOverTime | null 
   // With one detector more than the named ones, a shared segment would hold one detector: it gets its own colour.
   const named = detectors.length <= NAMED_SERIES + 1 ? detectors : detectors.slice(0, NAMED_SERIES);
   const seriesOf = (detector: string) => (named.includes(detector) ? detector : OTHER);
-  const series: Series[] = named.map((detector, index) => ({ id: detector, name: detectorName(detector), index, total: totals.get(detector) ?? 0 }));
+  const series: Series[] = named.map((detector, index) => ({ id: detector, name: detectorName(detector, declared.get(detector)), index, total: totals.get(detector) ?? 0 }));
   if (named.length < detectors.length) {
     const rest = detectors.slice(named.length).reduce((sum, detector) => sum + (totals.get(detector) ?? 0), 0);
     series.push({ id: OTHER, name: "Other detectors", index: named.length, total: rest });
@@ -136,7 +138,7 @@ export function findingsOverTime(input: OverTimeInput): FindingsOverTime | null 
 
   const rows: DetectorRow[] = detectors.map((detector) => {
     const counts = snapshots.map((snapshot) => byFrame.get(snapshot.frame)?.get(detector) ?? 0);
-    return { detector, name: detectorName(detector), counts, capped: counts.map((count, at) => atCap(count, input.capOf(snapshots[at]!.frame, detector))) };
+    return { detector, name: detectorName(detector, declared.get(detector)), counts, capped: counts.map((count, at) => atCap(count, input.capOf(snapshots[at]!.frame, detector))) };
   });
 
   const names = snapshots.map((snapshot) => formatDate(snapshot.date));
@@ -168,7 +170,7 @@ export function findingsOverTime(input: OverTimeInput): FindingsOverTime | null 
     if (at < 0) continue;
     const cap = input.capOf(snapshots[at]!.frame, row.detector);
     const key = cap === null ? "cap not stated in this export" : String(cap);
-    byCap.set(key, [...(byCap.get(key) ?? []), detectorNoun(row.detector, 2)]);
+    byCap.set(key, [...(byCap.get(key) ?? []), detectorNoun(row.detector, 2, declared.get(row.detector))]);
   }
   const cappedNote = [...byCap.entries()].map(([cap, nouns]) => `${listText(nouns)}: ${cap}`).join("; ");
 

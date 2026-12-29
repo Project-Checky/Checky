@@ -71,7 +71,7 @@ export function ScoreChart(props: ScoreChartProps) {
       href: hrefOf(finding),
       rank: finding.rank,
       title: finding.title,
-      kind: finding.detector ? detectorName(finding.detector) : "",
+      kind: finding.detector ? detectorName(finding.detector, finding.names) : "",
       where: where(finding.modules),
       score: finding.score === null ? "" : formatScore(finding.score),
       band: finding.score === null ? "" : (scoreBand(finding.score)?.label ?? ""),

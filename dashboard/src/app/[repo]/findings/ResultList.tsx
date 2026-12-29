@@ -173,7 +173,7 @@ function labelled(label: FindingLabel | undefined, finding: Finding): boolean {
 function MetaLine({ repo, finding, snapshot, showFiles }: { repo: string; finding: Finding; snapshot?: string; showFiles: boolean }) {
   const modules = finding.modules.slice(0, MAX_MODULES);
   const more = finding.modules.length - modules.length;
-  const detector = finding.detector ? detectorName(finding.detector) : "";
+  const detector = finding.detector ? detectorName(finding.detector, finding.names) : "";
   const files = showFiles ? finding.files.slice(0, MAX_FILES) : [];
   if (!detector && modules.length === 0 && files.length === 0) return null;
   return (

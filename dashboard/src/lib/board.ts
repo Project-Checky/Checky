@@ -370,6 +370,7 @@ function catalogThinkers(value: unknown[]): NonNullable<Manifest["thinkers"]> {
       frame: asString(item.frame),
       detail: asString(item.detail),
       version: asString(item.version),
+      plugin: asString(item.plugin),
       consumes: asArray(item.consumes)
         .filter(isRecord)
         .map((need) => ({ kind: asString(need.kind), optional: need.optional === true })),

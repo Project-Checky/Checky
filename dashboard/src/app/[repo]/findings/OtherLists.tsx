@@ -59,7 +59,7 @@ export function GoneList({ repo, findings, persona, snapshotOf, triage, earlier,
                     <AppLink href={findingHref(repo, finding.id)} className="text-foreground [overflow-wrap:anywhere] hover:text-primary">
                       {finding.title}
                     </AppLink>
-                    <span className="text-xs text-faint">{finding.detector ? detectorName(finding.detector) : null}</span>
+                    <span className="text-xs text-faint">{finding.detector ? detectorName(finding.detector, finding.names) : null}</span>
                   </li>
                 ))}
               </ol>

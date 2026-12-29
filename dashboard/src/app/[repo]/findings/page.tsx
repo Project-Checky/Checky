@@ -177,6 +177,8 @@ export default async function FindingsPage(props: PageProps<"/[repo]/findings">)
   const pool = total > 0 ? [...findings.ranked, ...findings.unranked, ...findings.notAnalysed] : (comparison?.gone ?? []);
   const listed = total > 0 ? [...rankedSlice, ...findings.unranked, ...findings.notAnalysed] : pool;
 
+  const names = new Map(pool.map((finding) => [finding.detector, finding.names]));
+  const nameOf = (detector: string) => detectorName(detector, names.get(detector));
   // An option lists its count among the findings that pass the other filters, so a number says what the
   // click will show. The options themselves come from the whole snapshot and do not jump around.
   const group = (param: FilterParam, name: string, tip: ReactNode, format: (value: string) => string): FilterGroup => {
@@ -198,7 +200,7 @@ export default async function FindingsPage(props: PageProps<"/[repo]/findings">)
   const groups: FilterGroup[] =
     pool.length > 0
       ? [
-          group("detector", "Detector", "The deterministic check that found it. No model takes part in finding or ordering.", detectorName),
+          group("detector", "Detector", "The deterministic check that found it. No model takes part in finding or ordering.", nameOf),
           group("category", "Category", "The kind of risk the detector reports.", categoryName),
           group("module", "Module", "A finding counts for every module it names.", (value) => value),
         ]
@@ -220,7 +222,7 @@ export default async function FindingsPage(props: PageProps<"/[repo]/findings">)
   const active: ActiveFilter[] = [
     ...(band ? [{ label: `Score: ${bandRangeLabel(band)}`, removeHref: href({ band: undefined }) }] : []),
     ...(range ? [{ label: `Score: ${rangeLabel(range)}`, removeHref: href({ score: undefined }) }] : []),
-    ...(chosen.detector ? [{ label: `Detector: ${detectorName(chosen.detector)}`, removeHref: href({ detector: undefined }) }] : []),
+    ...(chosen.detector ? [{ label: `Detector: ${nameOf(chosen.detector)}`, removeHref: href({ detector: undefined }) }] : []),
     ...(chosen.category ? [{ label: `Category: ${categoryName(chosen.category)}`, removeHref: href({ category: undefined }) }] : []),
     ...(chosen.module ? [{ label: `Module: ${chosen.module}`, removeHref: href({ module: undefined }) }] : []),
     ...(onlyNew && comparison ? [{ label: `New since ${comparison.earlier.label}`, removeHref: href({ new: undefined }) }] : []),

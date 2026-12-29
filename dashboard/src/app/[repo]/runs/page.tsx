@@ -7,6 +7,7 @@ import { PageGrid } from "@/components/PageGrid";
 import { PageHeader } from "@/components/PageHeader";
 import { Panel } from "@/components/Panel";
 import { ThinkerChip } from "@/components/ThinkerChip";
+import { PluginsPanel } from "@/components/PluginsPanel";
 import { Tiles } from "@/components/Tiles";
 import { Alert } from "@/components/ui/alert";
 import { StatusDot, statusText } from "@/components/views/PipelineCanvas";
@@ -15,11 +16,13 @@ import { LiveProvider } from "@/components/views/LiveContext";
 import { RebuildPanel } from "@/components/views/RebuildPanel";
 import { StopBadge } from "@/components/views/StopBadge";
 import { SystemState } from "@/components/views/SystemState";
-import { getManifest, listRepos } from "@/lib/board";
+import { getManifest, getNotes, listRepos } from "@/lib/board";
 import { getCatalogue, withCatalogue } from "@/lib/catalog";
+import { getFindings } from "@/lib/findings";
 import { formatCost, formatDateTime, formatInt, headSnapshot, shortCommit } from "@/lib/format";
 import { idleReason } from "@/lib/idle";
 import { replayRuns, roundSums, thinkerStates } from "@/lib/pipeline";
+import { pluginRows } from "@/lib/plugins";
 import { lastCommand, roundRunning } from "@/lib/runNow";
 import { canReview, currentViewer } from "@/lib/viewer";
 
@@ -72,6 +75,8 @@ export default async function RunsPage(props: PageProps<"/[repo]/runs">) {
   const states = thinkerStates(manifest);
   // the frames whose last attempt did not get through, with the reason the run gave
   const open = states.flatMap((state) => state.dots.filter((dot) => OPEN.has(dot.status)).map((dot) => ({ state, dot })));
+  const [findings, metricNotes] = await Promise.all([getFindings(repo), getNotes(repo, "metric.value")]);
+  const plugins = pluginRows(states, findings.ranked, metricNotes, OPEN);
   const openThinkers = new Set(open.map((item) => item.state.thinker.id)).size;
   const head = headSnapshot(manifest);
   const usage = manifest.usage;
@@ -204,6 +209,8 @@ export default async function RunsPage(props: PageProps<"/[repo]/runs">) {
             </ul>
           </Panel>
         ) : null}
+
+        <PluginsPanel repo={repo} rows={plugins} names={new Map(findings.ranked.map((finding) => [finding.detector, finding.names]))} />
 
         {manifest.switched_off.length > 0 ? (
           <Panel title="Switched off" description="features that do not run in this installation" id="switched-off">

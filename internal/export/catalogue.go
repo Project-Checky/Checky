@@ -28,6 +28,7 @@ type CatalogueThinker struct {
 	Consumes []CatalogueInput `json:"consumes"`
 	Produces []string         `json:"produces"`
 	ModelUse *string          `json:"model_use"`
+	Plugin   string           `json:"plugin,omitzero"` // the plugin it comes from
 }
 
 // CatalogueInput is a kind a thinker consumes.
@@ -60,7 +61,7 @@ func CatalogueOf(order []thinker.Registered) Catalogue {
 		levels[m.Level] = true
 		shown := CatalogueThinker{
 			ID: m.ID, Type: m.Type, Level: m.Level, Frame: m.Frame, Detail: m.Detail.String(), Version: m.Version,
-			Produces: m.Produces, ModelUse: orNull(m.ModelUse),
+			Produces: m.Produces, ModelUse: orNull(m.ModelUse), Plugin: t.Plugin,
 		}
 		for _, in := range m.Consumes {
 			shown.Consumes = append(shown.Consumes, CatalogueInput{Kind: in.Kind, Optional: in.Optional})

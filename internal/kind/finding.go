@@ -24,6 +24,16 @@ type FindingCandidate struct {
 	Action         string           `json:"action,omitzero" kind:"extra"`        // thin_review, disabled_tests: the next step
 	Reason         *string          `json:"reason,omitzero" kind:"extra"`        // scanner without a result: why
 	ScanRevision   Optional[string] `json:"scan_revision,omitzero" kind:"extra"` // scanner: null when the revision of the scan is unknown
+
+	// Set for findings of plugins only. For its own detectors Checky has this in code.
+	DetectorNames *DetectorNames `json:"detector_names,omitzero" kind:"extra"`
+	Severity      *float64       `json:"severity,omitzero" kind:"extra"` // a suggestion, config/ranking.yaml overrides it
+}
+
+// DetectorNames are the names for one and for several findings of a detector: "large file", "large files".
+type DetectorNames struct {
+	Singular string `json:"singular"`
+	Plural   string `json:"plural"`
 }
 
 func (p *FindingCandidate) setDefaults() { p.AnalysisStatus = Analysed }
@@ -83,6 +93,8 @@ type FindingRanked struct {
 	Commit         string      `json:"commit" kind:"extra"`
 	Basis          RankBasis   `json:"basis" kind:"extra"`
 	NewSince       string      `json:"new_since,omitzero" kind:"extra"` // label of the earlier snapshot without this finding, when the detector had coverage there
+
+	DetectorNames *DetectorNames `json:"detector_names,omitzero" kind:"extra"` // as in the candidate
 }
 
 func (p *FindingRanked) setDefaults() { p.AnalysisStatus = Analysed }

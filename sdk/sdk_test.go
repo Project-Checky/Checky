@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"strings"
 	"testing"
 
@@ -147,6 +148,30 @@ func TestAMetricWithoutAValueIsNotZero(t *testing.T) {
 	}
 	if err := m.CheckMetric(&pluginv1.Metric{Name: "acme.m", Summary: "S."}); err == nil {
 		t.Error("a missing value was taken")
+	}
+}
+
+func TestAPluginCannotFloodThePages(t *testing.T) {
+	t.Parallel()
+	metrics := func(from, to int) (out []*pluginv1.MetricInfo) {
+		for i := from; i < to; i++ {
+			out = append(out, &pluginv1.MetricInfo{Name: fmt.Sprintf("acme.m%d", i), Label: "M", Type: pluginv1.MetricType_METRIC_TYPE_COUNT})
+		}
+		return out
+	}
+	check := func(first, second []*pluginv1.MetricInfo) error {
+		thinker := func(id string, metrics []*pluginv1.MetricInfo) *pluginv1.Manifest {
+			return &pluginv1.Manifest{
+				Id: id, Version: "1", Frame: pluginv1.FrameType_FRAME_TYPE_REPO, Metrics: metrics, Consumes: []*pluginv1.Input{{Kind: "change"}},
+			}
+		}
+		return (&pluginv1.DescribeResponse{Name: "acme", Thinkers: []*pluginv1.Manifest{thinker("acme.a", first), thinker("acme.b", second)}}).Check()
+	}
+	if err := check(metrics(0, 6), metrics(2, 10)); err != nil { // ten, some of them in both thinkers
+		t.Error(err)
+	}
+	if err := check(metrics(0, 6), metrics(6, 11)); err == nil || !strings.Contains(err.Error(), "limit is 10") {
+		t.Errorf("got %v", err)
 	}
 }
 

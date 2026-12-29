@@ -21,7 +21,7 @@ import { surface, surfacePad } from "@/components/surface";
 import { cardTitle, sectionTitle, subTitle } from "@/components/type";
 import { getManifest, getNoteIndex, getNotes } from "@/lib/board";
 import { seriesSummary } from "@/lib/chartSummary";
-import { detectorNoun } from "@/lib/detectors";
+import { detectorName, detectorNoun } from "@/lib/detectors";
 import { getFindingIndex, getFindings, type Finding } from "@/lib/findings";
 import { formatDate, thinkerTypes } from "@/lib/format";
 import { getModuleGraph } from "@/lib/graph";
@@ -84,7 +84,7 @@ function FixFirstCard({
   open?: boolean;
 }) {
   const { finding, position } = entry;
-  const meta = [finding.detector, finding.category ? finding.category.replace(/_/g, " ") : ""].filter(Boolean);
+  const meta = [finding.detector ? detectorName(finding.detector, finding.names) : "", finding.category ? finding.category.replace(/_/g, " ") : ""].filter(Boolean);
   return (
     <Card className="gap-0 py-0">
       <div className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-x-4 gap-y-3 px-5 pt-4 pb-3 md:grid-cols-[auto_minmax(0,1fr)_auto]">
@@ -629,7 +629,7 @@ export async function Briefing({ repo, persona, note, module }: BriefingProps) {
               <Fragment key={detector}>
                 {position > 0 ? ", " : null}
                 <AppLink href={findingsHref(repo, { snapshot: label === pickSnapshot(manifest)?.label ? undefined : label, detector })}>
-                  {count} more {detectorNoun(detector, count)}
+                  {count} more {detectorNoun(detector, count, all.ranked.find((finding) => finding.detector === detector)?.names)}
                 </AppLink>
               </Fragment>
             ))}

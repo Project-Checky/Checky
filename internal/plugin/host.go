@@ -309,6 +309,10 @@ func (s *session) draftOf(f *pluginv1.Finding, wrong error) (finding.Draft, erro
 	d := finding.Draft{Key: f.GetKey(), Strength: []float64{f.GetStrength()}, Summary: f.GetSummary(), Finding: kind.FindingCandidate{
 		Detector: f.GetDetector(), Category: f.GetCategory(), Title: f.GetTitle(), Files: f.GetFiles(), Measures: kind.ObjectOf(measures),
 	}}
+	if declared := s.wire.Detector(f.GetDetector()); declared != nil {
+		d.Finding.DetectorNames = &kind.DetectorNames{Singular: declared.GetSingular(), Plural: declared.GetPlural()}
+		d.Finding.Severity = declared.Severity
+	}
 	for _, id := range f.GetFrom() {
 		if err := s.isInput(id); err != nil {
 			return finding.Draft{}, err

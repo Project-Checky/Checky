@@ -45,7 +45,7 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
 
 /** The line under the title: what kind of finding it is and where, in words. */
 function where(finding: Finding) {
-  const kind = capitalize(detectorNoun(finding.detector, 1));
+  const kind = capitalize(detectorNoun(finding.detector, 1, finding.names));
   const { files, modules } = finding;
   const mono = (value: string) => (
     <span key={value} className="font-mono text-[13px] text-foreground">

@@ -1,5 +1,6 @@
 import "server-only";
 
+import { detectorNames, type DetectorNames } from "./detectors";
 import { detectorCap, getManifest, getNoteIndex } from "./board";
 import { pickSnapshot } from "./snapshots";
 import type { Manifest, Note, Snapshot } from "./types";
@@ -39,6 +40,8 @@ export interface Finding {
   rejectedJudgment: Note | null;
   title: string;
   detector: string;
+  /** The names from the plugin. null for built-in detectors. */
+  names: DetectorNames | null;
   category: string;
   rank: number | null;
   score: number | null;
@@ -94,6 +97,7 @@ function toFinding(ranked: Note | null, candidate: Note | null): Finding {
     rejectedJudgment: null,
     title: text(r.title) || text(c.title) || anchor.summary,
     detector: text(r.detector) || text(c.detector),
+    names: detectorNames(r.detector_names) ?? detectorNames(c.detector_names),
     category: text(r.category) || text(c.category),
     rank: typeof r.rank === "number" ? r.rank : null,
     score: typeof r.score === "number" ? r.score : null,

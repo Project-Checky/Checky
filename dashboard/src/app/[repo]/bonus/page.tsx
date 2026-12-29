@@ -13,6 +13,7 @@ import { Panel } from "@/components/Panel";
 import { Alert } from "@/components/ui/alert";
 import { detectorCap, getManifest, getNoteIndex, getNotes } from "@/lib/board";
 import { comparable as comparableOf, comparator, headline, monthOf, periodShifts, pickReport, riskHeadline, sizeShifts } from "@/lib/cohort";
+import { detectorName } from "@/lib/detectors";
 import { changepoints, driftCounts, driftItems, driftVerdicts, listPairs, repoTrend } from "@/lib/drift";
 import { offSentence, switchedOff } from "@/lib/features";
 import { getFindingIndex } from "@/lib/findings";
@@ -106,6 +107,8 @@ export default async function BonusPage(props: PageProps<"/[repo]/bonus">) {
     getNoteIndex(repo),
     getFindingIndex(repo),
   ]);
+  // names from plugins, by row id
+  const declared = new Map<string, string>(findingIndex.all.flatMap((finding) => (finding.names ? [[`findings.${finding.detector}`, detectorName(finding.detector, finding.names)] as const] : [])));
   const series = indexSeries.filter((entry) => GROWTH_IDS.has(entry.metric));
   const overTime = drawsOverTime(series);
   // Growth draws the indexed chart under these same conditions; the drift panel only links to it, so the chart is on the page once.
@@ -324,7 +327,7 @@ export default async function BonusPage(props: PageProps<"/[repo]/bonus">) {
                 <PeriodShifts shifts={shifts} month={month} />
               </div>
             ) : null}
-            <PeriodsTable rows={rows} compared={comparable.ok} />
+            <PeriodsTable rows={rows.map((row) => ({ ...row, label: declared.get(row.id) ?? row.label }))} compared={comparable.ok} />
           </Fold>
         </div>
       </Panel>
