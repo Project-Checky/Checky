@@ -35,9 +35,31 @@ const (
 	Decision TimeModel = "decision"
 )
 
+// Audience says who may see the notes of a kind. It has no default, so nobody adds a kind without thinking about it.
+type Audience int
+
+// The audiences of a kind.
+const (
+	// Public notes are exported and can appear in answers. Plugins can read them.
+	Public Audience = iota + 1
+	// Private notes are exported, but no question, model or plugin finds them: who asks, what was asked and the answers.
+	Private
+	// BoardOnly notes never leave the board: what people wrote in comments, and who wrote it.
+	BoardOnly
+)
+
+// AudienceOf returns the audience of a kind. A kind that is not registered could hold anything, so it is BoardOnly.
+func AudienceOf(name string) Audience {
+	if spec, known := Lookup(name); known {
+		return spec.Audience
+	}
+	return BoardOnly
+}
+
 // Spec describes one kind.
 type Spec struct {
 	Kind         string
+	Audience     Audience
 	Levels       []int // levels a note of this kind may have (E0..E4), the default first
 	TimeModel    TimeModel
 	Stage        int
@@ -85,6 +107,9 @@ func sorted(specs []*Spec) []*Spec {
 
 // define completes the description of a kind whose payload is a T.
 func define[T any](s Spec) *Spec {
+	if s.Audience < Public || s.Audience > BoardOnly {
+		panic("kind: " + s.Kind + " does not say who may see it") // at the start of the program, so every test finds it
+	}
 	s.Version = 1
 	s.Weight = 1
 	s.payload = modelOf[T]()

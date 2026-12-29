@@ -255,30 +255,30 @@ type APIEndpoint struct {
 func codeSpecs() []*Spec {
 	return []*Spec{
 		define[CodeSymbols](Spec{
-			Kind: "code.symbols", Levels: []int{1}, TimeModel: State, Stage: 1,
+			Kind: "code.symbols", Audience: Public, Levels: []int{1}, TimeModel: State, Stage: 1,
 			Description: "Imports, types and functions of every source file.",
 		}),
 		define[DependencyGraph](Spec{
-			Kind: "code.dependency_graph", Levels: []int{1}, TimeModel: State, Stage: 1,
+			Kind: "code.dependency_graph", Audience: Public, Levels: []int{1}, TimeModel: State, Stage: 1,
 			Description:      "Dependencies between files, summed up to modules.",
 			ExportAttachment: true,
 		}),
 		define[CodeSpan](Spec{
-			Kind: "code.span", Levels: []int{0}, TimeModel: State, Stage: 2,
+			Kind: "code.span", Audience: Public, Levels: []int{0}, TimeModel: State, Stage: 2,
 			Description:  "The lines of code behind a finding.",
 			NeedsLocator: true,
 		}),
 		define[TestMap](Spec{
-			Kind: "code.test_map", Levels: []int{1}, TimeModel: State, Stage: 4,
+			Kind: "code.test_map", Audience: Public, Levels: []int{1}, TimeModel: State, Stage: 4,
 			Description: "Which test refers to which file.",
 		}),
 		define[APISpec](Spec{
-			Kind: "api.spec", Levels: []int{0}, TimeModel: State, Stage: 3,
+			Kind: "api.spec", Audience: Public, Levels: []int{0}, TimeModel: State, Stage: 3,
 			Description:  "An API description file in the repo.",
 			NeedsLocator: true,
 		}),
 		define[APISurface](Spec{
-			Kind: "api.surface", Levels: []int{1}, TimeModel: State, Stage: 4,
+			Kind: "api.surface", Audience: Public, Levels: []int{1}, TimeModel: State, Stage: 4,
 			Description:      "The HTTP endpoints at one snapshot.",
 			ExportAttachment: true,
 		}),

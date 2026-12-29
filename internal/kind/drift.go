@@ -167,20 +167,20 @@ type DriftCauseEntry struct {
 func driftSpecs() []*Spec {
 	return []*Spec{
 		define[DriftItem](Spec{
-			Kind: "drift.item", Levels: []int{2}, TimeModel: State, Stage: 3,
+			Kind: "drift.item", Audience: Public, Levels: []int{2}, TimeModel: State, Stage: 3,
 			Description: "One difference between two snapshots.",
 		}),
 		define[DriftChangepoint](Spec{
-			Kind: "drift.changepoint", Levels: []int{2}, TimeModel: State, Stage: 3,
+			Kind: "drift.changepoint", Audience: Public, Levels: []int{2}, TimeModel: State, Stage: 3,
 			Description: "A time window with a large restructuring.",
 		}),
 		define[DriftVerdict](Spec{
-			Kind: "drift.verdict", Levels: []int{3}, TimeModel: State, Stage: 3,
+			Kind: "drift.verdict", Audience: Public, Levels: []int{3}, TimeModel: State, Stage: 3,
 			Description:    "How one drift item relates to the goal.",
 			CitationFields: []string{"basis"}, ReferenceFields: []string{"drift_item"},
 		}),
 		define[DriftCause](Spec{
-			Kind: "drift.cause", Levels: []int{2}, TimeModel: State, Stage: 3,
+			Kind: "drift.cause", Audience: Public, Levels: []int{2}, TimeModel: State, Stage: 3,
 			Description: "The changes that last touched the new import lines of a drift item, by git blame.",
 		}),
 	}

@@ -175,11 +175,11 @@ type BalanceVerdict struct {
 func compareSpecs() []*Spec {
 	return []*Spec{
 		define[CohortReport](Spec{
-			Kind: "cohort.report", Levels: []int{2}, TimeModel: State, Stage: 5,
+			Kind: "cohort.report", Audience: Public, Levels: []int{2}, TimeModel: State, Stage: 5,
 			Description: "Changes with and without AI marker compared.",
 		}),
 		define[VerdictBalance](Spec{
-			Kind: "verdict.balance", Levels: []int{3}, TimeModel: State, Stage: 5,
+			Kind: "verdict.balance", Audience: Public, Levels: []int{3}, TimeModel: State, Stage: 5,
 			Description: "Better or worse than before the cutoff: a few measures per size of the code, counted.",
 		}),
 	}

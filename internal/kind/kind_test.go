@@ -94,6 +94,27 @@ func TestRegistryMatchesTheDeclaration(t *testing.T) {
 	}
 }
 
+// A changed audience can publish what people wrote, so the kinds that are not public are written down here once more.
+func TestWhoMaySeeWhat(t *testing.T) {
+	t.Parallel()
+	hidden := map[string]kind.Audience{
+		"question": kind.Private, "answer": kind.Private, "persona": kind.Private,
+		"github.comment": kind.BoardOnly, "github.discussion": kind.BoardOnly, "comment.tone": kind.BoardOnly,
+	}
+	for _, spec := range kind.All() {
+		want, listed := hidden[spec.Kind]
+		if !listed {
+			want = kind.Public
+		}
+		if spec.Audience != want || kind.AudienceOf(spec.Kind) != want {
+			t.Errorf("%s has the audience %d, want %d", spec.Kind, spec.Audience, want)
+		}
+	}
+	if kind.AudienceOf("nope") != kind.BoardOnly {
+		t.Error("an unknown kind can be seen")
+	}
+}
+
 // A payload with the required fields alone gets the declared default of every other field.
 func TestMissingFieldsGetTheirDefault(t *testing.T) {
 	t.Parallel()

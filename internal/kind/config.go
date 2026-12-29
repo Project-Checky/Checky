@@ -107,19 +107,19 @@ func (p *Question) setDefaults() {
 func configSpecs() []*Spec {
 	return []*Spec{
 		define[ModuleMap](Spec{
-			Kind: "module.map", Levels: []int{0}, TimeModel: Decision, Stage: 1,
+			Kind: "module.map", Audience: Public, Levels: []int{0}, TimeModel: Decision, Stage: 1,
 			Description: "Mapping from files to modules.",
 		}),
 		define[Rule](Spec{
-			Kind: "rule", Levels: []int{0}, TimeModel: Decision, Stage: 1,
+			Kind: "rule", Audience: Public, Levels: []int{0}, TimeModel: Decision, Stage: 1,
 			Description: "An architecture rule the repo states itself.",
 		}),
 		define[Persona](Spec{
-			Kind: "persona", Levels: []int{0}, TimeModel: Decision, Stage: 1,
+			Kind: "persona", Audience: Private, Levels: []int{0}, TimeModel: Decision, Stage: 1,
 			Description: "A reader role with its implicit question.",
 		}),
 		define[Question](Spec{
-			Kind: "question", Levels: []int{0}, TimeModel: Event, Stage: 4,
+			Kind: "question", Audience: Private, Levels: []int{0}, TimeModel: Event, Stage: 4,
 			Description: "A question a reader asked or saved.", HalfLifeDays: 90,
 		}),
 	}

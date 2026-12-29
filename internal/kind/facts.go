@@ -194,15 +194,15 @@ type ReleaseQuarter struct {
 func factsSpecs() []*Spec {
 	return []*Spec{
 		define[ModuleFacts](Spec{
-			Kind: "module.facts", Levels: []int{2}, TimeModel: State, Stage: 2,
+			Kind: "module.facts", Audience: Public, Levels: []int{2}, TimeModel: State, Stage: 2,
 			Description: "Measured facts per module for the module map.",
 		}),
 		define[WorkFacts](Spec{
-			Kind: "work.facts", Levels: []int{3}, TimeModel: State, Stage: 5,
+			Kind: "work.facts", Audience: Public, Levels: []int{3}, TimeModel: State, Stage: 5,
 			Description: "The merged work per month by kind, the changes with an AI marker per tool and the bug backlog, counted.",
 		}),
 		define[FlowFacts](Spec{
-			Kind: "flow.facts", Levels: []int{3}, TimeModel: State, Stage: 4,
+			Kind: "flow.facts", Audience: Public, Levels: []int{3}, TimeModel: State, Stage: 4,
 			Description: "Each reviewed pull request as a point without identity, and the time from merge to release.",
 		}),
 	}

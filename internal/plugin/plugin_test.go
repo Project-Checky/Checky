@@ -397,7 +397,7 @@ func TestAPluginThatDoesNotFitIsLeftOut(t *testing.T) {
 		"cycle":         {settings: settings{Cycle: true}, reason: "cycle"},
 		"own output":    {settings: settings{Kind: "metric.value"}, reason: "writes it too"},
 		"unknown kind":  {settings: settings{Kind: "acme.kind"}, reason: `reads the kind "acme.kind"`},
-		"private kind":  {settings: settings{Kind: "github.comment"}, reason: "never leaves Checky"},
+		"private kind":  {settings: settings{Kind: "github.comment"}, reason: "plugins may not see"},
 		"other program": {more: "sha256: '00'", reason: "not the one in the list"},
 		"typing error":  {more: "sha265: '00'", reason: `unknown field "sha265"`},
 	} {

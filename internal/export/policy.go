@@ -47,8 +47,8 @@ type policy struct {
 	// changed files has up to 300 entries per commit, n_files stays.
 	fieldsLeftOut map[string][]string
 
-	// neverExported are kinds that are not exported even as an envelope, whatever relation leads to them: comment text
-	// and who wrote what stay on the board (docs/adr/0315). A note that points to one counts it.
+	// neverExported are the kinds with the audience BoardOnly. They are not exported even as an envelope, whatever relation
+	// leads to them: comment text and who wrote what stay on the board (docs/adr/0315). A note that points to one counts it.
 	neverExported []string
 	// withoutSources are kinds none of whose sources is followed. team.harmony is a team figure made of review records
 	// with logins. flow.facts holds points without identity, and a link to a review record would give each one a name.
@@ -68,9 +68,19 @@ func defaultPolicy() policy {
 		findingsInDetail:   20,
 		attachmentOnlyLast: []string{dependencyGraph},
 		fieldsLeftOut:      map[string][]string{"git.commit": {"files"}},
-		neverExported:      []string{"github.comment", "github.discussion", "comment.tone"},
+		neverExported:      boardOnly(),
 		withoutSources:     []string{"team.harmony", "flow.facts"},
 	}
+}
+
+func boardOnly() []string {
+	var names []string
+	for _, spec := range kind.All() {
+		if spec.Audience == kind.BoardOnly {
+			names = append(names, spec.Kind)
+		}
+	}
+	return names
 }
 
 // The kinds with a rule of their own.

@@ -19,7 +19,6 @@ import (
 	"github.com/Project-Checky/Checky/internal/note"
 	"github.com/Project-Checky/Checky/internal/scope"
 	"github.com/Project-Checky/Checky/internal/textutil"
-	"github.com/Project-Checky/Checky/internal/view"
 )
 
 const (
@@ -58,11 +57,7 @@ type Query struct {
 // Excluded reports whether a kind is never found. Who asks and what was answered is no evidence, and the text of
 // comments and who wrote what stay off every answer (docs/adr/0315).
 func Excluded(kindName string) bool {
-	switch kindName {
-	case "github.comment", "github.discussion", "comment.tone":
-		return true
-	}
-	return view.IsPrivate(kindName)
+	return kind.AudienceOf(kindName) != kind.Public
 }
 
 // Find returns the current notes for a question, best first, at most q.Limit.

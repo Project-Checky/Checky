@@ -26,7 +26,7 @@ To add a thinker:
 
 1. Write the type with `Manifest` and `Run` in the package of its topic.
 2. Add it to `Thinkers()`, and to `Sources()` when it uses a shared package the topic did not use before.
-3. A new kind of note gets a struct and a `Spec` in `internal/kind/`.
+3. A new kind of note gets a struct and a `Spec` in `internal/kind/`, which also says [who may see it](#who-may-see-a-kind).
 4. Write a test, see [Tests](#tests).
 5. `go run ./cmd/checky catalog` shows it in run order and fails when the kinds form a cycle.
 
@@ -302,9 +302,20 @@ a quarter is the comments with the smallest hash of their id, so a new comment l
 review records into one note per repository: signals per quarter at team level, no login, no row per person
 (`docs/adr/0314`). On top of the neutral signals it writes four themes (review spread, review depth, flow, tone),
 each a reading by fixed rules with a flag `look | good | none`, a sentence with the figures and, for `look`, a
-question about the practice, and a `headline` that counts the flags. The comment kinds and `comment.tone` are in `neverExported` in `internal/export/policy.go` and in
-`Excluded` in `internal/retrieve/retrieve.go`: no relation leads the export or `checky ask` to their text. A new kind that holds
-text people wrote, or who wrote it, belongs in both lists.
+question about the practice, and a `headline` that counts the flags. The comment kinds and `comment.tone`
+have the audience `BoardOnly`, so neither the export nor `checky ask` reaches their text.
+
+## Who may see a kind
+
+Every kind states its `Audience` in `internal/kind` (`docs/adr/0360`). Without one, the program does not start.
+
+| Audience | Exported | Found by questions, models and plugins |
+|---|---|---|
+| `Public` | yes | yes |
+| `Private` | yes | no |
+| `BoardOnly` | no | no |
+
+Use `BoardOnly` for text people wrote and for who wrote it.
 
 ## Subjects
 

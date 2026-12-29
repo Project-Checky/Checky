@@ -275,15 +275,11 @@ func (p prop) String() string {
 	return text
 }
 
-// IsPrivate reports whether a kind holds who asked what and what was answered (docs/adr/0228). No view built by a
-// model may read these kinds, so a typed question of one login never reaches the prompt of another login's question
+// IsPrivate reports whether a kind is not public, as what somebody asked and what was answered (docs/adr/0228). No view
+// built by a model may read these kinds, so a typed question of one login never reaches the prompt of another login's question
 // (docs/adr/0298).
 func IsPrivate(kindName string) bool {
-	switch kindName {
-	case "question", "answer", "persona":
-		return true
-	}
-	return false
+	return kind.AudienceOf(kindName) != kind.Public
 }
 
 // QueryableKindsText returns the kinds a query may read, each with the payload fields its schema names.

@@ -161,37 +161,37 @@ type PullComment struct {
 func gitSpecs() []*Spec {
 	return []*Spec{
 		define[GitCommit](Spec{
-			Kind: "git.commit", Levels: []int{0}, TimeModel: Event, Stage: 1,
+			Kind: "git.commit", Audience: Public, Levels: []int{0}, TimeModel: Event, Stage: 1,
 			Description:  "One commit on the default branch.",
 			HalfLifeDays: 180, NeedsLocator: true, OnlyLinked: true,
 		}),
 		define[RepoSnapshot](Spec{
-			Kind: "repo.snapshot", Levels: []int{0}, TimeModel: State, Stage: 1,
+			Kind: "repo.snapshot", Audience: Public, Levels: []int{0}, TimeModel: State, Stage: 1,
 			Description:  "The file tree of the repo at one commit.",
 			NeedsLocator: true,
 		}),
 		define[GithubItem](Spec{
-			Kind: "github.pull_request", Levels: []int{0}, TimeModel: Event, Stage: 1,
+			Kind: "github.pull_request", Audience: Public, Levels: []int{0}, TimeModel: Event, Stage: 1,
 			Description:  "One pull request from the GitHub API.",
 			HalfLifeDays: 365, NeedsLocator: true, OnlyLinked: true,
 		}),
 		define[GithubItem](Spec{
-			Kind: "github.issue", Levels: []int{0}, TimeModel: Event, Stage: 1,
+			Kind: "github.issue", Audience: Public, Levels: []int{0}, TimeModel: Event, Stage: 1,
 			Description:  "One issue from the GitHub API.",
 			HalfLifeDays: 365, NeedsLocator: true, OnlyLinked: true,
 		}),
 		define[PullReview](Spec{
-			Kind: "github.review", Levels: []int{0}, TimeModel: Event, Stage: 1,
+			Kind: "github.review", Audience: Public, Levels: []int{0}, TimeModel: Event, Stage: 1,
 			Description:  "How one merged pull request was reviewed.",
 			HalfLifeDays: 365, NeedsLocator: true, OnlyLinked: true,
 		}),
 		define[PullDiscussion](Spec{
-			Kind: "github.discussion", Levels: []int{0}, TimeModel: Event, Stage: 1,
+			Kind: "github.discussion", Audience: BoardOnly, Levels: []int{0}, TimeModel: Event, Stage: 1,
 			Description:  "The discussion of one merged pull request, counted.",
 			HalfLifeDays: 365, NeedsLocator: true, OnlyLinked: true,
 		}),
 		define[PullComment](Spec{
-			Kind: "github.comment", Levels: []int{0}, TimeModel: Event, Stage: 1,
+			Kind: "github.comment", Audience: BoardOnly, Levels: []int{0}, TimeModel: Event, Stage: 1,
 			Description:  "One sampled comment on a merged pull request, cleaned.",
 			HalfLifeDays: 365, NeedsLocator: true, OnlyLinked: true,
 		}),
