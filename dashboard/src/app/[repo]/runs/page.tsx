@@ -205,6 +205,19 @@ export default async function RunsPage(props: PageProps<"/[repo]/runs">) {
           </Panel>
         ) : null}
 
+        {manifest.switched_off.length > 0 ? (
+          <Panel title="Switched off" description="features that do not run in this installation" id="switched-off">
+            <ul className="m-0 flex list-none flex-col gap-2 p-0 text-[13px]">
+              {manifest.switched_off.map((entry) => (
+                <li key={entry.id} className="flex flex-col items-start gap-x-3 sm:flex-row sm:items-baseline">
+                  <span className="shrink-0 font-medium">{entry.label}</span>
+                  {entry.reason.startsWith("needs ") ? <span className="text-muted-foreground">{entry.reason}</span> : null}
+                </li>
+              ))}
+            </ul>
+          </Panel>
+        ) : null}
+
         {admin && manifest.demo ? <DemoPanel repo={repo} /> : null}
         {admin ? <RebuildPanel repo={repo} name={manifest.display_name} spent={usage.cost_usd} backups={manifest.backups} last={lastCommand(repo)} /> : null}
       </PageGrid>

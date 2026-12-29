@@ -50,6 +50,11 @@ func (s Setup) cycle(ctx context.Context, c Cycle, b *board.Board) (exported boo
 			state.State, state.Source, state.Interval = status.Running, c.Source, new(int(c.Interval/time.Second))
 		})
 	}
+	// Switching a feature off removes its notes, so the export has to be written even if no thinker ran.
+	same, err := sameWriters(ctx, b.Reader, r)
+	if err != nil {
+		return false, errors.Join(err, r.Close())
+	}
 	report, err := r.Run(ctx)
 	if err != nil {
 		return false, err
@@ -58,7 +63,7 @@ func (s Setup) cycle(ctx context.Context, c Cycle, b *board.Board) (exported boo
 	if err != nil {
 		return false, err
 	}
-	if !report.Changed {
+	if !report.Changed && same {
 		if outdated, err := exporter.Outdated(c.Repo.Name); err != nil || !outdated {
 			return false, err
 		}
@@ -77,6 +82,13 @@ func (s Setup) cycle(ctx context.Context, c Cycle, b *board.Board) (exported boo
 		state.State, state.Phase, state.FinishedAt = status.Idle, nil, new(s.time())
 	})
 	return true, nil
+}
+
+// sameWriters reports whether this round has the same thinkers as the last one.
+func sameWriters(ctx context.Context, b *board.Reader, r *runner.Runner) (bool, error) {
+	var recorded []string
+	_, err := b.Meta(ctx, board.MetaThinkers, &recorded)
+	return slices.Equal(recorded, r.Writers()), err
 }
 
 // roundOf returns the round to run: all thinkers, or without those that wait for a new commit.

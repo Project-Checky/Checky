@@ -42,18 +42,21 @@ type entry struct {
 
 // Options say where the plugins are.
 type Options struct {
-	List    string       // path of plugins.yaml. No plugins without the file
-	Named   bool         // the user set the path, so a missing file is a mistake
-	Foreign bool         // ignore the list and warn, see config.Dirs.PluginsForeign
-	State   string       // folder for the records of plugins that did not start
-	Warn    func(string) // gets each problem once
+	List     string       // path of plugins.yaml. No plugins without the file
+	Named    bool         // the user set the path, so a missing file is a mistake
+	Foreign  bool         // ignore the list and warn, see config.Dirs.PluginsForeign
+	Reserved []string     // more names that plugins cannot use
+	State    string       // folder for the records of plugins that did not start
+	Warn     func(string) // gets each problem once
 }
 
 // Catalogue returns a function that adds the plugins to the built-in thinkers. A plugin that does not work is
 // skipped with a warning. A list that cannot be read is an error.
-func Catalogue(builtin func() ([]thinker.Registered, error), o Options) func() ([]thinker.Registered, error) {
+//
+// Plugins named in off are not started.
+func Catalogue(builtin func() ([]thinker.Registered, error), o Options) func(off []string) ([]thinker.Registered, error) {
 	l := &loader{Options: o, known: make(map[string]*described), warned: make(map[string]bool)}
-	return func() ([]thinker.Registered, error) {
+	return func(off []string) ([]thinker.Registered, error) {
 		all, err := builtin()
 		if err != nil {
 			return nil, err
@@ -63,7 +66,13 @@ func Catalogue(builtin func() ([]thinker.Registered, error), o Options) func() (
 			return nil, err
 		}
 		reserved := reservedNames(all)
+		for _, name := range o.Reserved {
+			reserved[name] = true
+		}
 		for _, e := range entries {
+			if slices.Contains(off, e.Name) && !reserved[e.Name] {
+				continue
+			}
 			next, err := l.add(all, e, reserved)
 			if err != nil {
 				l.warn(fmt.Sprintf("The plugin %s is left out: %v", cmp.Or(e.Name, "without a name"), err))
@@ -74,6 +83,19 @@ func Catalogue(builtin func() ([]thinker.Registered, error), o Options) func() (
 		slices.SortFunc(all, func(a, b thinker.Registered) int { return cmp.Compare(a.Manifest.ID, b.Manifest.ID) })
 		return all, nil
 	}
+}
+
+// Names returns the names in the list, including plugins that do not work. complete is false if the list is missing or
+// ignored although there should be one, see Options.Foreign and Options.Named.
+func Names(o Options) (names []string, complete bool, err error) {
+	complete = true
+	o.Warn = func(string) { complete = false } // Catalogue tells the user
+	entries, err := (&loader{Options: o, warned: make(map[string]bool)}).read()
+	names = make([]string, len(entries))
+	for i, e := range entries {
+		names[i] = e.Name
+	}
+	return names, complete, err
 }
 
 // loader remembers the plugins between calls, because checky watch asks for the catalogue in every round.
@@ -155,7 +177,9 @@ func (l *loader) add(all []thinker.Registered, e entry, reserved map[string]bool
 				return nil, fmt.Errorf("%s reads the kind %s, which plugins may not see", m.GetId(), in.GetKind())
 			}
 		}
-		next = append(next, thinker.Register(newRemote(round, m), p.code))
+		registered := thinker.Register(newRemote(round, m), p.code)
+		registered.Plugin = e.Name
+		next = append(next, registered)
 	}
 	kept, _ := thinker.DropStarved(next)
 	for _, t := range next {

@@ -177,9 +177,12 @@ a file `.env` in the repository root. It is not checked in and never printed.
 | `CHECKY_LOG_FILE` | the log of every command: each round, each run with its full error, each refusal of the write gate, each fetch; rotated at 10 MB, five files kept | `<data dir>/logs/checky.log` |
 | `CHECKY_LOG_LEVEL` | the level of that log | `INFO` |
 | `CHECKY_ROOT`, `CHECKY_CONFIG` | the checkout, and the folder of the configuration | the checkout around the working folder, `<root>/config` |
+| `CHECKY_FEATURES` | the list of features to switch off ([docs/features.md](docs/features.md)) | `<config>/features.yaml` |
 | `CHECKY_PLUGINS` | the list of plugins ([docs/plugins.md](docs/plugins.md)) | `<config>/plugins.yaml` |
 | `CHECKY_THINKER_TIMEOUT_SECONDS` | seconds one run of a thinker may take; a run past it ends as failed and the round goes on. A thinker can state its own (`Timeout`) | `1800` |
 | `CHECKY_LLM_MODE` | `off`, `fake` or `live` | `live` with a key, else `off` |
+
+To leave parts of the analysis out, for example the team analysis, see [docs/features.md](docs/features.md).
 
 ## Keep it up to date
 
@@ -368,7 +371,7 @@ write gate, models.
 | `internal/export`, `view`, `retrieve` | The export, view specs and queries, finding notes for a question |
 | `config` | `repos/` (one file per repository), `ranking.yaml`, `personas.yaml`, `models.yaml` |
 | `dashboard`, `results` | The Next.js dashboard, and the export per repository that it reads |
-| `docs` | `thinkers.md`, `plugins.md`, `views.md`, `models.md`, `decisions.md`, `watch.md`, `results.md`, `bonus.md`, `repositories.md`, and one record per decision in `adr/` |
+| `docs` | `thinkers.md`, `plugins.md`, `features.md`, `views.md`, `models.md`, `decisions.md`, `watch.md`, `results.md`, `bonus.md`, `repositories.md`, and one record per decision in `adr/` |
 | `testdata` | Two example repositories, and what a run on them must give. The tests stand beside the code |
 
 ## License

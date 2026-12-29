@@ -4,6 +4,7 @@ import (
 	"cmp"
 	"context"
 	"os"
+	"slices"
 	"strings"
 
 	"github.com/spf13/cobra"
@@ -14,7 +15,8 @@ import (
 func (a *app) fetchCommand() *cobra.Command {
 	var what, since string
 	names := strings.Join(github.Endpoints(), ", ")
-	cmd := newCommand("fetch", "Download pull requests, issues, CI runs, releases, deployments, reviews and discussions from GitHub.",
+	var cmd *cobra.Command
+	cmd = newCommand("fetch", "Download pull requests, issues, CI runs, releases, deployments, reviews and discussions from GitHub.",
 		[]argument{repoArgument()},
 		func(ctx context.Context, args []string) error {
 			repo, err := a.dirs.Repo(args[0])
@@ -24,6 +26,16 @@ func (a *app) fetchCommand() *cobra.Command {
 			wanted, err := github.ParseEndpoints(what)
 			if err != nil {
 				return invalid("", err.Error())
+			}
+			if !cmd.Flags().Changed("what") {
+				skipped, err := a.skippedEndpoints()
+				if err != nil {
+					return err
+				}
+				if len(skipped) > 0 {
+					a.out.say("skipped, because the features that need them are switched off: " + strings.Join(skipped, ", "))
+				}
+				wanted = slices.DeleteFunc(wanted, func(name string) bool { return slices.Contains(skipped, name) })
 			}
 			if since != "" {
 				if err := github.CheckSince(since); err != nil {

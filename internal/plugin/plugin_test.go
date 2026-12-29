@@ -246,7 +246,7 @@ func writeList(t *testing.T, s settings, more ...string) string {
 func load(t *testing.T, o Options) (thinkers []thinker.Registered, warnings []string) {
 	t.Helper()
 	o.Warn = func(text string) { warnings = append(warnings, text) }
-	all, err := Catalogue(catalog.All, o)()
+	all, err := Catalogue(catalog.All, o)(nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -440,6 +440,32 @@ func TestTheProgramsOfAForeignListAreNotStarted(t *testing.T) {
 	}
 }
 
+func TestAListThatIsNotUsedIsNotComplete(t *testing.T) {
+	t.Parallel()
+	for name, o := range map[string]Options{
+		"foreign": {List: writeList(t, settings{}), Foreign: true}, "missing": {List: filepath.Join(t.TempDir(), "typo.yaml"), Named: true},
+	} {
+		if names, complete, err := Names(o); err != nil || complete || len(names) != 0 {
+			t.Errorf("%s: got %v, %t, %v", name, names, complete, err)
+		}
+	}
+}
+
+func TestAPluginThatIsSwitchedOffIsNotStarted(t *testing.T) {
+	t.Parallel()
+	trace := filepath.Join(t.TempDir(), "trace")
+	o := Options{List: writeList(t, settings{Fault: "start", File: trace}), Warn: func(text string) { t.Error(text) }}
+	if names, complete, err := Names(o); err != nil || !complete || !slices.Equal(names, []string{"acme"}) {
+		t.Errorf("got %v, %v", names, err)
+	}
+	if _, err := Catalogue(catalog.All, o)([]string{"acme"}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := os.Stat(trace); !errors.Is(err, os.ErrNotExist) {
+		t.Errorf("the program was started: %v", err)
+	}
+}
+
 func TestAProgramThatDoesNotStartIsRemembered(t *testing.T) {
 	t.Parallel()
 	trace := filepath.Join(t.TempDir(), "trace")
@@ -523,7 +549,7 @@ func TestAMisspeltListIsAnError(t *testing.T) {
 	if err := os.WriteFile(path, []byte("plugin: []"), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := Catalogue(catalog.All, Options{List: path})(); err == nil || !strings.Contains(err.Error(), `unknown field "plugin"`) {
+	if _, err := Catalogue(catalog.All, Options{List: path})(nil); err == nil || !strings.Contains(err.Error(), `unknown field "plugin"`) {
 		t.Errorf("got %v", err)
 	}
 }

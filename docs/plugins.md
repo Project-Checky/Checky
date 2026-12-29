@@ -96,6 +96,8 @@ bin/checky run kafka --llm off
 Set `CHECKY_PLUGINS` to use a different file. If Checky only found the file through the working folder, it ignores it and
 prints a warning, because that folder could be someone else's repository. Set `CHECKY_PLUGINS` or `CHECKY_ROOT` in that case.
 
+To pause a plugin without removing it, add its name to `features.yaml` ([features.md](features.md)).
+
 If a plugin does not work, Checky skips it with a warning and runs everything else. A program that did not start is tried
 again after ten minutes, or right away once you change it or its entry.
 

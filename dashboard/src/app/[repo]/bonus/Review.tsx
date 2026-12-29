@@ -6,9 +6,11 @@ import { QuarterChart, type QuarterFigure, type QuarterPoint } from "@/component
 import { ThinkerTypeChip } from "@/components/ThinkerChip";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { formatNumber } from "@/components/views/values";
+import { offSentence } from "@/lib/features";
 import type { Finding } from "@/lib/findings";
 import { num, type Dict } from "@/lib/payload";
 import { formatDate, formatInt, formatPercent } from "@/lib/format";
+import type { SwitchedOff } from "@/lib/types";
 import { findingHref, findingsHref } from "@/lib/links";
 import { comparedQuarters, formatMinutes, formatQuarter, movement, type ReviewBlock, type ReviewQuarter } from "@/lib/reviewDepth";
 import { cn } from "@/lib/utils";
@@ -135,13 +137,22 @@ interface ReviewTrendProps {
   review: ReviewBlock | null;
   cutoff: string;
   thin: ThinFindings;
+  /** Set if the review feature is switched off. */
+  off: SwitchedOff | null;
 }
 
 /**
  * How review of merged pull requests moved per quarter, the answer to the marker question that needs no
  * marker. Deterministic throughout: counts from GitHub review records (docs/adr/0282).
  */
-export function ReviewTrend({ repo, review, cutoff, thin }: ReviewTrendProps) {
+export function ReviewTrend({ repo, review, cutoff, thin, off }: ReviewTrendProps) {
+  if (!review && off) {
+    return (
+      <p id="review" className={cn(surfaceInset, "scroll-mt-24 text-[13px] text-muted-foreground")}>
+        <span className="font-medium text-foreground">{off.label}.</span> {offSentence(off)}
+      </p>
+    );
+  }
   if (!review) {
     // One line, not a panel: review records need a GitHub login, so most exports lack them, and a large empty card would outweigh the data around it.
     return (

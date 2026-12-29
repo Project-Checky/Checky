@@ -31,6 +31,8 @@ type Dirs struct {
 	// PluginsForeign says that only the working folder names that list. It could be that of an analysed repository, so its
 	// programs must not run. See LoadEnvFile, which leaves a .env file alone for the same reason.
 	PluginsForeign bool
+
+	Features string // CHECKY_FEATURES: the list of features to switch off, by default features.yaml in Config. Optional
 }
 
 // DirsFromEnv reads the folders from the environment. Call LoadEnvFile first, the .env file may name them.
@@ -51,6 +53,7 @@ func DirsFromEnv() (Dirs, error) {
 		LogFile: pathFromEnv("CHECKY_LOG_FILE", filepath.Join(data, "logs", "checky.log")),
 
 		Plugins:        pathFromEnv("CHECKY_PLUGINS", filepath.Join(config, "plugins.yaml")),
+		Features:       pathFromEnv("CHECKY_FEATURES", filepath.Join(config, "features.yaml")),
 		PluginsNamed:   os.Getenv("CHECKY_PLUGINS") != "",
 		PluginsForeign: !trusted && os.Getenv("CHECKY_CONFIG") == "" && os.Getenv("CHECKY_PLUGINS") == "",
 	}, nil

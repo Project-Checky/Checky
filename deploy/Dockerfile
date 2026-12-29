@@ -64,6 +64,7 @@ ENV NODE_ENV=production \
     CHECKY_REVIEW_BUDGET_TYPESAFE_PER_DAY_USD=400 \
     CHECKY_AUTH_STATE=/data/auth-state.json \
     CHECKY_TRIAGE_FILE=/data/triage.json \
+    CHECKY_FEATURES=/data/features.yaml \
     CHECKY_ENV_FILE=/nonexistent \
     CHECKY_AUTH=on \
     CHECKY_REUSE_SAVED_ONLY=1

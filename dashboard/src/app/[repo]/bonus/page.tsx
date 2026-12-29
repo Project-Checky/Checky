@@ -3,6 +3,7 @@ import { TriangleAlert } from "lucide-react";
 
 import { VerdictLedger } from "@/components/briefing/VerdictLedger";
 import { EmptyState } from "@/components/EmptyState";
+import { FeatureEmpty } from "@/components/FeatureEmpty";
 import { Fold } from "@/components/Fold";
 import { NoteLink } from "@/components/NoteLink";
 import { OpenOnHash } from "@/components/OpenOnHash";
@@ -13,6 +14,7 @@ import { Alert } from "@/components/ui/alert";
 import { detectorCap, getManifest, getNoteIndex, getNotes } from "@/lib/board";
 import { comparable as comparableOf, comparator, headline, monthOf, periodShifts, pickReport, riskHeadline, sizeShifts } from "@/lib/cohort";
 import { changepoints, driftCounts, driftItems, driftVerdicts, listPairs, repoTrend } from "@/lib/drift";
+import { offSentence, switchedOff } from "@/lib/features";
 import { getFindingIndex } from "@/lib/findings";
 import { formatDate, formatInt, headSnapshot } from "@/lib/format";
 import { readReview } from "@/lib/reviewDepth";
@@ -60,9 +62,13 @@ export default async function BonusPage(props: PageProps<"/[repo]/bonus">) {
     return (
       <PageGrid>
         <PageHeader title="Before and after the cutoff" description={DESCRIPTION} meta={name} />
-        <EmptyState title="No comparison of the two periods yet" command="checky run">
-          <p>This page compares the time before and after the cutoff date of the repository. The export holds no cohort.report note.</p>
-        </EmptyState>
+        <FeatureEmpty manifest={manifest} feature="compare">
+          <EmptyState title="No comparison of the two periods yet" command="checky run">
+            <p>This page compares the time before and after the cutoff date of the repository. The export holds no cohort.report note.</p>
+          </EmptyState>
+        </FeatureEmpty>
+        <AiMonthsPanel repo={repo} />
+        <WorkMixPanel repo={repo} cutoff="" />
       </PageGrid>
     );
   }
@@ -109,6 +115,7 @@ export default async function BonusPage(props: PageProps<"/[repo]/bonus">) {
   const ledgerHere = balance !== null && balance.frame === report.frame;
   const ledger = ledgerHere ? toLedger(balance) : null;
   const answered = ledger !== null && ledger.verdict !== "not_measured";
+  const driftOff = switchedOff(manifest, "drift");
   const counts = driftCounts(manifest, pair, items);
   const hotspotFindings = pair?.to ? findingIndex.all.filter((finding) => finding.frame === pair.to?.frame && (finding.detector === "hotspot" || finding.detector === "untested_hotspot") && !finding.notAnalysed) : [];
 
@@ -211,12 +218,20 @@ export default async function BonusPage(props: PageProps<"/[repo]/bonus">) {
           <VerdictLedger repo={repo} />
         </div>
       ) : (
-        <NoVerdict repo={repo} month={month} pairLabel={pair?.label ?? null} ledger={ledger} counts={pair ? counts : null} notComparable={comparable.ok ? "" : comparable.reason} report={report.id} />
+        <NoVerdict repo={repo} month={month} pairLabel={pair?.label ?? null} ledger={ledger} counts={pair && !driftOff ? counts : null} notComparable={comparable.ok ? "" : comparable.reason} report={report.id} />
       )}
 
       <SectionHead title="Architectural drift and emerging hotspots" />
-      <DriftPanel repo={repo} pair={pair} items={items} counts={counts} verdicts={verdicts} notes={notes} growthChart={growthChart} />
-      <HotspotsPanel repo={repo} manifest={manifest} pair={pair} items={items} counts={counts} findings={hotspotFindings} labels={labels} />
+      {driftOff ? (
+        <Panel id="drift" title={driftOff.label} level={3}>
+          <p className="text-[13px] text-muted-foreground">{offSentence(driftOff)}</p>
+        </Panel>
+      ) : (
+        <>
+          <DriftPanel repo={repo} pair={pair} items={items} counts={counts} verdicts={verdicts} notes={notes} growthChart={growthChart} />
+          <HotspotsPanel repo={repo} manifest={manifest} pair={pair} items={items} counts={counts} findings={hotspotFindings} labels={labels} />
+        </>
+      )}
 
       <SectionHead title="AI-generated risk" />
       <AiMonthsPanel repo={repo} />
@@ -255,7 +270,7 @@ export default async function BonusPage(props: PageProps<"/[repo]/bonus">) {
         </div>
       </Panel>
 
-      <ReviewTrend repo={repo} review={review} cutoff={cutoff} thin={{ snapshot: head?.label ?? "head", findings: thinFindings, newSince: thinFindings[0]?.newSince || thinNewSince, rankedTotal: rankedAtHead }} />
+      <ReviewTrend repo={repo} review={review} off={switchedOff(manifest, "reviews")} cutoff={cutoff} thin={{ snapshot: head?.label ?? "head", findings: thinFindings, newSince: thinFindings[0]?.newSince || thinNewSince, rankedTotal: rankedAtHead }} />
 
       {review && hasReviewGroups ? (
         <Panel

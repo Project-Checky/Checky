@@ -317,6 +317,9 @@ async function loadManifest(repo: string): Promise<Manifest | null> {
         }
       : null,
     head_source: headSource(data.head_source),
+    switched_off: asArray(data.switched_off)
+      .filter(isRecord)
+      .map((item) => ({ id: asString(item.id), label: asString(item.label, asString(item.id)), reason: asString(item.reason) })),
     thinkers: Array.isArray(data.thinkers) ? catalogThinkers(data.thinkers) : null,
     resolution: isRecord(data.resolution) ? data.resolution : {},
   };

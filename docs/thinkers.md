@@ -28,7 +28,8 @@ To add a thinker:
 2. Add it to `Thinkers()`, and to `Sources()` when it uses a shared package the topic did not use before.
 3. A new kind of note gets a struct and a `Spec` in `internal/kind/`, which also says [who may see it](#who-may-see-a-kind).
 4. Write a test, see [Tests](#tests).
-5. `go run ./cmd/checky catalog` shows it in run order and fails when the kinds form a cycle.
+5. If admins should be able to switch it off, add it to a feature in `internal/catalog/features.go`.
+6. `go run ./cmd/checky catalog` shows it in run order and fails when the kinds form a cycle.
 
 A new topic is a package with `Thinkers()` and `Sources()` and one line in `internal/catalog/catalog.go`.
 

@@ -12,6 +12,7 @@ import { TeamAgenda } from "@/components/decisions/TeamAgenda";
 import { decisionHref, DecisionRow, monthOf } from "@/components/DecisionRow";
 import { DirectionMark, LocationList } from "@/components/DriftMarks";
 import { EmptyState } from "@/components/EmptyState";
+import { FeatureEmpty } from "@/components/FeatureEmpty";
 import { Fold } from "@/components/Fold";
 import { InfoTip } from "@/components/InfoTip";
 import { ModelTag } from "@/components/ModelText";
@@ -32,6 +33,7 @@ import { joinClauses, topList } from "@/lib/chartSummary";
 import { confidenceLevels } from "@/lib/decisionStrip";
 import { loadCoverage, loadDecisions, loadRejected, loadRules, ruleTotals, type Decision, type RuleInfo, type RuleTotals } from "@/lib/decisions";
 import { driftItems, driftVerdicts, listPairs, type DriftItem, type PairInfo, type Verdict } from "@/lib/drift";
+import { switchedOff } from "@/lib/features";
 import { formatDate, formatInt, headSnapshot } from "@/lib/format";
 import { findingsHref } from "@/lib/links";
 import { str } from "@/lib/payload";
@@ -140,6 +142,7 @@ export default async function DecisionsPage(props: PageProps<"/[repo]/adrs">) {
   // down) is folded into that one: it is listed at the end and counts nowhere else.
   const restated = every.filter((decision) => decision.restates !== null);
   const decisions = every.filter((decision) => decision.restates === null);
+  const off = switchedOff(manifest, "decisions");
   const reviewer = canReview((await currentViewer())?.role);
   const waiting = manifest?.reviews_waiting ?? { pending: 0, since: null };
 
@@ -147,20 +150,22 @@ export default async function DecisionsPage(props: PageProps<"/[repo]/adrs">) {
     return (
       <PageStack>
         <PageHeader title="Decisions" description="The team's decisions, and whether the code keeps to them." />
-        <EmptyState title={`${name} has no decision record and no rule`}>
-          <p>
-            The repository holds no file that records an architecture decision, and the configuration of this analysis names no architecture rule for it. So
-            there is nothing to check the code against.
-          </p>
-          <p>
-            A draft of a decision is derived from the history: every change is sorted first, and a model reads the ones that may hold an architecture decision, in batches per quarter, and the steps between snapshots in which the module graph changed.{" "}
-            {coverage
-              ? `${formatInt(coverage.sorted)} of ${formatInt(coverage.changes)} changes are sorted, and no draft was written.`
-              : changepoints.length === 0
-                ? "No draft was written for this repository."
-                : "The export holds such steps, but no draft for them."}
-          </p>
-        </EmptyState>
+        <FeatureEmpty manifest={manifest} feature="decisions">
+          <EmptyState title={`${name} has no decision record and no rule`}>
+            <p>
+              The repository holds no file that records an architecture decision, and the configuration of this analysis names no architecture rule for it. So
+              there is nothing to check the code against.
+            </p>
+            <p>
+              A draft of a decision is derived from the history: every change is sorted first, and a model reads the ones that may hold an architecture decision, in batches per quarter, and the steps between snapshots in which the module graph changed.{" "}
+              {coverage
+                ? `${formatInt(coverage.sorted)} of ${formatInt(coverage.changes)} changes are sorted, and no draft was written.`
+                : changepoints.length === 0
+                  ? "No draft was written for this repository."
+                  : "The export holds such steps, but no draft for them."}
+            </p>
+          </EmptyState>
+        </FeatureEmpty>
       </PageStack>
     );
   }
@@ -254,12 +259,16 @@ export default async function DecisionsPage(props: PageProps<"/[repo]/adrs">) {
             : { label: "Rules kept", value: `${formatInt(kept)} / ${formatInt(checkedAtHead)}`, hint: `at ${head?.label ?? "head"}` },
         ]
       : []),
-    {
-      label: "Drafts to review",
-      value: formatInt(drafts.length),
-      hint: `${plural(onRecord, "decision", "decisions")} on record`,
-      info: "A model writes a draft from the history: from pull requests that may hold an architecture decision, and from the steps where the module graph changed. A draft counts in rule checks only after a reviewer confirms it.",
-    },
+    ...(off
+      ? []
+      : [
+          {
+            label: "Drafts to review",
+            value: formatInt(drafts.length),
+            hint: `${plural(onRecord, "decision", "decisions")} on record`,
+            info: "A model writes a draft from the history: from pull requests that may hold an architecture decision, and from the steps where the module graph changed. A draft counts in rule checks only after a reviewer confirms it.",
+          },
+        ]),
   ];
 
   const coverageInfo = coverage
@@ -348,22 +357,31 @@ export default async function DecisionsPage(props: PageProps<"/[repo]/adrs">) {
         </Alert>
       ) : null}
 
-      <TeamAgenda
-        since={sinceText}
-        points={points}
-        more={{ new: Math.max(0, fresh.length - AGENDA_NEW), against: Math.max(0, against.length - AGENDA_AGAINST) }}
-        periods={(today?.comparisons ?? []).map((entry) => ({
-          label: comparisonLabel(entry),
-          href: `${withParams(`/${repo}/adrs`, { since: entry.compare === today?.byDefault ? undefined : entry.compare })}#agenda`,
-          active: entry.compare === period?.compare,
-          title: comparisonTitle(entry),
-        }))}
-        heading={`Agenda: decisions in ${name}${sinceText ? ` since ${sinceText}` : ""}`}
-      />
+      {/* A count of zero would look as if the team had made no decisions. */}
+      {off ? (
+        <FeatureEmpty manifest={manifest} feature="decisions">
+          {null}
+        </FeatureEmpty>
+      ) : null}
+
+      {off ? null : (
+        <TeamAgenda
+          since={sinceText}
+          points={points}
+          more={{ new: Math.max(0, fresh.length - AGENDA_NEW), against: Math.max(0, against.length - AGENDA_AGAINST) }}
+          periods={(today?.comparisons ?? []).map((entry) => ({
+            label: comparisonLabel(entry),
+            href: `${withParams(`/${repo}/adrs`, { since: entry.compare === today?.byDefault ? undefined : entry.compare })}#agenda`,
+            active: entry.compare === period?.compare,
+            title: comparisonTitle(entry),
+          }))}
+          heading={`Agenda: decisions in ${name}${sinceText ? ` since ${sinceText}` : ""}`}
+        />
+      )}
 
       <Tiles items={tiles} data-checky-box="" data-checky-title="Decisions at a glance" />
 
-      <DecisionFunnel coverage={coverage} decisions={every} />
+      {off ? null : <DecisionFunnel coverage={coverage} decisions={every} />}
 
       {decisions.length > 0 || rejected.length > 0 ? (
         <Panel

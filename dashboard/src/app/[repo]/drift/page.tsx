@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 
 import { EmptyState } from "@/components/EmptyState";
+import { FeatureEmpty } from "@/components/FeatureEmpty";
 import { HashTabs, type HashTab } from "@/components/HashTabs";
 import { OverTime } from "@/components/OverTime";
 import { PageGrid, PageStack } from "@/components/PageGrid";
@@ -12,6 +13,7 @@ import { DiffGraph } from "@/components/views/DiffGraph";
 import { apiTrend } from "@/lib/apiModules";
 import { getManifest, getNoteIndex, getNotes } from "@/lib/board";
 import { API_TYPES, changepoints, codeLines, driftVerdicts, listAllPairs, listPairs, repoTrend, shownCount, type PairInfo, type Verdict } from "@/lib/drift";
+import { switchedOff } from "@/lib/features";
 import { formatInt } from "@/lib/format";
 import { str } from "@/lib/payload";
 import { releasesOf } from "@/lib/releaseMarks";
@@ -62,6 +64,18 @@ export default async function DriftPage(props: PageProps<"/[repo]/drift">) {
         <EmptyState title="No pair of snapshots" command="checky run">
           <p>Drift compares two snapshots of the code. This export holds {manifest?.snapshots.length ?? 0} snapshots and no pair.</p>
         </EmptyState>
+      </PageStack>
+    );
+  }
+
+  // otherwise the page would show zero differences, as if nothing had changed
+  if (switchedOff(manifest, "drift")) {
+    return (
+      <PageStack>
+        <PageHeader title="Drift" description="What differs between two snapshots of the code, and whether it was planned." />
+        <FeatureEmpty manifest={manifest} feature="drift">
+          {null}
+        </FeatureEmpty>
       </PageStack>
     );
   }

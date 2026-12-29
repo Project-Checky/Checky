@@ -41,13 +41,15 @@ type origin struct {
 	connect  func(ctx context.Context) github.Transport
 	cloneURL func(name string) string
 	log      *slog.Logger
+	skip     func() ([]string, error) // endpoints that are not needed
 }
 
-func newSources(env llm.Env, log *slog.Logger) *Sources {
+func newSources(env llm.Env, log *slog.Logger, skip func() ([]string, error)) *Sources {
 	return origin{
 		connect:  func(ctx context.Context) github.Transport { return github.Connect(ctx, env("GITHUB_TOKEN")) },
 		cloneURL: func(name string) string { return "https://github.com/" + name + ".git" },
 		log:      log,
+		skip:     skip,
 	}.sources()
 }
 
@@ -105,8 +107,12 @@ func (o origin) fetchGitHub(endpoints []string) func(context.Context, *config.Re
 		if repo.GitHub == "" {
 			return nil
 		}
+		endpoints, err := o.wanted(endpoints)
+		if err != nil || len(endpoints) == 0 {
+			return err
+		}
 		// whether every file is complete was said, and a round works with what is there
-		_, err := github.New(o.connect(ctx), say, o.log).Fetch(ctx, repo, endpoints, repo.HistorySince)
+		_, err = github.New(o.connect(ctx), say, o.log).Fetch(ctx, repo, endpoints, repo.HistorySince)
 		return err
 	}
 }
@@ -147,4 +153,12 @@ func (s Setup) fetchDue(ctx context.Context, repo *config.Repo, due []Source, co
 		}
 	}
 	return nil
+}
+
+func (o origin) wanted(endpoints []string) ([]string, error) {
+	if o.skip == nil {
+		return endpoints, nil
+	}
+	skipped, err := o.skip()
+	return slices.DeleteFunc(slices.Clone(endpoints), func(name string) bool { return slices.Contains(skipped, name) }), err
 }

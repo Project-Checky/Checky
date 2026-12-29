@@ -96,6 +96,21 @@ func TestTheWatcherRunsRoundsUntilItIsStopped(t *testing.T) {
 	}
 }
 
+func TestAFeatureThatComesBackIsFetchedAtOnce(t *testing.T) {
+	t.Parallel()
+	setup, _ := smallSetup(t)
+	skipped := []string{"reviews", "discussions"}
+	setup.SkipEndpoints = func() ([]string, error) { return skipped, nil }
+	w := setup.newWatcher(Schedule{FetchInterval: time.Hour, GitHubInterval: time.Hour, ReviewInterval: 24 * time.Hour}, llm.Fake{})
+	if first, second := len(w.due("shop")), len(w.due("shop")); first != 3 || second != 0 {
+		t.Fatalf("due %d, then %d", first, second)
+	}
+	skipped = []string{"discussions"}
+	if other, again := len(w.due("shop")), len(w.due("shop")); other != 3 || again != 0 {
+		t.Errorf("after the switch due %d, then %d", other, again)
+	}
+}
+
 func TestWatchOnceSaysInTheStatusFileThatItFetches(t *testing.T) {
 	t.Parallel()
 	setup, heard := smallSetup(t)
