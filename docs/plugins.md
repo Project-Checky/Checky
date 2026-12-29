@@ -9,7 +9,7 @@ model keys. Only install plugins you trust.
 
 ## A first plugin
 
-The SDK has no release yet, so point your plugin to a checkout of Checky:
+The SDK is experimental and can change until its first release. Until then, point your plugin to a checkout of Checky:
 
 ```sh
 mkdir acme && cd acme
@@ -37,7 +37,8 @@ type size struct{}
 func (size) Manifest() sdk.Manifest {
 	return sdk.Manifest{
 		ID: "acme.size", Version: "1.0.0", Frame: sdk.Snapshot,
-		Consumes: []sdk.Input{sdk.Own("repo.snapshot")}, Findings: true,
+		Consumes: []sdk.Input{sdk.Own("repo.snapshot")},
+		Detectors: []sdk.Detector{{ID: "acme.large_file", Singular: "large file", Plural: "large files"}},
 	}
 }
 
@@ -129,6 +130,15 @@ writes, so if you read `metric.value`, report your metrics from a second thinker
 `bin/checky catalog` lists the kinds, and `internal/kind` has their fields. `repo.snapshot`, `git.commit`, `change`,
 `code.dependency_graph` and `metric.value` are kept stable for plugins. The others can change in any version.
 
+Plugins cannot read comments, questions, answers or personas, because findings are exported and these are not.
+
+`Detectors` and `Metrics` declare what a thinker reports. Checky refuses anything else.
+
+- A detector needs a name in singular and plural. `Severity` suggests a weight between 0 and 1.
+- A metric needs a label and a type. Use `sdk.Count` for values that add up over the modules, such as lines, and `sdk.Ratio`
+  for shares and averages. `Rising` says whether a higher value is better or worse. `NotCompared` leaves the metric out of
+  the drift between snapshots.
+
 | Call | Meaning |
 |---|---|
 | `sdk.Inputs[T](ctx, rc, kind)` | loops over the notes of a kind. `T` is your own struct with the fields you need |
@@ -183,4 +193,4 @@ Build the plugin for Linux with `CGO_ENABLED=0`, put it into a folder together w
 - Add its own kinds of notes
 - Read the Git history, except through `git.commit` and `change` notes
 
-The protocol is in `sdk/pluginv1/plugin.proto`. Plugins in other languages should be possible, but this is untested.
+The protocol is in `sdk/pluginv1/plugin.proto`. Only Go is supported for now.

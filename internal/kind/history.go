@@ -168,6 +168,12 @@ type MetricDetails struct {
 	Defined                 *bool `json:"defined,omitzero"`
 	Sizes                   []int `json:"sizes,omitzero"` // repo.cycle_count, repo.file_cycle_count: the largest first
 	UnmappedProductionFiles *int  `json:"unmapped_production_files,omitzero"`
+
+	// What a plugin declares about its metric. Checky knows its own metrics by name.
+	Label       string `json:"label,omitzero"`
+	Rising      string `json:"rising,omitzero"`       // Worse or Better: what a higher value means. "": neither
+	Ratio       bool   `json:"ratio,omitzero"`        // the values of the modules do not add up
+	NotCompared bool   `json:"not_compared,omitzero"` // it gets no drift items
 }
 
 // MetricRows is the attachment of a metric.value note with scope file_table: path -> value.

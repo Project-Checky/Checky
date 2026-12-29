@@ -23,7 +23,8 @@ func (probe) Fingerprint(context.Context, *sdk.Run) (any, error) { return "same"
 
 func plugin(run func(context.Context, *sdk.Run) error) sdk.Plugin {
 	return sdk.Plugin{Name: "acme", Thinkers: []sdk.Thinker{probe{sdk.Manifest{
-		ID: "acme.probe", Version: "1", Frame: sdk.Snapshot, Consumes: []sdk.Input{sdk.Needs("code.dependency_graph")}, Findings: true,
+		ID: "acme.probe", Version: "1", Frame: sdk.Snapshot, Consumes: []sdk.Input{sdk.Needs("code.dependency_graph")},
+		Detectors: []sdk.Detector{{ID: "acme.x", Singular: "x", Plural: "xs"}},
 	}, run}}}
 }
 
@@ -83,7 +84,8 @@ func TestAPairSeesBothSnapshots(t *testing.T) {
 	t.Parallel()
 	seen := 0
 	p := sdk.Plugin{Name: "acme", Thinkers: []sdk.Thinker{probe{sdk.Manifest{
-		ID: "acme.probe", Version: "1", Frame: sdk.Pair, Consumes: []sdk.Input{sdk.Own("repo.snapshot")}, Metrics: true,
+		ID: "acme.probe", Version: "1", Frame: sdk.Pair, Consumes: []sdk.Input{sdk.Own("repo.snapshot")},
+		Metrics: []sdk.MetricInfo{{Name: "acme.m", Label: "M", Type: sdk.Count}},
 	}, func(ctx context.Context, rc *sdk.Run) error {
 		for n, err := range sdk.Inputs[struct{ Commit string }](ctx, rc, "repo.snapshot") {
 			if err != nil {
@@ -102,16 +104,49 @@ func TestAPairSeesBothSnapshots(t *testing.T) {
 
 func TestWhatNoManifestMayDeclare(t *testing.T) {
 	t.Parallel()
+	const repo, snapshot = pluginv1.FrameType_FRAME_TYPE_REPO, pluginv1.FrameType_FRAME_TYPE_SNAPSHOT
+	change := []*pluginv1.Input{{Kind: "change"}}
+	detector := []*pluginv1.Detector{{Id: "acme.d", Singular: "d", Plural: "ds"}}
+	metric := []*pluginv1.MetricInfo{{Name: "acme.m", Label: "M", Type: pluginv1.MetricType_METRIC_TYPE_COUNT}}
+	tooSevere := 1.5
 	for reason, m := range map[string]*pluginv1.Manifest{
-		"per snapshot":  {Frame: pluginv1.FrameType_FRAME_TYPE_REPO, Findings: true, Consumes: []*pluginv1.Input{{Kind: "change"}}},
-		"writes it too": {Frame: pluginv1.FrameType_FRAME_TYPE_SNAPSHOT, Metrics: true, Consumes: []*pluginv1.Input{{Kind: "metric.value"}}},
-		"not optional":  {Frame: pluginv1.FrameType_FRAME_TYPE_SNAPSHOT, Metrics: true, Consumes: []*pluginv1.Input{{Kind: "change", Optional: true}}},
+		"per snapshot":      {Frame: repo, Detectors: detector, Consumes: change},
+		"writes it too":     {Frame: snapshot, Metrics: metric, Consumes: []*pluginv1.Input{{Kind: "metric.value"}}},
+		"not optional":      {Frame: snapshot, Metrics: metric, Consumes: []*pluginv1.Input{{Kind: "change", Optional: true}}},
+		"neither detectors": {Frame: snapshot, Consumes: change},
+		"twice":             {Frame: snapshot, Metrics: append(metric, metric...), Consumes: change},
+		"count or a ratio":  {Frame: snapshot, Metrics: []*pluginv1.MetricInfo{{Name: "acme.m", Label: "M"}}, Consumes: change},
+		"between 0 and 1":   {Frame: snapshot, Detectors: []*pluginv1.Detector{{Id: "acme.d", Singular: "d", Plural: "ds", Severity: &tooSevere}}, Consumes: change},
+		`must be "acme."`:   {Frame: snapshot, Detectors: []*pluginv1.Detector{{Id: "hotspot", Singular: "d", Plural: "ds"}}, Consumes: change},
+		"history scope": {Frame: snapshot, Metrics: metric, Consumes: []*pluginv1.Input{
+			{Kind: "change", Scope: pluginv1.InputScope_INPUT_SCOPE_HISTORY},
+		}},
 	} {
 		m.Id, m.Version = "acme.x", "1"
 		err := (&pluginv1.DescribeResponse{Name: "acme", Thinkers: []*pluginv1.Manifest{m}}).Check()
 		if err == nil || !strings.Contains(err.Error(), reason) {
 			t.Errorf("%s: got %v", reason, err)
 		}
+	}
+}
+
+func TestAFeatureThisVersionLacksIsRefused(t *testing.T) {
+	t.Parallel()
+	d := &pluginv1.DescribeResponse{Name: "acme", Requires: []string{"models"}, Thinkers: []*pluginv1.Manifest{{Id: "acme.x"}}}
+	if err := d.Check(); err == nil || !strings.Contains(err.Error(), `needs "models"`) {
+		t.Errorf("got %v", err)
+	}
+}
+
+func TestAMetricWithoutAValueIsNotZero(t *testing.T) {
+	t.Parallel()
+	m := &pluginv1.Manifest{Metrics: []*pluginv1.MetricInfo{{Name: "acme.m"}}}
+	zero := 0.0
+	if err := m.CheckMetric(&pluginv1.Metric{Name: "acme.m", Summary: "S.", Value: &zero}); err != nil {
+		t.Error(err)
+	}
+	if err := m.CheckMetric(&pluginv1.Metric{Name: "acme.m", Summary: "S."}); err == nil {
+		t.Error("a missing value was taken")
 	}
 }
 

@@ -1,12 +1,14 @@
 package drift
 
 import (
+	"cmp"
 	"fmt"
 	"maps"
 	"math"
 	"path"
 	"slices"
 	"strings"
+	"unicode"
 
 	"github.com/Project-Checky/Checky/internal/config"
 	"github.com/Project-Checky/Checky/internal/kind"
@@ -29,23 +31,31 @@ var metricLabels = map[string]string{
 	"module.complexity": "Functions plus decision points", "module.churn_12m": "Commits in twelve months",
 }
 
-func labelOf(metric string) string {
+func labelOf(metric string, details kind.MetricDetails) string {
 	if label, known := metricLabels[metric]; known {
 		return label
 	}
-	return metric
+	return cmp.Or(details.Label, metric)
 }
 
 // compared reports whether a metric gets items of its own. repo.modules is written from the graphs with the module names.
 // module.in_cycle is covered by the cycle items. module.files says what module.loc says. module.churn_12m is activity, not
 // structure: where the work moved shows in the hotspot items.
-func compared(metric string) bool {
-	return !slices.Contains([]string{"repo.modules", "module.in_cycle", "module.files", "module.churn_12m"}, metric)
+func compared(metric string, details kind.MetricDetails) bool {
+	return !details.NotCompared && !slices.Contains([]string{"repo.modules", "module.in_cycle", "module.files", "module.churn_12m"}, metric)
 }
 
-// risingIsWorse reports whether a higher value of the metric is a worse one.
-func risingIsWorse(metric string) bool {
-	return slices.Contains([]string{"repo.cycle_count", "repo.file_cycle_count", "module.fan_out"}, metric)
+// isRatio reports whether the values of the modules do not add up, so none has a share of their sum.
+func isRatio(metric string, details kind.MetricDetails) bool {
+	return details.Ratio || metric == "module.instability"
+}
+
+// rising says what a higher value of the metric means: kind.Worse, kind.Better or kind.Neutral.
+func rising(metric string, details kind.MetricDetails) string {
+	if slices.Contains([]string{"repo.cycle_count", "repo.file_cycle_count", "module.fan_out"}, metric) {
+		return kind.Worse
+	}
+	return cmp.Or(details.Rising, kind.Neutral)
 }
 
 // moduleSet names the modules that exist at one snapshot only, all in one item.
@@ -111,6 +121,7 @@ func rounded(relative *float64) kind.Optional[float64] {
 type delta struct {
 	metric, module string // module is "" for a metric of the repository
 	before, after  float64
+	details        kind.MetricDetails // of the later note
 	sources        []string
 }
 
@@ -118,20 +129,23 @@ func deltaOf(metric, module string, first, second thinker.Note[kind.MetricValue]
 	if first.Payload.Value == nil || second.Payload.Value == nil {
 		return delta{}, false
 	}
-	return delta{metric, module, *first.Payload.Value, *second.Payload.Value, []string{first.ID, second.ID}}, true
+	return delta{metric, module, *first.Payload.Value, *second.Payload.Value, second.Payload.Details, []string{first.ID, second.ID}}, true
 }
 
 // item returns the item for the change. more ends the summary.
 func (c delta) item(between string, magnitude float64, more string) item {
-	label, moved := labelOf(c.metric), moreOrLess(c.before, c.after, "rose", "fell")
+	label, moved := labelOf(c.metric, c.details), moreOrLess(c.before, c.after, "rose", "fell")
 	of := ""
 	var modules []string
 	if c.module != "" {
 		of, modules = " of "+c.module, []string{c.module}
 	}
 	direction := kind.Neutral
-	if risingIsWorse(c.metric) {
+	switch rising(c.metric, c.details) {
+	case kind.Worse:
 		direction = moreOrLess(c.before, c.after, kind.Worse, kind.Better)
+	case kind.Better:
+		direction = moreOrLess(c.before, c.after, kind.Better, kind.Worse)
 	}
 	percent := ""
 	relative := relativeChange(c.before, c.after)
@@ -152,7 +166,15 @@ func (c delta) item(between string, magnitude float64, more string) item {
 	}
 }
 
-func lowerFirst(label string) string { return strings.ToLower(label[:1]) + label[1:] }
+// lowerFirst fits a label into a sentence. A label that starts with an abbreviation, such as API, stays as it is.
+func lowerFirst(label string) string {
+	runes := []rune(label)
+	if len(runes) == 0 || len(runes) > 1 && unicode.IsUpper(runes[1]) {
+		return label
+	}
+	runes[0] = unicode.ToLower(runes[0])
+	return string(runes)
+}
 
 // repoMetrics compares the metrics of the repository. cycles are the items about cycles: a cycle count that fell because
 // cycles merged is no improvement.
@@ -160,7 +182,7 @@ func (d comparison) repoMetrics(cycles []item) []item {
 	var out []item
 	for _, metric := range slices.Sorted(maps.Keys(d.older.repo)) {
 		later, both := d.newer.repo[metric]
-		if !both || !compared(metric) {
+		if !both || !compared(metric, later.Payload.Details) {
 			continue
 		}
 		change, measured := deltaOf(metric, "", d.older.repo[metric], later)
@@ -213,7 +235,7 @@ func (d comparison) moduleMetrics() []item {
 	var out []item
 	for _, of := range slices.SortedFunc(maps.Keys(d.older.byModule), metricOf.compare) {
 		second, both := d.newer.byModule[of]
-		if !both || !compared(of.metric) {
+		if !both || !compared(of.metric, second.Payload.Details) {
 			continue
 		}
 		first := d.older.byModule[of]
@@ -226,7 +248,7 @@ func (d comparison) moduleMetrics() []item {
 		case defined != stillDefined:
 			out = append(out, d.definition(change, stillDefined))
 		case !defined || change.before == change.after || !d.movedClearly(relativeChange(change.before, change.after)):
-		case of.metric == "module.instability": // already relative to the module: weighted with its share of the code
+		case isRatio(of.metric, change.details): // already relative to the module: weighted with its share of the code
 			out = append(out, change.item(d.between, math.Abs(change.after-change.before)*d.shareOfCode(of.module), ""))
 		default:
 			if i := d.againstRepo(change, before[of.metric], after[of.metric]); i != nil {
@@ -251,7 +273,7 @@ func (s *side) totals() map[string]float64 {
 	totals := make(map[string]float64)
 	for of, n := range s.byModule {
 		// a sum of ratios says nothing, and with fractions it would depend on the order of the map
-		if n.Payload.Value != nil && of.metric != "module.instability" {
+		if n.Payload.Value != nil && !isRatio(of.metric, n.Payload.Details) {
 			totals[of.metric] += *n.Payload.Value
 		}
 	}
@@ -264,7 +286,7 @@ func (d comparison) definition(change delta, defined bool) item {
 	if defined {
 		before, after, state = kind.Null[float64](), kind.Some(change.after), "defined"
 	}
-	label := labelOf(change.metric)
+	label := labelOf(change.metric, change.details)
 	return item{
 		DriftItem: kind.DriftItem{
 			Type: kind.DriftMetricDelta, Title: fmt.Sprintf("%s of %s became %s", label, change.module, state),

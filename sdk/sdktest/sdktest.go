@@ -67,7 +67,7 @@ type Report struct {
 // Run runs one thinker once. A plugin that Checky would not load fails the test.
 func Run(tb testing.TB, p sdk.Plugin, thinkerID string, w World) *Report {
 	tb.Helper()
-	h := &host{world: w, plugin: p.Name, report: &Report{}}
+	h := &host{world: w, report: &Report{}}
 	client := pluginv1.NewPluginClient(connect(tb, func(s *grpc.Server) {
 		conn := connect(tb, func(s *grpc.Server) { pluginv1.RegisterHostServer(s, h) })
 		pluginv1.RegisterPluginServer(s, sdk.NewServer(p, func(uint32) (*grpc.ClientConn, error) { return conn, nil }))
@@ -135,7 +135,6 @@ type host struct {
 	pluginv1.UnimplementedHostServer
 
 	world    World
-	plugin   string
 	manifest *pluginv1.Manifest
 	readOnly bool
 
@@ -289,7 +288,7 @@ func (h *host) Files(request *pluginv1.FilesRequest, stream grpc.ServerStreaming
 func (h *host) ReportFindings(_ context.Context, request *pluginv1.ReportFindingsRequest) (*pluginv1.ReportResponse, error) {
 	h.mu.Lock()
 	defer h.mu.Unlock()
-	if err := h.mayReport(h.manifest.GetFindings(), "findings"); err != nil {
+	if err := h.mayReport(len(h.manifest.GetDetectors()) > 0, "detectors"); err != nil {
 		return nil, err
 	}
 	if h.reported {
@@ -297,7 +296,7 @@ func (h *host) ReportFindings(_ context.Context, request *pluginv1.ReportFinding
 	}
 	h.reported = true
 	response := &pluginv1.ReportResponse{}
-	wrong := pluginv1.CheckFindings(h.plugin, request.GetFindings())
+	wrong := h.manifest.CheckFindings(request.GetFindings())
 	for i, f := range request.GetFindings() {
 		if h.refuse(response, f.GetKey(), wrong[i], f.GetFrom()) {
 			continue
@@ -310,12 +309,12 @@ func (h *host) ReportFindings(_ context.Context, request *pluginv1.ReportFinding
 func (h *host) ReportMetrics(_ context.Context, request *pluginv1.ReportMetricsRequest) (*pluginv1.ReportResponse, error) {
 	h.mu.Lock()
 	defer h.mu.Unlock()
-	if err := h.mayReport(h.manifest.GetMetrics(), "metrics"); err != nil {
+	if err := h.mayReport(len(h.manifest.GetMetrics()) > 0, "metrics"); err != nil {
 		return nil, err
 	}
 	response := &pluginv1.ReportResponse{}
 	for _, m := range request.GetMetrics() {
-		if h.refuse(response, m.GetName(), m.Check(h.plugin), m.GetFrom()) {
+		if h.refuse(response, m.GetName(), h.manifest.CheckMetric(m), m.GetFrom()) {
 			continue
 		}
 		h.report.Metrics = append(h.report.Metrics, m)

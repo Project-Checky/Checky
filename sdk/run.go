@@ -191,7 +191,7 @@ const (
 
 // Finding is something a detector found at the commit of the frame.
 type Finding struct {
-	Detector string // "<plugin>.<name>"
+	Detector string // the ID of a Detector in the manifest
 	// Key tells the findings of a detector apart. The same problem must have the same key in every snapshot, so leave
 	// line numbers out. Empty: the files.
 	Key      string
@@ -242,10 +242,9 @@ func (rc *Run) ReportFindings(ctx context.Context, found []Finding) ([]Refusal, 
 
 // Metric is a number of the repository or of one module at the commit of the frame.
 type Metric struct {
-	Name    string // "<plugin>.<name>"
+	Name    string // of a MetricInfo in the manifest
 	Module  string // empty: the whole repository
 	Value   float64
-	Unit    string   // "functions"
 	Summary string   // one sentence with the number
 	From    []string // ids of the input notes it was counted from. Empty: the inputs of the run
 }
@@ -255,7 +254,7 @@ func (rc *Run) ReportMetrics(ctx context.Context, metrics ...Metric) ([]Refusal,
 	request := &pluginv1.ReportMetricsRequest{Run: rc.id}
 	for _, m := range metrics {
 		request.Metrics = append(request.Metrics, &pluginv1.Metric{
-			Name: m.Name, Module: m.Module, Value: m.Value, Unit: m.Unit, Summary: m.Summary, From: m.From,
+			Name: m.Name, Module: m.Module, Value: &m.Value, Summary: m.Summary, From: m.From,
 		})
 	}
 	response, err := rc.host.ReportMetrics(ctx, request)

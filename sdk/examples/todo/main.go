@@ -39,7 +39,9 @@ type comments struct{ settings }
 func (comments) Manifest() sdk.Manifest {
 	return sdk.Manifest{
 		ID: "todo.comments", Version: "1.0.0", Frame: sdk.Snapshot,
-		Consumes: []sdk.Input{sdk.Own("repo.snapshot")}, Findings: true, Metrics: true,
+		Consumes:  []sdk.Input{sdk.Own("repo.snapshot")},
+		Detectors: []sdk.Detector{{ID: "todo.many", Singular: "file with much open work", Plural: "files with much open work"}},
+		Metrics:   []sdk.MetricInfo{{Name: "todo.lines", Label: "Lines that mark open work", Unit: "lines", Type: sdk.Count, Rising: sdk.Worse}},
 	}
 }
 
@@ -90,7 +92,7 @@ func (c comments) Run(ctx context.Context, rc *sdk.Run) error {
 	var metrics []sdk.Metric
 	for _, module := range slices.Sorted(maps.Keys(perModule)) { // the order of a map must not reach a report
 		metrics = append(metrics, sdk.Metric{
-			Name: "todo.lines", Module: module, Value: float64(perModule[module]), Unit: "lines",
+			Name: "todo.lines", Module: module, Value: float64(perModule[module]),
 			Summary: fmt.Sprintf("At %s, the module %s has %d lines that mark open work.", rc.Frame.Label, module, perModule[module]),
 		})
 	}

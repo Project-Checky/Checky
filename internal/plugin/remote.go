@@ -9,6 +9,9 @@ import (
 	"fmt"
 	"time"
 
+	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/status"
+
 	"github.com/Project-Checky/Checky/internal/note"
 	"github.com/Project-Checky/Checky/internal/thinker"
 	"github.com/Project-Checky/Checky/sdk/pluginv1"
@@ -19,6 +22,7 @@ const (
 	metricKind  = "metric.value"
 
 	fingerprintLimit = time.Minute
+	leftOpen         = 200 * time.Millisecond // for calls that are still open when a thinker returns
 )
 
 // shared is the process that all thinkers of a plugin use in a round. It starts with the first run.
@@ -46,18 +50,14 @@ func newRemote(s *shared, m *pluginv1.Manifest) *remote {
 	if m.GetAllFrames() {
 		r.manifest.Detail = thinker.AllFrames
 	}
-	if m.GetFindings() {
+	if len(m.GetDetectors()) > 0 {
 		r.manifest.Produces = append(r.manifest.Produces, findingKind)
 	}
-	if m.GetMetrics() {
+	if len(m.GetMetrics()) > 0 {
 		r.manifest.Produces = append(r.manifest.Produces, metricKind)
 	}
 	for _, in := range m.GetConsumes() {
-		input := thinker.Input{Kind: in.GetKind(), Optional: in.GetOptional()}
-		if in.GetOwnCommits() {
-			input.Scope = thinker.OwnCommits
-		}
-		r.manifest.Consumes = append(r.manifest.Consumes, input)
+		r.manifest.Consumes = append(r.manifest.Consumes, thinker.Input{Kind: in.GetKind(), Optional: in.GetOptional(), Scope: scopes[in.GetScope()]})
 	}
 	return r
 }
@@ -66,6 +66,12 @@ var frameTypes = map[pluginv1.FrameType]note.FrameType{
 	pluginv1.FrameType_FRAME_TYPE_REPO:     note.RepoFrame,
 	pluginv1.FrameType_FRAME_TYPE_SNAPSHOT: note.SnapshotFrame,
 	pluginv1.FrameType_FRAME_TYPE_PAIR:     note.PairFrame,
+}
+
+var scopes = map[pluginv1.InputScope]thinker.Scope{
+	pluginv1.InputScope_INPUT_SCOPE_UNSPECIFIED: thinker.All,
+	pluginv1.InputScope_INPUT_SCOPE_OWN_COMMITS: thinker.OwnCommits,
+	pluginv1.InputScope_INPUT_SCOPE_HISTORY:     thinker.History,
 }
 
 func (r *remote) Manifest() thinker.Manifest { return r.manifest }
@@ -150,14 +156,21 @@ func (r *remote) call(ctx context.Context, rc *thinker.Run, readOnly bool, do fu
 		Key: f.Key, Type: r.wire.GetFrame(), Label: f.Label, Commit: f.Commit, Date: f.Date,
 		CommitFrom: f.CommitFrom, DateFrom: f.DateFrom, LabelFrom: f.LabelFrom, LabelTo: f.LabelTo,
 	}}
-	end := p.host.begin(ctx, &session{id: r.runs, rc: rc, plugin: r.Name, manifest: r.manifest, readOnly: readOnly})
+	end := p.host.begin(ctx, &session{id: r.runs, rc: rc, wire: r.wire, manifest: r.manifest, readOnly: readOnly})
 	err = do(ctx, p, request)
+	if code := status.Code(err); code == codes.Canceled || code == codes.DeadlineExceeded {
+		// the plugin knows the deadline too and can be a little faster than our own clock
+		select {
+		case <-ctx.Done():
+		case <-time.After(grace):
+		}
+	}
 	idle := end()
 	if ctx.Err() == nil {
 		select {
 		case <-idle:
 		case <-ctx.Done():
-		case <-time.After(grace):
+		case <-time.After(leftOpen): // short, because this time counts against the limit of a run that is already done
 		}
 	}
 	select {

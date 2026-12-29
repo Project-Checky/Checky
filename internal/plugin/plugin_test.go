@@ -10,6 +10,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"reflect"
 	"slices"
 	"strconv"
 	"strings"
@@ -78,7 +79,9 @@ type lines struct{ settings }
 
 func (l lines) Manifest() sdk.Manifest {
 	m := sdk.Manifest{
-		ID: "acme.lines", Version: "1", Frame: sdk.Snapshot, Consumes: []sdk.Input{sdk.Own("repo.snapshot")}, Findings: true, Metrics: true,
+		ID: "acme.lines", Version: "1", Frame: sdk.Snapshot, Consumes: []sdk.Input{sdk.Own("repo.snapshot")},
+		Detectors: []sdk.Detector{{ID: "acme.long", Singular: "long file", Plural: "long files", Severity: 0.4}},
+		Metrics:   []sdk.MetricInfo{{Name: "acme.files", Label: "Production files", Unit: "files", Type: sdk.Ratio, Rising: sdk.Worse}},
 	}
 	if l.Cycle {
 		m.Consumes = append(m.Consumes, sdk.Optional("finding.ranked"))
@@ -141,16 +144,21 @@ func (lines) Run(ctx context.Context, rc *sdk.Run) error {
 	}
 	rc.Logf(ctx, "%d files, %v entries", len(paths), len(files.Files) > 0)
 	return sdk.Refused(rc.ReportMetrics(ctx, sdk.Metric{
-		Name: "acme.files", Value: float64(len(paths)), Unit: "files", Summary: fmt.Sprintf("There are %d files.", len(paths)),
+		Name: "acme.files", Value: float64(len(paths)), Summary: fmt.Sprintf("There are %d files.", len(paths)),
 	}))
 }
 
 // broken misbehaves as the configuration says.
 type broken struct{ settings }
 
-func (broken) Manifest() sdk.Manifest {
+func (b broken) Manifest() sdk.Manifest {
+	timeout := time.Second
+	if b.Fault == "unread-return" {
+		timeout = time.Minute // this run ends by itself
+	}
 	return sdk.Manifest{
-		ID: "acme.broken", Version: "1", Frame: sdk.Snapshot, Consumes: []sdk.Input{sdk.Own("repo.snapshot")}, Metrics: true, Timeout: time.Second,
+		ID: "acme.broken", Version: "1", Frame: sdk.Snapshot, Consumes: []sdk.Input{sdk.Own("repo.snapshot")},
+		Metrics: []sdk.MetricInfo{{Name: "acme.x", Label: "X", Type: sdk.Count}}, Timeout: timeout,
 	}
 }
 
@@ -305,7 +313,8 @@ func TestAPluginReportsThroughTheGate(t *testing.T) {
 			t.Errorf("relations %+v, %v", from, err)
 		}
 	}
-	if metrics := thinkertest.Notes[kind.MetricValue](t, got.board, metricKind); len(metrics) != 2 || *metrics[0].Payload.Value == 0 {
+	if metrics := thinkertest.Notes[kind.MetricValue](t, got.board, metricKind); len(metrics) != 2 || *metrics[0].Payload.Value == 0 ||
+		metrics[0].Payload.Unit != "files" || !reflect.DeepEqual(metrics[0].Payload.Details, kind.MetricDetails{Label: "Production files", Ratio: true, Rising: kind.Worse}) {
 		t.Errorf("metrics %+v", metrics)
 	}
 	if line := got.lines("acme.lines")[0]; line.Rejected != 2 {
@@ -317,7 +326,7 @@ func TestAPluginThatFailsCostsOnlyItsRun(t *testing.T) {
 	t.Parallel()
 	for fault, reason := range map[string]string{
 		"error": "no luck", "panic": "panic: no idea", "goroutine": "no idea in a goroutine", "exit": "the plugin ended",
-		"wait": "timed out", "spin": "timed out", "unread": "timed out", "findings": "does not declare findings",
+		"wait": "timed out", "spin": "timed out", "unread": "timed out", "findings": "does not declare detectors",
 		"fingerprint": "fingerprint: no source", "fingerprint-reports": "a fingerprint only reads",
 		"environment": `HOME true, secret "", token ""`,
 	} {
@@ -388,6 +397,7 @@ func TestAPluginThatDoesNotFitIsLeftOut(t *testing.T) {
 		"cycle":         {settings: settings{Cycle: true}, reason: "cycle"},
 		"own output":    {settings: settings{Kind: "metric.value"}, reason: "writes it too"},
 		"unknown kind":  {settings: settings{Kind: "acme.kind"}, reason: `reads the kind "acme.kind"`},
+		"private kind":  {settings: settings{Kind: "github.comment"}, reason: "never leaves Checky"},
 		"other program": {more: "sha256: '00'", reason: "not the one in the list"},
 		"typing error":  {more: "sha265: '00'", reason: `unknown field "sha265"`},
 	} {

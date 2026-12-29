@@ -40,7 +40,7 @@ type host struct {
 type session struct {
 	id       uint64
 	rc       *thinker.Run
-	plugin   string
+	wire     *pluginv1.Manifest
 	manifest thinker.Manifest
 	readOnly bool // a fingerprint
 
@@ -253,7 +253,7 @@ func (h *host) ReportFindings(_ context.Context, request *pluginv1.ReportFinding
 	defer done()
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	if err := s.mayReport(findingKind, "findings"); err != nil {
+	if err := s.mayReport(findingKind, "detectors"); err != nil {
 		return nil, err
 	}
 	if s.reported {
@@ -264,7 +264,7 @@ func (h *host) ReportFindings(_ context.Context, request *pluginv1.ReportFinding
 	var refused refusals
 	var drafts []finding.Draft
 	keys := make(map[string]string) // by summary, because the gate does not return the key
-	wrong := pluginv1.CheckFindings(s.plugin, request.GetFindings())
+	wrong := s.wire.CheckFindings(request.GetFindings())
 	for i, f := range request.GetFindings() {
 		draft, err := s.draftOf(f, wrong[i])
 		if err != nil {
@@ -368,7 +368,7 @@ func (h *host) ReportMetrics(_ context.Context, request *pluginv1.ReportMetricsR
 	}
 	var refused refusals
 	for _, m := range request.GetMetrics() {
-		err := m.Check(s.plugin)
+		err := s.wire.CheckMetric(m)
 		var sources []string
 		if err == nil {
 			sources, err = s.sources(m.GetFrom())
@@ -383,7 +383,8 @@ func (h *host) ReportMetrics(_ context.Context, request *pluginv1.ReportMetricsR
 		}
 		before := len(s.rc.Output().Rejected)
 		draft := s.rc.Draft(metricKind, m.GetSummary(), kind.MetricValue{
-			Metric: m.GetName(), Scope: scope, Value: new(m.GetValue()), Unit: m.GetUnit(), Commit: s.rc.Frame.Commit,
+			Metric: m.GetName(), Scope: scope, Value: new(m.GetValue()), Unit: s.wire.Metric(m.GetName()).GetUnit(),
+			Details: detailsOf(s.wire.Metric(m.GetName())), Commit: s.rc.Frame.Commit,
 		}, about)
 		if _, err := s.rc.Emit(draft, thinker.From(sources...)); err != nil {
 			return nil, err
@@ -393,6 +394,18 @@ func (h *host) ReportMetrics(_ context.Context, request *pluginv1.ReportMetricsR
 		}
 	}
 	return &pluginv1.ReportResponse{Refused: refused}, nil
+}
+
+// detailsOf puts what the plugin declared about a metric into the note, so its readers need no list of metrics.
+func detailsOf(info *pluginv1.MetricInfo) kind.MetricDetails {
+	d := kind.MetricDetails{Label: info.GetLabel(), Ratio: info.GetType() == pluginv1.MetricType_METRIC_TYPE_RATIO, NotCompared: info.GetNotCompared()}
+	switch info.GetRising() {
+	case pluginv1.Rising_RISING_WORSE:
+		d.Rising = kind.Worse
+	case pluginv1.Rising_RISING_BETTER:
+		d.Rising = kind.Better
+	}
+	return d
 }
 
 type refusals []*pluginv1.Refusal

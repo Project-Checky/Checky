@@ -101,6 +101,46 @@ func TestMetricDeltasRelativeToTheRepository(t *testing.T) {
 
 // The metric keeps its name. The text says functions plus decision points, and a text about the item that names the measure
 // that way is bound to it (docs/adr/0322).
+// A plugin says in the note what its metric is.
+func TestAMetricOfAPluginIsComparedAsItsNoteSays(t *testing.T) {
+	t.Parallel()
+	coverage := kind.MetricDetails{Label: "Überdeckung", Ratio: true, Rising: kind.Better}
+	side := func(values map[string]float64, hidden float64) *side {
+		s := withMetrics(sideOf("abc", ones("ab ac bc cb")), values)
+		s.modules = map[string]int{"a": 200, "b": 100, "c": 100}
+		for of, n := range s.byModule {
+			n.Payload.Details = coverage
+			s.byModule[of] = n
+		}
+		n := metricNote(hidden)
+		n.Payload.Details.NotCompared = true
+		s.repo["acme.hidden"] = n
+		return s
+	}
+	// every module lost half: as counts, their shares of the total would not have moved
+	d := compare(t, side(map[string]float64{"acme.cover a": 0.8, "acme.cover b": 0.8}, 1), side(map[string]float64{"acme.cover a": 0.4, "acme.cover b": 0.4}, 9))
+	items := append(d.repoMetrics(nil), d.moduleMetrics()...)
+	if len(items) != 2 {
+		t.Fatalf("got %v", keys(byTitle(items)))
+	}
+	first := items[0]
+	if first.Title != "Überdeckung of a fell from 0.8 to 0.4" || first.Direction != kind.Worse || !near(first.Magnitude, 0.2) {
+		t.Errorf("got %q, %s, %v", first.Title, first.Direction, first.Magnitude)
+	}
+	if !strings.HasSuffix(first.summary, "überdeckung of a fell from 0.8 to 0.4 (-50%).") {
+		t.Errorf("got %q", first.summary)
+	}
+}
+
+func TestALabelInASentence(t *testing.T) {
+	t.Parallel()
+	for label, want := range map[string]string{"Lines of code": "lines of code", "API size": "API size", "X": "x", "": ""} {
+		if got := lowerFirst(label); got != want {
+			t.Errorf("%q: got %q", label, got)
+		}
+	}
+}
+
 func TestAChangeOfModuleComplexityIsNamedForWhatItCounts(t *testing.T) {
 	t.Parallel()
 	d := compare(t,

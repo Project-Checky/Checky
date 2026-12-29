@@ -49,11 +49,24 @@ func (s *server) Describe(_ context.Context, request *pluginv1.DescribeRequest) 
 		m := t.Manifest()
 		_, hasFingerprint := t.(Fingerprinter)
 		wire := &pluginv1.Manifest{
-			Id: m.ID, Version: m.Version, Frame: pluginv1.FrameType(m.Frame), AllFrames: m.AllFrames, Findings: m.Findings, Metrics: m.Metrics, //nolint:gosec // the values are the same, and a wrong one is refused
+			Id: m.ID, Version: m.Version, Frame: pluginv1.FrameType(m.Frame), AllFrames: m.AllFrames, //nolint:gosec // the values are the same, and a wrong one is refused
 			TimeoutSeconds: int64((m.Timeout + time.Second - 1) / time.Second), HasFingerprint: hasFingerprint,
 		}
 		for _, in := range m.Consumes {
-			wire.Consumes = append(wire.Consumes, &pluginv1.Input{Kind: in.Kind, Optional: in.Optional, OwnCommits: in.OwnCommits})
+			wire.Consumes = append(wire.Consumes, &pluginv1.Input{Kind: in.Kind, Optional: in.Optional, Scope: pluginv1.InputScope(in.Scope)}) //nolint:gosec // as above
+		}
+		for _, d := range m.Detectors {
+			detector := &pluginv1.Detector{Id: d.ID, Singular: d.Singular, Plural: d.Plural}
+			if d.Severity != 0 {
+				detector.Severity = &d.Severity
+			}
+			wire.Detectors = append(wire.Detectors, detector)
+		}
+		for _, info := range m.Metrics {
+			wire.Metrics = append(wire.Metrics, &pluginv1.MetricInfo{
+				Name: info.Name, Label: info.Label, Unit: info.Unit, NotCompared: info.NotCompared,
+				Type: pluginv1.MetricType(info.Type), Rising: pluginv1.Rising(info.Rising), //nolint:gosec // as above
+			})
 		}
 		byID[m.ID] = t
 		out.Thinkers = append(out.Thinkers, wire)

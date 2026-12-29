@@ -159,7 +159,7 @@ func TestDriftDiffOnTheExample(t *testing.T) {
 			t.Error("the lines of orders drifted")
 		}
 		for key := range module {
-			if metric, _, _ := strings.Cut(key, " "); !compared(metric) {
+			if metric, _, _ := strings.Cut(key, " "); !compared(metric, kind.MetricDetails{}) {
 				t.Errorf("got %s", key)
 			}
 		}

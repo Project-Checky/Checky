@@ -1,6 +1,7 @@
 // The protocol between Checky and a plugin. A plugin is a program that Checky starts through hashicorp/go-plugin.
 //
-// Within version 1 fields and calls are only added. Anything else is a new package and a new ProtocolVersion.
+// It is experimental until the first release of the SDK. After that, version 1 only gets new fields and calls. Anything
+// else is a new package and a new ProtocolVersion.
 syntax = "proto3";
 
 package checky.plugin.v1;
@@ -41,6 +42,8 @@ message DescribeRequest {
 message DescribeResponse {
   string name = 1; // must be the name of the entry in plugins.yaml
   repeated Manifest thinkers = 2;
+  // requires names features of Checky the plugin cannot work without. A Checky that does not know one refuses the plugin.
+  repeated string requires = 3;
 }
 
 message Manifest {
@@ -49,10 +52,41 @@ message Manifest {
   FrameType frame = 3;
   bool all_frames = 4; // also the light snapshots and pairs, not only the key ones
   repeated Input consumes = 5;
-  bool findings = 6; // it may call ReportFindings. Only with FRAME_TYPE_SNAPSHOT
-  bool metrics = 7;  // it may call ReportMetrics
+  repeated Detector detectors = 6;    // of its findings. Only with FRAME_TYPE_SNAPSHOT
+  repeated MetricInfo metrics = 7;
   int64 timeout_seconds = 8; // 0: the default of the installation
   bool has_fingerprint = 9;
+}
+
+// Detector is a sort of finding. A finding of a detector that is not declared is refused.
+message Detector {
+  string id = 1;       // starts with the name of the plugin and a dot
+  string singular = 2; // "large file"
+  string plural = 3;   // "large files"
+  optional double severity = 4; // suggested weight in the ranking, 0 to 1. The installation can override it
+}
+
+// MetricInfo describes a metric. One that is not declared is refused.
+message MetricInfo {
+  string name = 1;  // starts with the name of the plugin and a dot
+  string label = 2; // "Test coverage"
+  string unit = 3;  // may be empty
+  MetricType type = 4;
+  Rising rising = 5;
+  bool not_compared = 6; // leave it out of the drift between two snapshots
+}
+
+enum MetricType {
+  METRIC_TYPE_UNSPECIFIED = 0;
+  METRIC_TYPE_COUNT = 1; // adds up over the modules, for example lines
+  METRIC_TYPE_RATIO = 2; // does not add up, for example a share or an average
+}
+
+// Rising says what a higher value means.
+enum Rising {
+  RISING_UNSPECIFIED = 0; // neither better nor worse
+  RISING_WORSE = 1;
+  RISING_BETTER = 2;
 }
 
 enum FrameType {
@@ -65,7 +99,13 @@ enum FrameType {
 message Input {
   string kind = 1;
   bool optional = 2;
-  bool own_commits = 3; // only the notes that name a commit of the frame
+  InputScope scope = 3;
+}
+
+enum InputScope {
+  INPUT_SCOPE_UNSPECIFIED = 0; // all notes the frame can see
+  INPUT_SCOPE_OWN_COMMITS = 1; // only the notes that name a commit of the frame
+  INPUT_SCOPE_HISTORY = 2;     // git.commit in a snapshot frame: only the commits up to the snapshot
 }
 
 message Frame {
@@ -154,7 +194,7 @@ message Location {
 }
 
 message Finding {
-  string detector = 1; // starts with the name of the plugin and a dot
+  string detector = 1; // id of a Detector in the manifest
   string key = 2;      // tells the findings of a detector apart, the same one in every snapshot
   string category = 3; // architecture, change_risk, testing or security
   string title = 4;
@@ -172,12 +212,11 @@ message ReportFindingsRequest {
 }
 
 message Metric {
-  string name = 1;   // starts with the name of the plugin and a dot
+  string name = 1;   // of a MetricInfo in the manifest
   string module = 2; // "" for a metric of the whole repository
-  double value = 3;
-  string unit = 4;
-  string summary = 5;
-  repeated string from = 6; // ids of input notes, empty: the inputs of the run
+  optional double value = 3; // required, but a missing value must not look like 0
+  string summary = 4;
+  repeated string from = 5; // ids of input notes, empty: the inputs of the run
 }
 
 message ReportMetricsRequest {

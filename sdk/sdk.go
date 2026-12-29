@@ -62,11 +62,51 @@ type Manifest struct {
 	// Consumes are the kinds of notes the thinker reads. At least one must be required, and none can be a kind
 	// the thinker writes itself. To read files, use Own("repo.snapshot").
 	Consumes []Input
-	Findings bool // it reports findings. Only with the frame Snapshot, because they are ranked per commit
-	Metrics  bool // it reports metrics
+
+	Detectors []Detector   // of the findings it reports. Only with the frame Snapshot, because they are ranked per commit
+	Metrics   []MetricInfo // that it reports
 
 	Timeout time.Duration // of one run, in whole seconds. 0: the default of the installation
 }
+
+// Detector describes one sort of finding.
+type Detector struct {
+	ID               string // "<plugin>.<name>"
+	Singular, Plural string // "large file", "large files"
+	// Severity suggests a weight for the ranking, from 0 to 1. 0 leaves it to Checky, and the installation can override it.
+	Severity float64
+}
+
+// MetricInfo describes a metric.
+type MetricInfo struct {
+	Name  string // "<plugin>.<name>"
+	Label string // "Test coverage"
+	Unit  string // may be empty
+	Type  MetricType
+	// Rising says what a higher value means.
+	Rising Rising
+	// NotCompared leaves the metric out of the drift between two snapshots.
+	NotCompared bool
+}
+
+// MetricType says how the values of the modules relate to each other. It has to be set.
+type MetricType int
+
+// The types of a metric.
+const (
+	Count MetricType = iota + 1 // adds up over the modules, for example lines
+	Ratio                       // does not add up, for example a share or an average
+)
+
+// Rising says what a higher value of a metric means.
+type Rising int
+
+// The meanings of a higher value.
+const (
+	Neutral Rising = iota
+	Worse
+	Better
+)
 
 // FrameType says how often a thinker runs.
 type FrameType int
@@ -80,10 +120,20 @@ const (
 
 // Input is a kind of note a thinker consumes. The kinds are in docs/plugins.md.
 type Input struct {
-	Kind       string
-	Optional   bool // the thinker also runs without such a note
-	OwnCommits bool // only the notes that name a commit of the frame
+	Kind     string
+	Optional bool // the thinker also runs without such a note
+	Scope    Scope
 }
+
+// Scope narrows the notes of an input.
+type Scope int
+
+// The scopes of an input.
+const (
+	All        Scope = iota // all notes the frame can see
+	OwnCommits              // only the notes that name a commit of the frame
+	History                 // git.commit in a snapshot frame: only the commits up to the snapshot
+)
 
 // Needs declares a kind without which the thinker does not run.
 func Needs(kind string) Input { return Input{Kind: kind} }
@@ -92,7 +142,7 @@ func Needs(kind string) Input { return Input{Kind: kind} }
 func Optional(kind string) Input { return Input{Kind: kind, Optional: true} }
 
 // Own declares a required kind of which a run sees only the notes of its own commits.
-func Own(kind string) Input { return Input{Kind: kind, OwnCommits: true} }
+func Own(kind string) Input { return Input{Kind: kind, Scope: OwnCommits} }
 
 // Serve runs the plugin until Checky stops it. Call it from main and do not print anything before. Later output is dropped,
 // use Run.Logf instead.
