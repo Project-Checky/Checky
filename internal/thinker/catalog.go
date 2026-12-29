@@ -17,6 +17,7 @@ type Registered struct {
 	Thinker  Thinker
 	Manifest Manifest
 	Code     string // hash of the code it is made of, see HashSources
+	Plugin   string // name of the plugin it comes from, "" for a built-in one
 }
 
 // Register reads the manifest of a thinker once.

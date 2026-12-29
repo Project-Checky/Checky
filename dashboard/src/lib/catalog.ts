@@ -7,10 +7,10 @@ import { parseCatalogue } from "./board";
 import { reviewCommand } from "./review";
 import type { Manifest } from "./types";
 
-// The pipeline of the thinkers is code, not data: which thinkers there are, their levels and what they read and
-// write. The dashboard asks `checky catalog --pipeline` for it once and keeps the answer until the server
-// restarts, which a deploy does. So a new thinker shows after a deploy, without waiting for an export
-// (docs/adr/0294). Only the state of each thinker comes from the export.
+// Which thinkers there are, their levels and what they read and write. The dashboard asks `checky catalog --pipeline`
+// for it, so a new thinker shows after a deploy, without waiting for an export (docs/adr/0294). It asks again when an
+// export is newer than the answer: features and plugins change while the server runs (docs/adr/0361). The state of
+// each thinker comes from the export.
 
 export type Catalogue = ReturnType<typeof parseCatalogue>;
 
@@ -21,6 +21,7 @@ const RETRY_AFTER_MS = 60_000; // a failed call is asked again after this, not o
 interface Held {
   value: Promise<Catalogue | null>;
   failedAt: number | null;
+  askedAt: number;
 }
 
 function ask(): Promise<Catalogue | null> {
@@ -46,12 +47,13 @@ function ask(): Promise<Catalogue | null> {
   });
 }
 
-/** The catalogue of the running code, or null when the command cannot be run. */
-export function getCatalogue(): Promise<Catalogue | null> {
+/** The catalogue of the running code, or null when the command cannot be run. exportedAt is the time of the export it goes with. */
+export function getCatalogue(exportedAt = ""): Promise<Catalogue | null> {
   const holder = globalThis as unknown as Record<symbol, Held | undefined>;
   const held = holder[KEY];
-  if (held && (held.failedAt === null || Date.now() - held.failedAt < RETRY_AFTER_MS)) return held.value;
-  const next: Held = { value: ask(), failedAt: null };
+  const outdated = held !== undefined && Date.parse(exportedAt) > held.askedAt;
+  if (held && !outdated && (held.failedAt === null || Date.now() - held.failedAt < RETRY_AFTER_MS)) return held.value;
+  const next: Held = { value: ask(), failedAt: null, askedAt: Date.now() };
   void next.value.then((catalogue) => {
     if (catalogue === null) next.failedAt = Date.now();
   });
@@ -64,6 +66,6 @@ export function getCatalogue(): Promise<Catalogue | null> {
  * by older code lacks it or holds an older one. When the command cannot be run, the export's catalogue stays.
  */
 export async function withCatalogue(manifest: Manifest): Promise<Manifest> {
-  const catalogue = await getCatalogue();
+  const catalogue = await getCatalogue(manifest.generated_at);
   return catalogue ? { ...manifest, ...catalogue } : manifest;
 }

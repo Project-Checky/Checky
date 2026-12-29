@@ -27,9 +27,12 @@ type catalogRow struct {
 }
 
 func (a *app) catalogCommand() *cobra.Command {
-	var asJSON, pipeline bool
+	var asJSON, pipeline, features bool
 	cmd := newCommand("catalog", "Print the thinkers in run order and check that the note kinds form no cycle.", nil,
 		func(context.Context, []string) error {
+			if features {
+				return a.printFeatures()
+			}
 			all, err := a.thinkers()
 			if err != nil {
 				return err
@@ -47,6 +50,7 @@ func (a *app) catalogCommand() *cobra.Command {
 			return a.printCatalog(catalogRows(order))
 		})
 	addSwitch(cmd, &asJSON, "json", "Print a JSON list.")
+	addSwitch(cmd, &features, "features", "Print the features and plugins, and whether they are switched on.")
 	addSwitch(cmd, &pipeline, "pipeline", "As JSON, what the runs page draws the pipeline from: the thinkers, the names of the levels and the first inputs.")
 	return cmd
 }

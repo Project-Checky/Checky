@@ -302,7 +302,7 @@ func (r *Runner) round(ctx context.Context) error {
 		// The board remembers the frames and thinkers of this analysis, and the export describes these frames. A round of
 		// only some thinkers does not hide the others.
 		err := r.Board.Update(ctx, func(tx *board.Tx) error {
-			return errors.Join(tx.SetMeta(ctx, board.MetaFrames, r.frames), tx.SetMeta(ctx, board.MetaThinkers, r.writers()))
+			return errors.Join(tx.SetMeta(ctx, board.MetaFrames, r.frames), tx.SetMeta(ctx, board.MetaThinkers, r.Writers()))
 		})
 		if err != nil {
 			return err
@@ -323,7 +323,7 @@ func (r *Runner) chooseAnalysis(ctx context.Context) error {
 		for i, f := range r.frames {
 			keys[i] = f.Key
 		}
-		r.Board.LookAhead(keys, r.writers())
+		r.Board.LookAhead(keys, r.Writers())
 		return nil
 	}
 	// A command runs a thinker the last analysis did not have, for example answer.agent: its output is current from now on.
@@ -346,8 +346,9 @@ func (r *Runner) chooseAnalysis(ctx context.Context) error {
 	})
 }
 
-// writers returns the ids of everything that writes to the board, sorted.
-func (r *Runner) writers() []string {
+// Writers returns the ids of everything that writes to the board, sorted. The board keeps those of the last round under
+// board.MetaThinkers.
+func (r *Runner) Writers() []string {
 	var ids []string
 	for _, t := range r.order {
 		ids = append(ids, t.Manifest.ID)

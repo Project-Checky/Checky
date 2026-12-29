@@ -40,6 +40,9 @@ type manifest struct {
 
 	Catalogue
 
+	// SwitchedOff lets a page say why it is empty. It is absent when everything is on.
+	SwitchedOff []SwitchedOff `json:"switched_off,omitempty"`
+
 	Runs          []shownRun `json:"runs"`
 	Rounds        []round    `json:"rounds"`
 	Usage         spending   `json:"usage"`
@@ -51,6 +54,13 @@ type manifest struct {
 
 	Demo    bool            `json:"demo"`    // the repo steps through its history: the runs page offers the demo buttons
 	Backups []backup.Backup `json:"backups"` // checky restore <repo> <id> switches back to one
+}
+
+// SwitchedOff is a feature or plugin that does not run in this installation.
+type SwitchedOff struct {
+	ID     string `json:"id"`
+	Label  string `json:"label"`
+	Reason string `json:"reason"` // "switched off", or what it needs
 }
 
 // snapshot is a commit that was analysed.
@@ -78,6 +88,7 @@ func (e *Exporter) manifest(ctx context.Context, repo *config.Repo, src *source,
 	m := &manifest{
 		Repo: repo.Name, DisplayName: repo.DisplayName, GitHub: orNull(repo.GitHub), DefaultRef: repo.DefaultRef,
 		Cutoff: repo.Cutoff, GeneratedAt: isotime.Format(e.Now()), Demo: repo.DemoUpstream != "",
+		SwitchedOff: e.SwitchedOff,
 	}
 	m.addFrames(frames)
 	for _, add := range []func() error{

@@ -37,6 +37,11 @@ type Setup struct {
 	// Models opens the gateway with the keys, the usage log and the budgets of an environment.
 	Models func(llm.Env) (llm.Gateway, error)
 
+	// SwitchedOff returns the features that do not run, for the export. nil: none.
+	SwitchedOff func() ([]export.SwitchedOff, error)
+	// SkipEndpoints returns the endpoints of GitHub nobody reads. nil: none.
+	SkipEndpoints func() ([]string, error)
+
 	Env     llm.Env          // nil: that of the process
 	Sources *Sources         // where rounds get new data from. nil: Git and GitHub
 	Say     func(string)     // what the command does, line by line. nil: nobody
@@ -63,7 +68,7 @@ func (s Setup) WithDefaults() Setup {
 		s.Now = time.Now
 	}
 	if s.Sources == nil {
-		s.Sources = newSources(s.Env, s.Log)
+		s.Sources = newSources(s.Env, s.Log, s.SkipEndpoints)
 	}
 	return s
 }
@@ -102,8 +107,14 @@ func (s Setup) Exporter() (*export.Exporter, error) {
 	if err != nil {
 		return nil, err
 	}
+	var off []export.SwitchedOff
+	if s.SwitchedOff != nil {
+		if off, err = s.SwitchedOff(); err != nil {
+			return nil, err
+		}
+	}
 	return export.New(export.Options{
-		Results: s.Dirs.Results, Thinkers: thinkers, Now: s.Now,
+		Results: s.Dirs.Results, Thinkers: thinkers, SwitchedOff: off, Now: s.Now,
 		Budget: func() (any, error) { return s.budget() },
 		Backups: func(repo string) ([]backup.Backup, error) {
 			return backup.In(s.Dirs.Data, repo).List()

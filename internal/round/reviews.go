@@ -44,7 +44,7 @@ func ApplyModeOf(repo *config.Repo, env llm.Env) (ApplyMode, error) {
 func ShowVerdict() []string { return []string{"feed.reviews", "adr.retro"} }
 
 // heldForReviews returns the thinkers a round leaves out: those behind the decisions, while verdicts wait, the mode is
-// Later and the snapshots are the ones of the last run. A new commit moves the head, and then everything runs.
+// Later and the snapshots and thinkers are the ones of the last run. A new commit moves the head, and then everything runs.
 func (s Setup) heldForReviews(ctx context.Context, repo *config.Repo, b *board.Board, r *runner.Runner) (held []string, waiting int, err error) {
 	mode, err := ApplyModeOf(repo, s.Env)
 	if err != nil || mode != Later {
@@ -56,6 +56,10 @@ func (s Setup) heldForReviews(ctx context.Context, repo *config.Repo, b *board.B
 	}
 	recorded, err := recordedFrames(ctx, b.Reader)
 	if err != nil || !slices.Equal(recorded, r.Frames()) {
+		return nil, 0, err
+	}
+	// a feature was switched on or off: what is behind the decisions must follow, or it shows what is gone
+	if same, err := sameWriters(ctx, b.Reader, r); err != nil || !same {
 		return nil, 0, err
 	}
 	behind := reviews.Affected(r.Order())

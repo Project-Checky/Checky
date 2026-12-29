@@ -3,6 +3,7 @@ package round
 import (
 	"context"
 	"fmt"
+	"slices"
 	"time"
 
 	"github.com/Project-Checky/Checky/internal/config"
@@ -50,8 +51,9 @@ type watcher struct {
 	timers  []timer
 	retries *runner.Retries
 
-	clock func() time.Time // apart from Setup.Now, which may stand still
-	sleep func(ctx context.Context, d time.Duration)
+	clock   func() time.Time // apart from Setup.Now, which may stand still
+	sleep   func(ctx context.Context, d time.Duration)
+	skipped map[string][]string // the endpoints of GitHub left out at the last fetch, by repository
 }
 
 // timer says when a source is fetched.
@@ -66,7 +68,7 @@ func (s Setup) newWatcher(plan Schedule, gateway llm.Gateway) *watcher {
 	for i, every := range []time.Duration{plan.FetchInterval, plan.GitHubInterval, plan.ReviewInterval} {
 		timers = append(timers, timer{source: s.Sources.all()[i], every: every, last: make(map[string]time.Time)})
 	}
-	return &watcher{Setup: s, Schedule: plan, gateway: gateway, timers: timers, retries: runner.NewRetries(), clock: time.Now, sleep: sleep}
+	return &watcher{Setup: s, Schedule: plan, gateway: gateway, timers: timers, retries: runner.NewRetries(), skipped: make(map[string][]string), clock: time.Now, sleep: sleep}
 }
 
 func sleep(ctx context.Context, d time.Duration) {
@@ -119,9 +121,20 @@ func (w *watcher) round(ctx context.Context, repo *config.Repo) error {
 	return err
 }
 
-// due returns the sources to fetch now. The time counts from the start of a fetch, also of one that fails.
+// due returns the sources to fetch now. The time counts from the start of a fetch, also of one that fails. A feature that
+// was switched on again needs its data at once, and not after the interval.
 func (w *watcher) due(repo string) []Source {
 	var due []Source
+	if w.SkipEndpoints != nil {
+		if skipped, err := w.SkipEndpoints(); err == nil { // the round reports the error
+			if slices.ContainsFunc(w.skipped[repo], func(name string) bool { return !slices.Contains(skipped, name) }) {
+				for _, t := range w.timers {
+					delete(t.last, repo)
+				}
+			}
+			w.skipped[repo] = skipped
+		}
+	}
 	for _, t := range w.timers {
 		now := w.clock()
 		if last, fetched := t.last[repo]; !fetched || now.Sub(last) >= t.every {

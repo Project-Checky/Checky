@@ -8,7 +8,7 @@ import (
 
 func TestDirsFollowTheEnvironment(t *testing.T) {
 	root := t.TempDir()
-	for _, name := range []string{"CHECKY_CONFIG", "CHECKY_REPOS", "CHECKY_RESULTS_DIR", "CHECKY_LOG_FILE", "CHECKY_PLUGINS"} {
+	for _, name := range []string{"CHECKY_CONFIG", "CHECKY_REPOS", "CHECKY_RESULTS_DIR", "CHECKY_LOG_FILE", "CHECKY_PLUGINS", "CHECKY_FEATURES"} {
 		t.Setenv(name, "")
 	}
 	t.Setenv("CHECKY_ROOT", root)
@@ -22,7 +22,7 @@ func TestDirsFollowTheEnvironment(t *testing.T) {
 	want := Dirs{
 		Root: root, Data: "/home/ann/data", Config: filepath.Join(root, "config"), Repos: "/home/ann/data/repos",
 		Boards: "/boards", Results: filepath.Join(root, "results"), LogFile: "/home/ann/data/logs/checky.log",
-		Plugins: filepath.Join(root, "config", "plugins.yaml"),
+		Plugins: filepath.Join(root, "config", "plugins.yaml"), Features: filepath.Join(root, "config", "features.yaml"),
 	}
 	if got != want {
 		t.Errorf("got  %+v\nwant %+v", got, want)

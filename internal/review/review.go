@@ -15,6 +15,7 @@ package review
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"maps"
 	"slices"
@@ -227,6 +228,9 @@ func (r Reviewer) start(ctx context.Context, b *board.Board) (*work, error) {
 	}
 	if _, err := thinker.Order(thinkers); err != nil {
 		return nil, err
+	}
+	if !slices.ContainsFunc(thinkers, func(t thinker.Registered) bool { return t.Manifest.ID == "adr.retro" }) {
+		return nil, errors.New("the architecture decisions are switched off")
 	}
 	gateway, err := r.Setup.Models(r.Setup.Env)
 	if err != nil {

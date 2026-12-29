@@ -201,6 +201,14 @@ export interface HeadSource {
   languages: Record<string, { files: number; bytes: number }>;
 }
 
+/** A feature or plugin that does not run in this installation. */
+export interface SwitchedOff {
+  id: string;
+  label: string;
+  /** "switched off", or what it needs. */
+  reason: string;
+}
+
 export interface Manifest {
   repo: string;
   display_name: string;
@@ -248,6 +256,8 @@ export interface Manifest {
   usage_analysis: { input_tokens: number; output_tokens: number; cost_usd: number; runs: number } | null;
   /** The yardstick for the tokens sent: the source at the last key snapshot. null in older exports or without its snapshot note. */
   head_source: HeadSource | null;
+  /** Features that do not run. Empty when everything is on. */
+  switched_off: SwitchedOff[];
   /** Every thinker of the catalogue in run order. null in older exports, which list only the thinkers that ran. */
   thinkers: CatalogThinker[] | null;
   resolution: Record<string, unknown>;

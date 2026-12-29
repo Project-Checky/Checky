@@ -32,11 +32,11 @@ export const NAV: readonly NavItem[] = [
   { id: "findings", icon: "findings", label: "Findings", path: "/findings", requires: ["finding.ranked"] },
   { id: "drift", icon: "drift", label: "Drift", path: "/drift", requires: ["drift.item"] },
   { id: "map", icon: "map", label: "Map", path: "/map", requires: ["code.dependency_graph"] },
-  { id: "adrs", icon: "adrs", label: "Decisions", path: "/adrs", requires: ["adr"] },
+  { id: "adrs", icon: "adrs", label: "Decisions", path: "/adrs", requires: ["adr", "rule"] },
   // The questions and their answers are in Checky's desk: the link opens it with the history (docs/adr/0320).
   { id: "ask", icon: "ask", label: "Questions", path: "?desk=history", requires: ["answer", "finding.ranked"], search: true },
   { id: "bonus", icon: "bonus", label: "Before/after March 2025", path: "/bonus", requires: ["cohort.report"] },
-  { id: "team", icon: "team", label: "Team", path: "/team", requires: ["team.harmony"], personas: ["cto"] },
+  { id: "team", icon: "team", label: "Team", path: "/team", requires: ["team.harmony", "flow.facts"], personas: ["cto"] },
   { id: "runs", icon: "runs", label: "Runs and cost", path: "/runs", requires: null },
 ];
 

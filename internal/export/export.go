@@ -37,6 +37,8 @@ type Options struct {
 	Results  string               // the folder of the results
 	Thinkers []thinker.Registered // the whole catalogue
 
+	SwitchedOff []SwitchedOff // the features that do not run
+
 	// Budget returns the limits of the paid models and what is spent, per provider. It is asked at every export and
 	// goes into the manifest as it is.
 	Budget func() (any, error)

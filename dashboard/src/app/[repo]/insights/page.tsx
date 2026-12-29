@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { ChangeTreemap, landedModules } from "@/components/briefing/ChangeTreemap";
 import { FileScatter } from "@/components/briefing/FileScatter";
 import { EmptyState } from "@/components/EmptyState";
+import { FeatureEmpty } from "@/components/FeatureEmpty";
 import { AreaOwners } from "@/components/insights/AreaOwners";
 import { BugReports } from "@/components/insights/BugReports";
 import { ModuleFilter, ModulePanel } from "@/components/insights/ModulePanel";
@@ -11,6 +12,7 @@ import { WidestMerges } from "@/components/insights/WidestMerges";
 import { PageGrid, PageStack } from "@/components/PageGrid";
 import { PageHeader } from "@/components/PageHeader";
 import { Segmented } from "@/components/Segmented";
+import { getManifest } from "@/lib/board";
 import { getInsights } from "@/lib/insights";
 import { areaOf } from "@/lib/insightsFacts";
 import { parsePersona } from "@/lib/persona";
@@ -37,7 +39,9 @@ export default async function InsightsPage(props: PageProps<"/[repo]/insights">)
     return (
       <PageStack>
         <PageHeader title="Insights" description="The charts behind the briefing." />
-        <EmptyState title="No charts yet">The export of this repository holds no facts of a comparison. They appear after the next run.</EmptyState>
+        <FeatureEmpty manifest={await getManifest(repo)} feature="briefing">
+          <EmptyState title="No charts yet">The export of this repository holds no facts of a comparison. They appear after the next run.</EmptyState>
+        </FeatureEmpty>
       </PageStack>
     );
   }

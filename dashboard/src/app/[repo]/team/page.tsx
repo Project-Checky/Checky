@@ -2,6 +2,7 @@ import { ArrowDown, ArrowDownRight, ArrowRight, ArrowUpRight, CircleDashed, Frow
 import type { Metadata } from "next";
 
 import { EmptyState } from "@/components/EmptyState";
+import { FeatureEmpty } from "@/components/FeatureEmpty";
 import { Fold } from "@/components/Fold";
 import { NoteLink } from "@/components/NoteLink";
 import { PageGrid } from "@/components/PageGrid";
@@ -330,9 +331,13 @@ export default async function TeamPage(props: PageProps<"/[repo]/team">) {
     return (
       <PageGrid>
         <PageHeader title={TITLE} description={name} />
-        <EmptyState title="No team signals in this export" command="checky run">
-          <p>This page shows how the team reviews and talks, per quarter, from the team.harmony note. The export holds none.</p>
-        </EmptyState>
+        <FeatureEmpty manifest={manifest} feature="team">
+          <EmptyState title="No team signals in this export" command="checky run">
+            <p>This page shows how the team reviews and talks, per quarter, from the team.harmony note. The export holds none.</p>
+          </EmptyState>
+        </FeatureEmpty>
+        <ReviewScatter repo={repo} />
+        <ReleaseLead repo={repo} />
       </PageGrid>
     );
   }
