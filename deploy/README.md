@@ -10,7 +10,7 @@ https://checky.rocks runs the dashboard for the presentation ([ADR 0227](../docs
 - A merge to `main` does not deploy. Only a manual run of CI on `main` does: Actions, CI, "Run workflow" on `main`,
   or `gh workflow run ci.yml --ref main` ([ADR 0304](../docs/adr/0304-a-deploy-is-a-manual-run-of-ci-on-main.md)).
   In that run ([ADR 0271](../docs/adr/0271-ci-builds-the-image-once-and-deploys-it.md)) `.github/workflows/ci.yml` builds `deploy/Dockerfile` once, tests it, pushes it to
-  `ghcr.io/checkrepublic/checky` and starts it on the server through the restricted user `checky-deploy`.
+  `ghcr.io/project-checky/checky` and starts it on the server through the restricted user `checky-deploy`.
   The deploy fails when `/` answers without a login, so a wrong `CHECKY_AUTH` in `app.env` turns the job red.
 - Without GitHub Actions, deploy from your own machine: `just deploy` builds the image of the commit that is checked
   out (linux/amd64), copies it to the server `patsvm` over SSH and starts it there, together with `compose.yaml` and

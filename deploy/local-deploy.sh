@@ -9,7 +9,7 @@
 # proxy are those of the code; a deploy through CI changes only the image. Needs SSH with sudo on the host.
 set -euo pipefail
 
-readonly REPO=ghcr.io/checkrepublic/checky
+readonly REPO=ghcr.io/project-checky/checky
 readonly DIR=/opt/checky
 readonly KEEP=3 # images of Checky the server keeps, the new one included
 
