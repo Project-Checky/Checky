@@ -20,6 +20,10 @@ var (
 // Features are the names a plugin can use in DescribeResponse.requires.
 var Features []string
 
+// maxDeclared is how many detectors, and how many metrics, one plugin can have. Every detector is an entry in the filter
+// of the findings page, and every metric a row on the page of each module.
+const maxDeclared = 10
+
 // Categories are the categories of a finding.
 var Categories = []string{"architecture", "change_risk", "testing", "security"}
 
@@ -36,7 +40,7 @@ func (d *DescribeResponse) Check() error {
 			return fmt.Errorf("the plugin needs %q, which this version of Checky does not have", feature)
 		}
 	}
-	seen := make(map[string]bool)
+	seen, detectors, metrics := make(map[string]bool), make(map[string]bool), make(map[string]bool)
 	for _, m := range d.GetThinkers() {
 		if err := m.check(d.GetName()); err != nil {
 			return err
@@ -45,6 +49,15 @@ func (d *DescribeResponse) Check() error {
 			return fmt.Errorf("two thinkers have the id %s", m.GetId())
 		}
 		seen[m.GetId()] = true
+		for _, one := range m.GetDetectors() {
+			detectors[one.GetId()] = true
+		}
+		for _, one := range m.GetMetrics() {
+			metrics[one.GetName()] = true
+		}
+	}
+	if len(detectors) > maxDeclared || len(metrics) > maxDeclared {
+		return fmt.Errorf("the plugin has %d detectors and %d metrics, at most %d of each are possible", len(detectors), len(metrics), maxDeclared)
 	}
 	return nil
 }

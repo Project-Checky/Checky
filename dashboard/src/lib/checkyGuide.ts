@@ -108,7 +108,7 @@ export function matchView<Link extends { id: string; label: string }>(text: stri
 
 /**
  * The navigation items of the tour "Show me around", in the order of the tab bar (lib/nav.ts without
- * "ask", which is the field of the top bar, and without "plugins"). Only the ones the repository has data for are stops.
+ * "ask", which is the field of the top bar). Only the ones the repository has data for are stops.
  */
 export const TOUR_ORDER = ["briefing", "insights", "findings", "drift", "map", "adrs", "bonus", "team", "runs"] as const;
 

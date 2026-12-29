@@ -3,7 +3,6 @@ import { LogOutIcon } from "lucide-react";
 import { authEnabled } from "@/lib/auth";
 import { getManifest, listRepos } from "@/lib/board";
 import { navFor } from "@/lib/nav";
-import { navKinds } from "@/lib/plugins";
 import { cn } from "@/lib/utils";
 import { currentViewer } from "@/lib/viewer";
 
@@ -24,7 +23,7 @@ import { ThemeToggle } from "./ThemeToggle";
 export async function TopBar({ repo }: { repo?: string }) {
   const [repos, manifest, viewer] = await Promise.all([listRepos(), repo ? getManifest(repo) : Promise.resolve(null), currentViewer()]);
   const role = authEnabled() ? viewer?.role : undefined;
-  const links = repo ? navFor(repo, navKinds(manifest)) : [];
+  const links = repo ? navFor(repo, manifest?.kinds ?? {}) : [];
 
   return (
     <header className={cn("text-foreground", repo ? "border-b border-border bg-background" : "bg-background has-[+_main_.band]:bg-brand")}>

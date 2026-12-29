@@ -8,6 +8,7 @@ import { AreaOwners } from "@/components/insights/AreaOwners";
 import { BugReports } from "@/components/insights/BugReports";
 import { ModuleFilter, ModulePanel } from "@/components/insights/ModulePanel";
 import { ModuleScatter } from "@/components/insights/ModuleScatter";
+import { MoreMetrics } from "@/components/insights/MoreMetrics";
 import { WidestMerges } from "@/components/insights/WidestMerges";
 import { PageGrid, PageStack } from "@/components/PageGrid";
 import { PageHeader } from "@/components/PageHeader";
@@ -42,6 +43,7 @@ export default async function InsightsPage(props: PageProps<"/[repo]/insights">)
         <FeatureEmpty manifest={await getManifest(repo)} feature="briefing">
           <EmptyState title="No charts yet">The export of this repository holds no facts of a comparison. They appear after the next run.</EmptyState>
         </FeatureEmpty>
+        <MoreMetrics repo={repo} />
       </PageStack>
     );
   }
@@ -85,6 +87,7 @@ export default async function InsightsPage(props: PageProps<"/[repo]/insights">)
       {insights?.widest ? <WidestMerges facts={facts} widest={insights.widest} module={picked} /> : null}
       {insights?.areas ? <AreaOwners areas={insights.areas} module={picked} area={picked ? areaOf(picked, insights.groups) : ""} /> : null}
       <BugReports repo={repo} />
+      <MoreMetrics repo={repo} />
     </PageStack>
   );
 }

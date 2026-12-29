@@ -1,35 +1,46 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-const { formatMetric, navKinds, pluginMetrics, pluginsOf } = await import("../src/lib/plugins.ts");
+const { formatMetric, metricLabel, pluginRows, repoMetrics } = await import("../src/lib/plugins.ts");
 const { detectorName, detectorNames, detectorNoun } = await import("../src/lib/detectors.ts");
-const { navFor } = await import("../src/lib/nav.ts");
 
-const manifest = { kinds: {}, thinkers: [{ id: "rank.score", plugin: "" }, { id: "acme.b", plugin: "acme" }, { id: "acme.a", plugin: "acme" }] };
-
-test("the tab is there only with a plugin", () => {
-  assert.deepEqual(pluginsOf(manifest), ["acme"]);
-  const ids = (from) => navFor("shop", navKinds(from)).map((link) => link.id);
-  assert.ok(ids(manifest).includes("plugins"));
-  assert.ok(!ids({ kinds: {}, thinkers: [{ id: "rank.score", plugin: "" }] }).includes("plugins"));
-  assert.ok(!ids(null).includes("plugins"));
+const metric = (id, name, extra = {}) => ({
+  id, frame: "snap:a", current: true, payload_omitted: false,
+  payload: { metric: name, value: 5, unit: "lines", scope: "repo", details: { label: "Open work" }, ...extra.payload }, ...extra.note,
 });
 
-test("a plugin gets its own metrics of the frame", () => {
-  const note = (id, metric, value, extra = {}) => ({
-    id, frame: "snap:a", current: true, payload_omitted: false, subject: [{ type: "module", ref: id }],
-    payload: { metric, value, unit: "lines", scope: "module", details: { label: "Open work" } }, ...extra,
-  });
+test("More metrics holds only what has no other place", () => {
   const notes = [
-    note("a", "acme.todo", 1), note("b", "acme.todo", 5), note("c", "acmes.todo", 9), note("d", "acme.todo", 9, { frame: "snap:b" }),
-    note("e", "acme.todo", 9, { current: false }), note("f", "acme.none", null),
-    note("g", "acme.todo", 3, { frame: "pair:a..b" }),
+    metric("a", "acme.todo"),
+    metric("b", "acme.todo", { note: { frame: "pair:a..b" } }),
+    metric("of a module", "acme.todo", { payload: { scope: "module" } }),
+    metric("of checky", "repo.loc", { payload: { details: {} } }),
+    metric("old", "acme.todo", { note: { current: false } }),
+    metric("other frame", "acme.todo", { note: { frame: "snap:b" } }),
+    metric("no value", "acme.todo", { payload: { value: null } }),
   ];
-  assert.deepEqual(pluginMetrics(notes, "acme", new Map([["snap:a", ""], ["pair:a..b", "t0..head"]])), [
-    { id: "b", label: "Open work", module: "b", value: 5, unit: "lines", pair: "" },
-    { id: "g", label: "Open work", module: "g", value: 3, unit: "lines", pair: "t0..head" },
-    { id: "a", label: "Open work", module: "a", value: 1, unit: "lines", pair: "" },
+  assert.deepEqual(repoMetrics(notes, new Map([["snap:a", ""], ["pair:a..b", "t0..head"]])), [
+    { id: "a", label: "Open work", value: 5, unit: "lines", pair: "" },
+    { id: "b", label: "Open work", value: 5, unit: "lines", pair: "t0..head" },
   ]);
+  assert.equal(metricLabel(notes[3]), null);
+});
+
+test("a plugin is one row, however much it reports", () => {
+  const state = (plugin, dots, runs = [{}]) => ({ thinker: { plugin }, dots: dots.map((status) => ({ status })), runs });
+  const rows = pluginRows(
+    [state("", ["failed"]), state("todo", [], []), state("acme", ["done", "failed"]), state("acme", ["partial"])],
+    [{ detector: "acme.long" }, { detector: "acme.big" }, { detector: "acme.big" }, { detector: "acmes.x" }, { detector: "hotspot" }],
+    [metric("a", "acme.todo"), metric("b", "acme.todo"), metric("c", "acme.more"), metric("d", "repo.loc")],
+    new Set(["failed", "partial"]),
+  );
+  assert.deepEqual(rows, [
+    { name: "acme", open: 2, ran: true, detectors: [{ id: "acme.big", count: 2 }, { id: "acme.long", count: 1 }], metrics: 2 },
+    { name: "todo", open: 0, ran: false, detectors: [], metrics: 0 },
+  ]);
+});
+
+test("a small number is not shown as zero", () => {
   assert.equal(formatMetric(1234.56789), "1,234.568");
   assert.equal(formatMetric(0.0004), "0.0004");
   assert.equal(formatMetric(0), "0");

@@ -1,6 +1,6 @@
 "use client";
 
-import { ActivityIcon, BookOpenTextIcon, CalendarRangeIcon, ChartColumnIcon, GitCompareArrowsIcon, MapIcon, MessageCircleQuestionIcon, PuzzleIcon, ScrollTextIcon, TriangleAlertIcon, UsersIcon, type LucideIcon } from "lucide-react";
+import { ActivityIcon, BookOpenTextIcon, CalendarRangeIcon, ChartColumnIcon, GitCompareArrowsIcon, MapIcon, MessageCircleQuestionIcon, ScrollTextIcon, TriangleAlertIcon, UsersIcon, type LucideIcon } from "lucide-react";
 import { usePathname, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useRef } from "react";
 
@@ -29,7 +29,6 @@ const ICONS: Record<NavIconId, LucideIcon> = {
   ask: MessageCircleQuestionIcon,
   bonus: CalendarRangeIcon,
   team: UsersIcon,
-  plugins: PuzzleIcon,
   runs: ActivityIcon,
 };
 

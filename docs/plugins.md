@@ -134,7 +134,8 @@ writes, so if you read `metric.value`, report your metrics from a second thinker
 
 Plugins cannot read comments, questions, answers or personas, because findings are exported and these are not.
 
-`Detectors` and `Metrics` declare what a thinker reports. Checky refuses anything else.
+`Detectors` and `Metrics` declare what a thinker reports. Checky refuses anything else. A plugin can have up to 10 detectors
+and 10 metrics.
 
 - A detector needs a name in singular and plural. The dashboard shows them. `Severity` suggests a weight between 0 and 1 for
   the ranking. The `severity` list in `config/ranking.yaml` overrides it, and without either it is 0.3.
@@ -163,9 +164,14 @@ If a run crashes or takes longer than `Timeout`, only that run fails.
 
 ## In the dashboard
 
-Findings of a plugin appear on the findings page and in the briefing like all others. The page "Plugins" lists what every
-plugin found at the newest snapshot, its metrics included. The tab is only there if a plugin runs, and the dashboard needs a
-new export to show it.
+Results appear where they belong, next to those of Checky:
+
+| Result | Where |
+|---|---|
+| Findings | the findings page and the briefing |
+| Metrics of a module | the page of that module |
+| Metrics of the repository or of a pair | "More metrics" at the end of the page "Insights" |
+| The state of each plugin | the panel "Plugins" on the page "Runs and cost" |
 
 ## Tests
 

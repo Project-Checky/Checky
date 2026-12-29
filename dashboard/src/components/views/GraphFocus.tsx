@@ -13,6 +13,7 @@ import { getFindings } from "@/lib/findings";
 import { formatInt } from "@/lib/format";
 import { fileUrl, getModuleFileEdges, getModuleGraph, type FileEdge, type GraphEdge } from "@/lib/graph";
 import { mapHref, moduleHref } from "@/lib/links";
+import { DECLARED_DETAILS, metricLabel } from "@/lib/plugins";
 import type { Note } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
@@ -130,9 +131,10 @@ export async function GraphFocus({ repo, module, snapshot, frame }: GraphFocusPr
     query(repo, { kind: "metric.value", where: { subject: `module:${module}` }, frame: graph.note.frame }),
   ]);
   const own = [...findings.ranked, ...findings.unranked, ...findings.notAnalysed].filter((finding) => finding.modules.includes(module));
+  const nameOf = (note: Note) => metricLabel(note) ?? String(note.payload.metric ?? note.id);
   const metrics = metricNotes
     .filter((note) => note.status !== "rejected" && note.status !== "superseded")
-    .sort((a, b) => String(a.payload.metric).localeCompare(String(b.payload.metric)));
+    .sort((a, b) => nameOf(a).localeCompare(nameOf(b)));
 
   const fileColumns = (direction: "in" | "out"): Column<FileEdge>[] => [
     {
@@ -198,7 +200,7 @@ export async function GraphFocus({ repo, module, snapshot, frame }: GraphFocusPr
       // The name opens the note. A column with the note id did not fit next to the findings.
       cell: (row) => (
         <NoteLink repo={repo} id={row.id} title="Open the metric note with its trace">
-          {String(row.payload.metric ?? row.id)}
+          {nameOf(row)}
         </NoteLink>
       ),
     },
@@ -218,7 +220,7 @@ export async function GraphFocus({ repo, module, snapshot, frame }: GraphFocusPr
       header: "Details",
       cell: (row) => {
         const details = row.payload.details;
-        const entries = typeof details === "object" && details !== null ? Object.entries(details as Record<string, unknown>) : [];
+        const entries = typeof details === "object" && details !== null ? Object.entries(details as Record<string, unknown>).filter(([key]) => !DECLARED_DETAILS.has(key)) : [];
         return entries.length === 0 ? (
           <span className="text-faint">none</span>
         ) : (

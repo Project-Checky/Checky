@@ -5,7 +5,6 @@ import { PageStack } from "@/components/PageGrid";
 import { PageHeader } from "@/components/PageHeader";
 import { shellContainer, shellMain } from "@/components/shell";
 import { getManifest, listRepos, resultsDir } from "@/lib/board";
-import { navKinds } from "@/lib/plugins";
 import { parsePersona } from "@/lib/persona";
 import { cn } from "@/lib/utils";
 
@@ -72,7 +71,7 @@ export default async function HomePage(props: PageProps<"/">) {
         <HeroSearch repos={heroRepos} action="What do I fix first?" />
       </div>
 
-      {start ? <ViewTiles repo={start.name} displayName={start.displayName} kinds={navKinds(manifests[startIndex])} persona={persona} facts={facts} /> : null}
+      {start ? <ViewTiles repo={start.name} displayName={start.displayName} kinds={manifests[startIndex]?.kinds ?? {}} persona={persona} facts={facts} /> : null}
       <HowItWorks />
     </main>
   );
