@@ -1,0 +1,249 @@
+// The protocol between Checky and a plugin. A plugin is a program that Checky starts through hashicorp/go-plugin.
+//
+// It is experimental until the first release of the SDK. After that, version 1 only gets new fields and calls. Anything
+// else is a new package and a new ProtocolVersion.
+syntax = "proto3";
+
+package checky.plugin.v1;
+
+option go_package = "github.com/Project-Checky/Checky/sdk/pluginv1";
+
+// Plugin is what a plugin serves.
+service Plugin {
+  // Describe is the first call to every process. It hands over the configuration and returns the thinkers.
+  rpc Describe(DescribeRequest) returns (DescribeResponse);
+  // Fingerprint returns what changes the result of a thinker besides its input notes. Only for a thinker that says
+  // has_fingerprint. It may read from the host, but not write.
+  rpc Fingerprint(RunRequest) returns (FingerprintResponse);
+  // Run runs a thinker once. Checky ends the process of a plugin that goes on after the call was cancelled.
+  rpc Run(RunRequest) returns (RunResponse);
+}
+
+// Host is what Checky serves to a plugin while a Fingerprint or Run is under way, on the broker id of the request.
+service Host {
+  rpc Notes(NotesRequest) returns (stream Note);
+  // Attachment streams the JSON of the attachment in pieces.
+  rpc Attachment(AttachmentRequest) returns (stream AttachmentChunk);
+  // Tree lists the files of the commit of the frame.
+  rpc Tree(TreeRequest) returns (stream File);
+  // Files streams the files in the order of the paths.
+  rpc Files(FilesRequest) returns (stream FileContent);
+  // ReportFindings takes everything the run found, once per run: Checky keeps the strongest of each detector.
+  rpc ReportFindings(ReportFindingsRequest) returns (ReportResponse);
+  rpc ReportMetrics(ReportMetricsRequest) returns (ReportResponse);
+  rpc Log(LogRequest) returns (LogResponse);
+  rpc Progress(ProgressRequest) returns (ProgressResponse);
+}
+
+message DescribeRequest {
+  bytes config_json = 1; // "config" of the entry in plugins.yaml, empty without one
+}
+
+message DescribeResponse {
+  string name = 1; // must be the name of the entry in plugins.yaml
+  repeated Manifest thinkers = 2;
+  // requires lists the Checky features the plugin needs. A version that does not have one of them refuses the plugin.
+  repeated string requires = 3;
+}
+
+message Manifest {
+  string id = 1; // starts with the name of the plugin and a dot
+  string version = 2;
+  FrameType frame = 3;
+  bool all_frames = 4; // also the light snapshots and pairs, not only the key ones
+  repeated Input consumes = 5;
+  repeated Detector detectors = 6;    // of its findings. Only with FRAME_TYPE_SNAPSHOT
+  repeated MetricInfo metrics = 7;
+  int64 timeout_seconds = 8; // 0: the default of the installation
+  bool has_fingerprint = 9;
+}
+
+// Detector is a type of finding. Findings of undeclared detectors are refused.
+message Detector {
+  string id = 1;       // starts with the name of the plugin and a dot
+  string singular = 2; // "large file"
+  string plural = 3;   // "large files"
+  optional double severity = 4; // suggested weight in the ranking, 0 to 1. The installation can override it
+}
+
+// MetricInfo describes a metric. Undeclared metrics are refused.
+message MetricInfo {
+  string name = 1;  // starts with the name of the plugin and a dot
+  string label = 2; // "Test coverage"
+  string unit = 3;  // may be empty
+  MetricType type = 4;
+  Rising rising = 5;
+  bool not_compared = 6; // leave it out of the drift between two snapshots
+}
+
+enum MetricType {
+  METRIC_TYPE_UNSPECIFIED = 0;
+  METRIC_TYPE_COUNT = 1; // adds up over the modules, for example lines
+  METRIC_TYPE_RATIO = 2; // does not add up, for example a share or an average
+}
+
+// Rising says what a higher value means.
+enum Rising {
+  RISING_UNSPECIFIED = 0; // neither better nor worse
+  RISING_WORSE = 1;
+  RISING_BETTER = 2;
+}
+
+enum FrameType {
+  FRAME_TYPE_UNSPECIFIED = 0;
+  FRAME_TYPE_REPO = 1;
+  FRAME_TYPE_SNAPSHOT = 2;
+  FRAME_TYPE_PAIR = 3;
+}
+
+message Input {
+  string kind = 1;
+  bool optional = 2;
+  InputScope scope = 3;
+}
+
+enum InputScope {
+  INPUT_SCOPE_UNSPECIFIED = 0; // all notes the frame can see
+  INPUT_SCOPE_OWN_COMMITS = 1; // only the notes that name a commit of the frame
+  INPUT_SCOPE_HISTORY = 2;     // git.commit in a snapshot frame: only the commits up to the snapshot
+}
+
+message Frame {
+  string key = 1;
+  FrameType type = 2;
+  string label = 3;
+  string commit = 4;
+  string date = 5;
+  string commit_from = 6; // the fields with from and to only for a pair
+  string date_from = 7;
+  string label_from = 8;
+  string label_to = 9;
+}
+
+message RunRequest {
+  uint64 run = 1; // goes into every call to the host
+  string thinker = 2;
+  string repo = 3;
+  Frame frame = 4;
+  uint32 host_broker = 5;
+}
+
+message RunResponse {}
+
+message FingerprintResponse {
+  bytes json = 1;
+}
+
+message NotesRequest {
+  uint64 run = 1;
+  string kind = 2;
+}
+
+message Subject {
+  string type = 1;
+  string ref = 2;
+}
+
+message Note {
+  string id = 1;
+  string kind = 2;
+  string summary = 3;
+  repeated Subject subjects = 4;
+  string frame = 5;
+  bytes payload_json = 6;
+  bool has_attachment = 7;
+}
+
+message AttachmentRequest {
+  uint64 run = 1;
+  string note = 2;
+}
+
+message AttachmentChunk {
+  bytes data = 1;
+}
+
+message TreeRequest {
+  uint64 run = 1;
+}
+
+message File {
+  string path = 1;
+  int64 size = 2;
+  string module = 3;   // "" for a file outside of every module
+  string role = 4;     // production, test, ...
+  string language = 5; // "" when Checky has no parser for it
+}
+
+message FilesRequest {
+  uint64 run = 1;
+  repeated string paths = 2;
+}
+
+message FileContent {
+  string path = 1;
+  bytes data = 2;
+  string unreadable = 3; // why there is no data, for example for a file that is too large
+}
+
+message Location {
+  string path = 1;
+  int64 start = 2;
+  int64 end = 3;
+  string shows = 4; // what this place shows, may be empty
+}
+
+message Finding {
+  string detector = 1; // id of a Detector in the manifest
+  string key = 2;      // tells the findings of a detector apart, the same one in every snapshot
+  string category = 3; // architecture, change_risk, testing or security
+  string title = 4;
+  string summary = 5;
+  double strength = 6; // the higher the stronger
+  repeated string files = 7;
+  repeated Location locations = 8;
+  bytes measures_json = 9; // an object, or empty
+  repeated string from = 10; // ids of input notes that are its evidence, beside the inputs of the run
+}
+
+message ReportFindingsRequest {
+  uint64 run = 1;
+  repeated Finding findings = 2;
+}
+
+message Metric {
+  string name = 1;   // of a MetricInfo in the manifest
+  string module = 2; // "" for a metric of the whole repository
+  optional double value = 3; // required, but a missing value must not look like 0
+  string summary = 4;
+  repeated string from = 5; // ids of input notes, empty: the inputs of the run
+}
+
+message ReportMetricsRequest {
+  uint64 run = 1;
+  repeated Metric metrics = 2;
+}
+
+message Refusal {
+  string item = 1; // key of the finding, or name of the metric
+  string reason = 2;
+}
+
+message ReportResponse {
+  repeated Refusal refused = 1;
+}
+
+message LogRequest {
+  uint64 run = 1;
+  string text = 2;
+}
+
+message LogResponse {}
+
+message ProgressRequest {
+  uint64 run = 1;
+  int64 done = 2;
+  int64 total = 3;
+}
+
+message ProgressResponse {}

@@ -1,7 +1,7 @@
 # 0355. The core is one Go program with the thinkers compiled in
 
 ## Status
-Accepted. Supersedes 0018. Supersedes in part 0007 and 0031. Refines 0316.
+Accepted. Supersedes 0018. Supersedes in part 0007 and 0031. Refines 0316. Superseded in part by 0359.
 
 ## Date
 2026-12-23

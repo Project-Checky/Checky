@@ -20,10 +20,11 @@ FROM --platform=$BUILDPLATFORM golang:1.27.5-bookworm AS cli
 ARG TARGETOS TARGETARCH
 WORKDIR /src
 COPY go.mod go.sum ./
+COPY sdk/ sdk/
 RUN go mod download
 COPY cmd/ cmd/
 COPY internal/ internal/
-RUN CGO_ENABLED=0 GOOS=$TARGETOS GOARCH=$TARGETARCH go build -trimpath -o /checky ./cmd/checky
+RUN CGO_ENABLED=0 GOOS=$TARGETOS GOARCH=$TARGETARCH go build -trimpath -tags grpcnotrace -o /checky ./cmd/checky
 
 FROM node:22.22.0-bookworm-slim
 # Git for `checky watch`, which fetches the clones on the volume (docs/adr/0243). The Ask page needs none.

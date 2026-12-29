@@ -100,9 +100,9 @@ bin/checky run kafka --llm off
 |---|---|---|
 | [Set up](#set-up) | [How it works](#how-it-works) | [Add a repository](#add-a-repository) |
 | [Get the data](#get-the-data) | [Decisions nobody wrote down](#decisions-nobody-wrote-down) | [Add a source](#add-a-source) |
-| [Run an analysis](#run-an-analysis) | [Tests that are switched off](#tests-that-are-switched-off) | [Add a thinker](#add-a-thinker) |
-| [Keep it up to date](#keep-it-up-to-date) | [Results](#results) | [Layout](#layout) |
-| [Ask a question](#ask-a-question) | [Bonus comparison](#bonus-comparison) | |
+| [Run an analysis](#run-an-analysis) | [Tests that are switched off](#tests-that-are-switched-off) | [Write a plugin](#write-a-plugin) |
+| [Keep it up to date](#keep-it-up-to-date) | [Results](#results) | [Add a thinker](#add-a-thinker) |
+| [Ask a question](#ask-a-question) | [Bonus comparison](#bonus-comparison) | [Layout](#layout) |
 | [Dashboard](#dashboard) | [Public deployment](#public-deployment) | |
 
 ## Set up
@@ -114,7 +114,7 @@ Checky is one program in one file. It needs no C compiler (`CGO_ENABLED=0`) and 
 build below.
 
 ```sh
-go build -trimpath -o bin/checky ./cmd/checky
+go build -trimpath -tags grpcnotrace -o bin/checky ./cmd/checky
 bin/checky catalog       # the 52 thinkers in run order, and a check that the note kinds form no cycle
 go test ./...            # runs every thinker on two small example repositories, no network, no model
 ```
@@ -177,6 +177,7 @@ a file `.env` in the repository root. It is not checked in and never printed.
 | `CHECKY_LOG_FILE` | the log of every command: each round, each run with its full error, each refusal of the write gate, each fetch; rotated at 10 MB, five files kept | `<data dir>/logs/checky.log` |
 | `CHECKY_LOG_LEVEL` | the level of that log | `INFO` |
 | `CHECKY_ROOT`, `CHECKY_CONFIG` | the checkout, and the folder of the configuration | the checkout around the working folder, `<root>/config` |
+| `CHECKY_PLUGINS` | the list of plugins ([docs/plugins.md](docs/plugins.md)) | `<config>/plugins.yaml` |
 | `CHECKY_THINKER_TIMEOUT_SECONDS` | seconds one run of a thinker may take; a run past it ends as failed and the round goes on. A thinker can state its own (`Timeout`) | `1800` |
 | `CHECKY_LLM_MODE` | `off`, `fake` or `live` | `live` with a key, else `off` |
 
@@ -340,10 +341,16 @@ whatever knows the events writes JSON lines into a file of its own in the cache 
 (`$CHECKY_DATA/github-cache/<repo>/`, whole file, then rename), and one feeder reads that file. `checky watch`
 runs the feeder in the next round after the file changed. `docs/thinkers.md` has the steps.
 
+## Write a plugin
+
+Plugins add your own findings and metrics without rebuilding Checky. A plugin is a Go program that uses the module in
+`sdk/`, plus an entry in `config/plugins.yaml`. See [docs/plugins.md](docs/plugins.md) for the guide and `sdk/examples/todo`
+for a complete example. Plugins are not sandboxed, so only use ones you trust.
+
 ## Add a thinker
 
-One type in a package of `internal/thinkers/`, one line in the list `Thinkers()` of that package, and one test. It is
-compiled in. `docs/thinkers.md` is the contract, with a complete example: manifest, frames, run context, the rules of the
+A built-in thinker is one type in a package of `internal/thinkers/`, one line in the list `Thinkers()` of that package,
+and one test. It is compiled in. `docs/thinkers.md` is the contract, with a complete example: manifest, frames, run context, the rules of the
 write gate, models.
 
 ## Layout
@@ -354,13 +361,14 @@ write gate, models.
 | `internal/board`, `gate`, `runner`, `round` | The board (notes, relations, runs), the write gate, the run loop, and a round with its sources |
 | `internal/kind`, `note` | One payload struct per note kind, and what every note has |
 | `internal/thinker`, `thinkers`, `catalog` | The contract, the thinkers by topic, and the one list of all of them |
+| `sdk`, `internal/plugin` | The Go module for plugins, and the code that runs them |
 | `internal/syntax` | The parsers for Java, TypeScript, Go and PHP |
 | `internal/llm` | The one door to the models: off, fake, live, budget and usage log |
 | `internal/ask`, `review`, `demo`, `quicktext`, `github`, `backup` | What stands behind `ask`, `review`, the demo, `chat` and `explain`, `fetch`, `rebuild` and `restore` |
 | `internal/export`, `view`, `retrieve` | The export, view specs and queries, finding notes for a question |
 | `config` | `repos/` (one file per repository), `ranking.yaml`, `personas.yaml`, `models.yaml` |
 | `dashboard`, `results` | The Next.js dashboard, and the export per repository that it reads |
-| `docs` | `thinkers.md`, `views.md`, `models.md`, `decisions.md`, `watch.md`, `results.md`, `bonus.md`, `repositories.md`, and one record per decision in `adr/` |
+| `docs` | `thinkers.md`, `plugins.md`, `views.md`, `models.md`, `decisions.md`, `watch.md`, `results.md`, `bonus.md`, `repositories.md`, and one record per decision in `adr/` |
 | `testdata` | Two example repositories, and what a run on them must give. The tests stand beside the code |
 
 ## License

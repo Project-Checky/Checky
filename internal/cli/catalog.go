@@ -8,7 +8,6 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/Project-Checky/Checky/internal/catalog"
 	"github.com/Project-Checky/Checky/internal/export"
 	"github.com/Project-Checky/Checky/internal/kind"
 	"github.com/Project-Checky/Checky/internal/note"
@@ -31,7 +30,7 @@ func (a *app) catalogCommand() *cobra.Command {
 	var asJSON, pipeline bool
 	cmd := newCommand("catalog", "Print the thinkers in run order and check that the note kinds form no cycle.", nil,
 		func(context.Context, []string) error {
-			all, err := catalog.All()
+			all, err := a.thinkers()
 			if err != nil {
 				return err
 			}

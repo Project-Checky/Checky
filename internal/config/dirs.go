@@ -24,23 +24,35 @@ type Dirs struct {
 	Boards  string // CHECKY_BOARDS
 	Results string // CHECKY_RESULTS_DIR: the exports
 	LogFile string // CHECKY_LOG_FILE
+
+	// Plugins is the list of the plugins, CHECKY_PLUGINS or plugins.yaml in Config. It names programs that Checky starts.
+	Plugins      string
+	PluginsNamed bool // CHECKY_PLUGINS is set
+	// PluginsForeign says that only the working folder names that list. It could be that of an analysed repository, so its
+	// programs must not run. See LoadEnvFile, which leaves a .env file alone for the same reason.
+	PluginsForeign bool
 }
 
 // DirsFromEnv reads the folders from the environment. Call LoadEnvFile first, the .env file may name them.
 func DirsFromEnv() (Dirs, error) {
-	root, _, err := projectRoot()
+	root, trusted, err := projectRoot()
 	if err != nil {
 		return Dirs{}, err
 	}
+	config := pathFromEnv("CHECKY_CONFIG", filepath.Join(root, "config"))
 	data := pathFromEnv("CHECKY_DATA", filepath.Join(root, ".checky"))
 	return Dirs{
 		Root:    root,
 		Data:    data,
-		Config:  pathFromEnv("CHECKY_CONFIG", filepath.Join(root, "config")),
+		Config:  config,
 		Repos:   pathFromEnv("CHECKY_REPOS", filepath.Join(data, "repos")),
 		Boards:  pathFromEnv("CHECKY_BOARDS", filepath.Join(data, "boards")),
 		Results: pathFromEnv("CHECKY_RESULTS_DIR", filepath.Join(root, "results")),
 		LogFile: pathFromEnv("CHECKY_LOG_FILE", filepath.Join(data, "logs", "checky.log")),
+
+		Plugins:        pathFromEnv("CHECKY_PLUGINS", filepath.Join(config, "plugins.yaml")),
+		PluginsNamed:   os.Getenv("CHECKY_PLUGINS") != "",
+		PluginsForeign: !trusted && os.Getenv("CHECKY_CONFIG") == "" && os.Getenv("CHECKY_PLUGINS") == "",
 	}, nil
 }
 

@@ -4,13 +4,16 @@ A thinker gets notes and gives back notes and relations. It never writes to the 
 itself, knows no other thinker and keeps no state outside the board. Feeders are thinkers
 without input notes: they read an outside source.
 
+This page is about built-in thinkers. To write one outside this repository, see `docs/plugins.md`.
+
 ## Files
 
 - A thinker is a type in a file of its own in the package of its topic, `internal/thinkers/<topic>/`. The topics are
   `feeds`, `docscan`, `code`, `history`, `findings`, `drift`, `facts`, `team`, `news`, `decisions`, `judgment` and
   `answer`. Its test stands beside it.
 - Thinkers are compiled in. The file `<topic>.go` lists the thinkers of its package in `Thinkers()`, and
-  `internal/catalog/catalog.go` lists the topics. Nothing registers itself, and nothing is loaded at run time.
+  `internal/catalog/catalog.go` lists the topics. Nothing registers itself. Only plugins are
+  loaded at run time, by `internal/plugin`.
 - `Sources()` in the same file names the code these thinkers are made of: the package itself, and every package under
   `internal/thinkers/shared/` and `internal/syntax` it uses, also through another one. A test in `internal/catalog`
   compares the list with the imports.

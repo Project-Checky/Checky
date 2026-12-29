@@ -8,7 +8,7 @@ import (
 
 func TestDirsFollowTheEnvironment(t *testing.T) {
 	root := t.TempDir()
-	for _, name := range []string{"CHECKY_CONFIG", "CHECKY_REPOS", "CHECKY_RESULTS_DIR", "CHECKY_LOG_FILE"} {
+	for _, name := range []string{"CHECKY_CONFIG", "CHECKY_REPOS", "CHECKY_RESULTS_DIR", "CHECKY_LOG_FILE", "CHECKY_PLUGINS"} {
 		t.Setenv(name, "")
 	}
 	t.Setenv("CHECKY_ROOT", root)
@@ -22,6 +22,7 @@ func TestDirsFollowTheEnvironment(t *testing.T) {
 	want := Dirs{
 		Root: root, Data: "/home/ann/data", Config: filepath.Join(root, "config"), Repos: "/home/ann/data/repos",
 		Boards: "/boards", Results: filepath.Join(root, "results"), LogFile: "/home/ann/data/logs/checky.log",
+		Plugins: filepath.Join(root, "config", "plugins.yaml"),
 	}
 	if got != want {
 		t.Errorf("got  %+v\nwant %+v", got, want)
@@ -50,6 +51,28 @@ func TestRootIsTheCheckoutAroundTheWorkingFolder(t *testing.T) {
 	t.Setenv("CHECKY_ROOT", root)
 	if got, trusted, err := projectRoot(); err != nil || got != root || !trusted {
 		t.Errorf("got %s, %t, %v, want %s", got, trusted, err, root)
+	}
+}
+
+func TestThePluginsOfAForeignCheckoutAreMarked(t *testing.T) {
+	root := t.TempDir()
+	if err := os.MkdirAll(filepath.Join(root, "config", "repos"), 0o750); err != nil {
+		t.Fatal(err)
+	}
+	t.Chdir(root)
+	for _, c := range []struct {
+		name    string // of the variable that is set
+		foreign bool
+	}{{"", true}, {"CHECKY_ROOT", false}, {"CHECKY_CONFIG", false}, {"CHECKY_PLUGINS", false}} {
+		for _, name := range []string{"CHECKY_ROOT", "CHECKY_CONFIG", "CHECKY_PLUGINS"} {
+			t.Setenv(name, "")
+		}
+		if c.name != "" {
+			t.Setenv(c.name, root)
+		}
+		if got, err := DirsFromEnv(); err != nil || got.PluginsForeign != c.foreign || got.PluginsNamed != (c.name == "CHECKY_PLUGINS") {
+			t.Errorf("with %q: foreign %t, %v", c.name, got.PluginsForeign, err)
+		}
 	}
 }
 
