@@ -7,7 +7,7 @@
 set -euo pipefail
 
 readonly DIR=/opt/checky
-readonly REPO=ghcr.io/checkrepublic/checky
+readonly REPO=ghcr.io/project-checky/checky
 
 if [[ ! "${SSH_ORIGINAL_COMMAND:-}" =~ ^deploy\ ([0-9a-f]{40})\ ([A-Za-z0-9][A-Za-z0-9-]{0,38})$ ]]; then
   echo "usage: deploy <40-hex commit> <github user>" >&2

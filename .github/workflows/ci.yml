@@ -108,7 +108,7 @@ jobs:
           load: true
           tags: |
             checky-local
-            ghcr.io/checkrepublic/checky:${{ github.sha }}
+            ghcr.io/project-checky/checky:${{ github.sha }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
@@ -122,7 +122,7 @@ jobs:
         env:
           TOKEN: ${{ secrets.GITHUB_TOKEN }}
           ACTOR: ${{ github.actor }}
-          IMAGE: ghcr.io/checkrepublic/checky:${{ github.sha }}
+          IMAGE: ghcr.io/project-checky/checky:${{ github.sha }}
         run: |
           printf '%s' "$TOKEN" | docker login ghcr.io -u "$ACTOR" --password-stdin
           docker push "$IMAGE"
