@@ -6,6 +6,7 @@ import type { AnswerTarget } from "@/lib/answerTargets";
 import type { AnswerSource } from "@/lib/checkyExplainClient";
 import { boxText, pageContext } from "@/lib/checkyPage";
 import { boxSources } from "@/lib/checkySources";
+import { currentPath } from "@/lib/demo";
 import type { Persona } from "@/lib/persona";
 
 /** One line of the chat in the bubble. Only text: the view of an answer stays in memory (see `replies`). */
@@ -229,7 +230,7 @@ export function useCheckyChat(repo: string | null, persona: Persona, held: () =>
   const send = (question: string, about: ChatAbout | null) => {
     const element = about?.element.isConnected ? about.element : null;
     // The notes the box was built from go along, so the answer starts from them and not from a search by words.
-    const sources = element ? boxSources(element, window.location.pathname) : [];
+    const sources = element ? boxSources(element, currentPath()) : [];
     const box = about ? { title: about.title, context: element ? boxText(element) : about.context, page: about.page, sources } : undefined;
     const page = pageContext(element);
     const history = chatHistory(messages);

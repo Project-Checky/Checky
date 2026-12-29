@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 
+import { currentPath } from "@/lib/demo";
 import { cn } from "@/lib/utils";
 
 export interface RibbonGeometry {
@@ -81,7 +82,7 @@ export function RibbonHandles({ geometry, labels, dates, selected, everything }:
     const pair = from === 0 && to === last ? everything : `${labels[from]}..${labels[to]}`;
     const params = new URLSearchParams(window.location.search);
     params.set("pair", pair);
-    router.push(`${window.location.pathname}?${params.toString()}${window.location.hash}`, { scroll: false });
+    router.push(`${currentPath()}?${params.toString()}${window.location.hash}`, { scroll: false });
   };
 
   const nearest = (clientX: number) => {

@@ -4,6 +4,8 @@
 // "n_ab12#pr:14808" every measured fact about that pull request, "n_cd34#structure" one tile of a briefing.
 // The DOM is read inside `boxSources` only, and nothing is imported, so the tests run the rest in Node.
 
+import { withoutBase } from "./demo";
+
 /** The attribute a box names its sources with, separated by spaces. */
 export const SOURCES_ATTR = "data-checky-sources";
 /** The most sources one request may name. The server reads no more, whatever the page sends. */
@@ -72,7 +74,7 @@ export function boxSources(element: HTMLElement, pathname: string): string[] {
   const page = NOTE_PAGE.exec(pathname)?.[1];
   if (page) refs.push(page);
   for (const link of Array.from(element.querySelectorAll<HTMLAnchorElement>("a[href]")).slice(0, MAX_LINKS)) {
-    const href = link.getAttribute("href") ?? "";
+    const href = withoutBase(link.getAttribute("href") ?? "");
     const id = href.startsWith("/") ? NOTE_PAGE.exec(href)?.[1] : undefined;
     if (id) refs.push(id);
   }

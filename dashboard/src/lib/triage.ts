@@ -3,6 +3,7 @@ import "server-only";
 import { readFileSync, renameSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
+import { DEMO } from "./demo";
 import type { Finding } from "./findings";
 import { lineRange } from "./format";
 import { formatScore } from "./scoreBand";
@@ -159,7 +160,7 @@ async function loadOpenIssues(github: string): Promise<OpenIssues> {
  * the last value and is tried again after another TTL_MS.
  */
 export function getOpenIssues(github: string | undefined): Promise<OpenIssues> {
-  if (!github || !GITHUB_NAME.test(github)) return Promise.resolve({ byKey: new Map(), error: null });
+  if (DEMO || !github || !GITHUB_NAME.test(github)) return Promise.resolve({ byKey: new Map(), error: null });
   const hit = cache.get(github);
   if (!hit) {
     const value = loadOpenIssues(github);

@@ -2,10 +2,19 @@
 // stand-in command (scripts/fake-ask.mjs). Run: pnpm test:explain
 import assert from "node:assert/strict";
 import { execFile } from "node:child_process";
+import { registerHooks } from "node:module";
 import path from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
+
+// The app uses extensionless imports, which Node's TypeScript loader needs resolved.
+registerHooks({
+  resolve(specifier, context, next) {
+    if (context.parentURL?.includes("/src/lib/") && /^\.\/\w+$/.test(specifier)) return next(new URL(`${specifier}.ts`, context.parentURL).href, context);
+    return next(specifier, context);
+  },
+});
 
 const { THINKING_LINE, WAIT_MS, explainLine, explainWithin, knownLine, prefetch } = await import("../src/lib/checkyExplainClient.ts");
 const here = path.dirname(fileURLToPath(import.meta.url));

@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 
+import { BASE_PATH } from "@/lib/demo";
 import { SILENT_AFTER_MS, parseLiveMessage, type LiveCommand, type LiveStatus } from "@/lib/liveStatus";
 import { dotKey, type DotStatus } from "@/lib/pipeline";
 
@@ -68,7 +69,7 @@ export function LiveProvider({ repo, children }: { repo: string; children: React
   }, []);
 
   useEffect(() => {
-    const stream = new EventSource(`/api/${encodeURIComponent(repo)}/status`);
+    const stream = new EventSource(`${BASE_PATH}/api/${encodeURIComponent(repo)}/status`);
     stream.onopen = () => setState((before) => ({ ...before, connected: true }));
     // the browser connects again by itself after a break
     stream.onerror = () => setState((before) => ({ ...before, connected: false }));

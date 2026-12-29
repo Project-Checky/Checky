@@ -7,6 +7,7 @@ import { AppLink } from "@/components/AppLink";
 import { RING_PATH } from "@/components/Mark";
 import { RankNumeral } from "@/components/ScoreBadge";
 import { overlay } from "@/components/surface";
+import { DEMO, currentPath } from "@/lib/demo";
 import { cn } from "@/lib/utils";
 
 import { RANGE_PARAM, rangeLabel, rangeParam, type ScoreRange } from "./bands";
@@ -163,7 +164,7 @@ export function DotPlot({ geom, selection, label }: DotPlotProps) {
 
   const navigate = (params: URLSearchParams) => {
     const text = params.toString();
-    router.push(`${window.location.pathname}${text ? `?${text}` : ""}`, { scroll: false });
+    router.push(`${currentPath()}${text ? `?${text}` : ""}`, { scroll: false });
   };
 
   /** Applies a range through the URL: it replaces a band, starts again at page 1 and keeps everything else. */
@@ -194,7 +195,8 @@ export function DotPlot({ geom, selection, label }: DotPlotProps) {
 
   const onPointerDown = (event: PointerEvent<SVGSVGElement>) => {
     pointerType.current = event.pointerType;
-    if (event.button !== 0 || (event.target as Element).closest("[data-dot]")) return;
+    // The demo has a page for every band, but not for every range.
+    if (DEMO || event.button !== 0 || (event.target as Element).closest("[data-dot]")) return;
     const bin = binAt(event.clientX);
     drag.current = { pointer: event.pointerId, x: event.clientX, y: event.clientY, from: bin, to: bin, active: false };
   };
@@ -337,7 +339,7 @@ export function DotPlot({ geom, selection, label }: DotPlotProps) {
         role="group"
         aria-label={label}
         viewBox={`0 0 ${geom.width} ${geom.height}`}
-        className={cn("block h-auto w-full touch-pan-y overflow-visible select-none", draft ? "cursor-ew-resize" : "cursor-crosshair")}
+        className={cn("block h-auto w-full touch-pan-y overflow-visible select-none", draft ? "cursor-ew-resize" : !DEMO && "cursor-crosshair")}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
@@ -409,7 +411,7 @@ export function DotPlot({ geom, selection, label }: DotPlotProps) {
         ))}
       </svg>
 
-      {range ? (
+      {range && !DEMO ? (
         <>
           {(["lo", "hi"] as const).map((end) => {
             const at = end === "lo" ? x(range.lo) : x(range.hi + 1);

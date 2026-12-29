@@ -6,6 +6,7 @@ import { describeBox } from "@/lib/checkyBoxes";
 import { viewOf } from "@/lib/checkyGuide";
 import { answerWithin, explainWithin, knownAnswer, knownLine, type BoxAnswer, type DeepAsk, type ExplainBox } from "@/lib/checkyExplainClient";
 import { boxSources } from "@/lib/checkySources";
+import { currentPath } from "@/lib/demo";
 import { PERSONA_PARAM, parsePersona } from "@/lib/persona";
 
 export interface BoxAsk {
@@ -32,7 +33,7 @@ function boxOf(element: HTMLElement, page: string): ExplainBox {
  * null for a box without a title or a page outside a repository: he says the line of the box.
  */
 export function askLine(element: HTMLElement): BoxAsk | null {
-  const { repo, view } = viewOf(window.location.pathname);
+  const { repo, view } = viewOf(currentPath());
   if (repo === null) return null;
   const persona = parsePersona(new URLSearchParams(window.location.search).get(PERSONA_PARAM));
   const box = boxOf(element, view);
@@ -53,11 +54,11 @@ export interface DeepBoxAsk {
  * the page name (docs/adr/0324). null for a box without a title or a page outside a repository.
  */
 export function askDeep(element: HTMLElement, mode: DeepAsk["mode"], said?: string): DeepBoxAsk | null {
-  const { repo, view } = viewOf(window.location.pathname);
+  const { repo, view } = viewOf(currentPath());
   if (repo === null) return null;
   const persona = parsePersona(new URLSearchParams(window.location.search).get(PERSONA_PARAM));
   const box = boxOf(element, view);
   if (!box.title) return null;
-  const ask: DeepAsk = { mode, sources: boxSources(element, window.location.pathname), said: mode === "notice" ? said : undefined };
+  const ask: DeepAsk = { mode, sources: boxSources(element, currentPath()), said: mode === "notice" ? said : undefined };
   return { ready: knownAnswer(repo, box, persona, ask), answer: answerWithin(repo, box, persona, ask) };
 }

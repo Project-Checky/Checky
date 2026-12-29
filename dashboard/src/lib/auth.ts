@@ -2,6 +2,8 @@ import { createHmac, randomBytes, scrypt, timingSafeEqual, type ScryptOptions } 
 import { readFileSync, renameSync, statSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
+import { DEMO } from "./demo";
+
 // Login with a password per role, and a signed session token (JWT, HS256) in an HttpOnly cookie.
 // Without CHECKY_AUTH=on the dashboard runs open, as on a laptop: every viewer is an admin.
 // The proxy (src/proxy.ts) checks the token on every request; pages and actions check it again.
@@ -35,8 +37,8 @@ export function canReview(role: Role | undefined): boolean {
   return role === "admin";
 }
 
-/** The viewer when login is off: sees and may do everything, as before. */
-export const OPEN_VIEWER: Viewer = { role: "admin", sub: "local", jti: "local", exp: Number.MAX_SAFE_INTEGER };
+/** The viewer when login is off: sees and may do everything. In the demo it can only read. */
+export const OPEN_VIEWER: Viewer = { role: DEMO ? "read" : "admin", sub: "local", jti: "local", exp: Number.MAX_SAFE_INTEGER };
 
 function secret(): Buffer {
   const value = process.env.CHECKY_JWT_SECRET ?? "";

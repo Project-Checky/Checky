@@ -1,10 +1,19 @@
 // Tests of the drawings of Checky (scripts/build-checky.mjs, docs/adr/0357). Run: pnpm test:mascot
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
+import { registerHooks } from "node:module";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
 import { COLORS, DRAWINGS, SMALL_FACES, edgeOf, files } from "./build-checky.mjs";
+
+// The app uses extensionless imports, which Node's TypeScript loader needs resolved.
+registerHooks({
+  resolve(specifier, context, next) {
+    if (context.parentURL?.includes("/src/lib/") && /^\.\/\w+$/.test(specifier)) return next(new URL(`${specifier}.ts`, context.parentURL).href, context);
+    return next(specifier, context);
+  },
+});
 
 const { MASCOT_MOODS, MASCOT_VARIANTS, mascotSrc } = await import("../src/lib/mascot.ts");
 const ROOT = fileURLToPath(new URL("..", import.meta.url));

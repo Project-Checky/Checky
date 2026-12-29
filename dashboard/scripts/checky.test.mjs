@@ -1,6 +1,15 @@
 // Tests of the pure helpers of the companion (src/lib/checkyLines.ts, checkyGuide.ts, checkyBoxes.ts). Run: pnpm test:checky
 import assert from "node:assert/strict";
+import { registerHooks } from "node:module";
 import { test } from "node:test";
+
+// The app uses extensionless imports, which Node's TypeScript loader needs resolved.
+registerHooks({
+  resolve(specifier, context, next) {
+    if (context.parentURL?.includes("/src/lib/") && /^\.\/\w+$/.test(specifier)) return next(new URL(`${specifier}.ts`, context.parentURL).href, context);
+    return next(specifier, context);
+  },
+});
 
 const { LINES, greetingMoment, pickLine, pickOf } = await import("../src/lib/checkyLines.ts");
 const { PAGE_LINES, TOUR_ORDER, edgeScroll, matchView, nearestSnap, scrollToShow, tourLine, tourStops, viewOf } = await import("../src/lib/checkyGuide.ts");
@@ -459,16 +468,6 @@ test("boxLine stays one sentence with a chart, and keeps a chart's name that is 
 });
 
 // ---- what he notices on a page (src/lib/checkyNotice.ts, docs/adr/0302) ----------------------------
-// checkyNotice.ts imports "./checkyLines" without an extension, as the app does; Node needs it resolved.
-const { registerHooks } = await import("node:module");
-registerHooks({
-  resolve(specifier, context, next) {
-    if (context.parentURL?.endsWith("/src/lib/checkyNotice.ts") && specifier === "./checkyLines") {
-      return next(new URL("./checkyLines.ts", context.parentURL).href, context);
-    }
-    return next(specifier, context);
-  },
-});
 const { markWeight, noticeLine, pickNotable } = await import("../src/lib/checkyNotice.ts");
 
 /** Marks and rows as the sample briefing shows them. */

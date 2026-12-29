@@ -2,9 +2,18 @@
 import assert from "node:assert/strict";
 import { createHmac, randomBytes, scryptSync } from "node:crypto";
 import { mkdtempSync, readFileSync } from "node:fs";
+import { registerHooks } from "node:module";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { test } from "node:test";
+
+// The app uses extensionless imports, which Node's TypeScript loader needs resolved.
+registerHooks({
+  resolve(specifier, context, next) {
+    if (context.parentURL?.includes("/src/lib/") && /^\.\/\w+$/.test(specifier)) return next(new URL(`${specifier}.ts`, context.parentURL).href, context);
+    return next(specifier, context);
+  },
+});
 
 process.env.CHECKY_AUTH = "on";
 process.env.CHECKY_JWT_SECRET = "x".repeat(48);
