@@ -158,7 +158,7 @@ func orNull(text string) *string {
 	return &text
 }
 
-// shownRejections returns the first refused items. The summary of a kind that stays on the board stays there too.
+// shownRejections returns the first refused items, without the summary if the kind is BoardOnly.
 func shownRejections(all []note.Rejection) []note.Rejection {
 	shown := slices.Clone(all[:min(len(all), rejectionsShown)])
 	for i, r := range shown {

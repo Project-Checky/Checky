@@ -315,7 +315,7 @@ Every kind states its `Audience` in `internal/kind` (`docs/adr/0360`). Without o
 | `Private` | yes | no |
 | `BoardOnly` | no | no |
 
-Use `BoardOnly` for text people wrote and for who wrote it.
+Use `BoardOnly` for text written by people, and for the names of the authors.
 
 ## Subjects
 

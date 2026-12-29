@@ -47,8 +47,8 @@ type policy struct {
 	// changed files has up to 300 entries per commit, n_files stays.
 	fieldsLeftOut map[string][]string
 
-	// neverExported are the kinds with the audience BoardOnly. They are not exported even as an envelope, whatever relation
-	// leads to them: comment text and who wrote what stay on the board (docs/adr/0315). A note that points to one counts it.
+	// neverExported are the kinds with the audience BoardOnly, such as comments (docs/adr/0315). They are not exported even as
+	// an envelope. A note that points to one only counts it.
 	neverExported []string
 	// withoutSources are kinds none of whose sources is followed. team.harmony is a team figure made of review records
 	// with logins. flow.facts holds points without identity, and a link to a review record would give each one a name.

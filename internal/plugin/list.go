@@ -151,7 +151,7 @@ func (l *loader) add(all []thinker.Registered, e entry, reserved map[string]bool
 			if !known {
 				return nil, fmt.Errorf("%s reads the kind %q, which this version of Checky does not have", m.GetId(), in.GetKind())
 			}
-			if spec.Audience != kind.Public { // it could end up in a finding, and findings are exported
+			if spec.Audience != kind.Public { // it could end up in an exported finding
 				return nil, fmt.Errorf("%s reads the kind %s, which plugins may not see", m.GetId(), in.GetKind())
 			}
 		}

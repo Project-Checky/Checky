@@ -94,7 +94,7 @@ func TestRegistryMatchesTheDeclaration(t *testing.T) {
 	}
 }
 
-// A changed audience can publish what people wrote, so the kinds that are not public are written down here once more.
+// Listed again here, so nobody makes one of these kinds public by accident.
 func TestWhoMaySeeWhat(t *testing.T) {
 	t.Parallel()
 	hidden := map[string]kind.Audience{
