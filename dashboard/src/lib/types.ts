@@ -260,7 +260,7 @@ export interface Manifest {
   head_source: HeadSource | null;
   /** Features that do not run. Empty when everything is on. */
   switched_off: SwitchedOff[];
-  /** Plugins that are installed and do not work, with the reason. */
+  /** Plugins that do not work, with the reason. */
   broken_plugins: { name: string; reason: string }[];
   /** Every thinker of the catalogue in run order. null in older exports, which list only the thinkers that ran. */
   thinkers: CatalogThinker[] | null;

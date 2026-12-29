@@ -199,8 +199,8 @@ export async function getManifest(repo: string): Promise<Manifest | null> {
   if ((await currentViewer())?.role === "admin") return manifest;
   return {
     ...manifest,
-    // the reason can hold a path of the server or what the program printed
-    broken_plugins: manifest.broken_plugins.map((plugin) => ({ ...plugin, reason: "the reason is shown to admins" })),
+    // the reason can contain server paths or output of the program
+    broken_plugins: manifest.broken_plugins.map((plugin) => ({ ...plugin, reason: "Admins can see the reason." })),
     runs: manifest.runs.map((run) =>
       QUESTION_THINKERS.has(run.thinker)
         ? {

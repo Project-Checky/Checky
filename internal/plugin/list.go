@@ -50,17 +50,17 @@ type Options struct {
 	Warn     func(string) // gets each problem once
 }
 
-// Broken is a plugin of the list that does not work.
+// Broken is a plugin in the list that does not work.
 type Broken struct {
 	Name   string
 	Reason string
 }
 
-// failedEarlier is the reason a program did not start, from an attempt that is not repeated yet.
+// failedEarlier says why a program did not start. It is not tried again until retryAfter has passed.
 type failedEarlier struct{ reason string }
 
 func (e *failedEarlier) Error() string {
-	return fmt.Sprintf("%s (Checky tries again %s after that, or when the program or its entry changes)", e.reason, retryAfter)
+	return fmt.Sprintf("%s (tried again after %.0f minutes, or when the program or its entry changes)", e.reason, retryAfter.Minutes())
 }
 
 // Catalogue returns a function that adds the plugins to the built-in thinkers. A plugin that does not work is
@@ -89,7 +89,7 @@ func Catalogue(builtin func() ([]thinker.Registered, error), o Options) func(off
 			if err != nil {
 				one := Broken{Name: cmp.Or(e.Name, "without a name"), Reason: err.Error()}
 				if earlier, ok := errors.AsType[*failedEarlier](err); ok {
-					one.Reason = earlier.reason // the same as at the first attempt, so nothing looks changed
+					one.Reason = earlier.reason // without the note about the next attempt, so the export does not change
 				}
 				l.warnFor(one, err.Error())
 				broken = append(broken, one)
@@ -133,7 +133,7 @@ func (l *loader) warn(text string) {
 	l.warned[text] = true
 }
 
-// warnFor says once per reason that a plugin is left out. text can say more than the reason.
+// warnFor warns that a plugin is left out, once per reason. text is the reason, possibly with a note.
 func (l *loader) warnFor(one Broken, text string) {
 	l.mu.Lock()
 	key := one.Name + "\x00" + one.Reason

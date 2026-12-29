@@ -43,7 +43,7 @@ export interface PluginRow {
   detectors: { id: string; count: number }[];
   /** How many different metrics it reported. */
   metrics: number;
-  /** Why it does not work, "" when it does. */
+  /** Why it does not work, "" if it does. */
   problem: string;
 }
 

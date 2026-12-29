@@ -2,7 +2,7 @@ package export
 
 import "testing"
 
-// A plugin that never worked has no thinker, so the catalogue alone does not show that it is there.
+// A plugin that never worked has no thinkers, so the catalogue does not change.
 func TestABrokenPluginMakesTheExportOutdated(t *testing.T) {
 	t.Parallel()
 	code := func(broken ...BrokenPlugin) string {

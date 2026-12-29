@@ -585,7 +585,7 @@ func TestABrokenPluginIsReturnedWithTheSameReasonEveryTime(t *testing.T) {
 	o.Warn = func(string) { said++ }
 	load := Catalogue(catalog.All, o)
 	var reasons []string
-	for range 2 { // the second attempt only reads why the first one failed
+	for range 2 { // the second time it only reads the stored reason
 		_, broken, err := load(nil)
 		if err != nil || len(broken) != 1 || broken[0].Name != "acme" || broken[0].Reason == "" {
 			t.Fatalf("got %+v, %v", broken, err)

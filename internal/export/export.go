@@ -139,9 +139,9 @@ func (e *Exporter) write(ctx context.Context, repo *config.Repo, src *source, fr
 	return writeIndented(filepath.Join(folder, manifestFile), m)
 }
 
-// Code returns a fingerprint of what writes the export: this package, the catalogue of the thinkers and the plugins that do not work. A board that
-// did not change still needs a new export when this changed, for example after a deploy that adds a field to the
-// manifest (docs/adr/0294).
+// Code returns a fingerprint of what writes the export: this package, the catalogue of the thinkers and the plugins that do
+// not work. A board that did not change still needs a new export when this changed, for example after a deploy that adds a
+// field to the manifest (docs/adr/0294).
 func (e *Exporter) Code() (string, error) {
 	c, err := e.catalogue()
 	if err != nil {
@@ -156,7 +156,7 @@ func codeOf(c Catalogue, broken []BrokenPlugin) (string, error) {
 		return "", err
 	}
 	parts := []any{written, c}
-	if len(broken) > 0 { // a plugin that never worked has no thinker that would be missing
+	if len(broken) > 0 { // a plugin that never worked has no thinkers, so it is not in the catalogue
 		parts = append(parts, broken)
 	}
 	return canon.Hash(parts, 16)

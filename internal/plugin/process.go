@@ -271,7 +271,7 @@ func (p *process) killGroup() {
 	}
 }
 
-// startError is an error of go-plugin at the start of a program. Its text explains the handshake over many lines.
+// startError is an error from go-plugin while starting a program. The original text has many lines about the handshake.
 type startError struct{ err error }
 
 func (e *startError) Error() string { return "it did not start: " + textutil.FirstLine(e.err.Error()) }
@@ -284,7 +284,7 @@ func (p *process) explain(err error) error {
 		switch printed := p.output.String(); {
 		case strings.Contains(start.err.Error(), "timeout"):
 			return fmt.Errorf("it did not start within %s", startLimit)
-		case printed != "": // what the program says about itself is better than what the handshake misses
+		case printed != "": // more useful than the message of go-plugin
 			return errors.New("it did not start: " + printed[strings.LastIndexByte(printed, '\n')+1:])
 		}
 		return start
