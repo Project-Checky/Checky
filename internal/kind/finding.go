@@ -25,12 +25,12 @@ type FindingCandidate struct {
 	Reason         *string          `json:"reason,omitzero" kind:"extra"`        // scanner without a result: why
 	ScanRevision   Optional[string] `json:"scan_revision,omitzero" kind:"extra"` // scanner: null when the revision of the scan is unknown
 
-	// What a plugin declares about its detector. Checky knows its own detectors by name.
+	// Set for findings of plugins only. For its own detectors Checky has this in code.
 	DetectorNames *DetectorNames `json:"detector_names,omitzero" kind:"extra"`
-	Severity      *float64       `json:"severity,omitzero" kind:"extra"` // suggested. The severity in the ranking configuration wins
+	Severity      *float64       `json:"severity,omitzero" kind:"extra"` // a suggestion, config/ranking.yaml overrides it
 }
 
-// DetectorNames are what one finding of a detector and several are called: "large file", "large files".
+// DetectorNames are the names for one and for several findings of a detector: "large file", "large files".
 type DetectorNames struct {
 	Singular string `json:"singular"`
 	Plural   string `json:"plural"`

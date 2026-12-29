@@ -170,7 +170,7 @@ func TestAPluginCannotFloodThePages(t *testing.T) {
 	if err := check(metrics(0, 6), metrics(2, 10)); err != nil { // ten, some of them in both thinkers
 		t.Error(err)
 	}
-	if err := check(metrics(0, 6), metrics(6, 11)); err == nil || !strings.Contains(err.Error(), "at most 10") {
+	if err := check(metrics(0, 6), metrics(6, 11)); err == nil || !strings.Contains(err.Error(), "limit is 10") {
 		t.Errorf("got %v", err)
 	}
 }

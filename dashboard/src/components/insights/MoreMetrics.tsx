@@ -5,7 +5,7 @@ import { getManifest, getNotes } from "@/lib/board";
 import { headSnapshot } from "@/lib/format";
 import { formatMetric, repoMetrics, type PluginMetric } from "@/lib/plugins";
 
-/** The metrics of plugins for the whole repository. They have no chart of their own, so they stay folded at the end of the page. */
+/** Plugin metrics that do not belong to a module. Collapsed, because most readers will not need them. */
 export async function MoreMetrics({ repo }: { repo: string }) {
   const [manifest, notes] = await Promise.all([getManifest(repo), getNotes(repo, "metric.value")]);
   const head = headSnapshot(manifest);

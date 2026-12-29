@@ -107,7 +107,7 @@ export default async function BonusPage(props: PageProps<"/[repo]/bonus">) {
     getNoteIndex(repo),
     getFindingIndex(repo),
   ]);
-  // what a plugin calls its findings, by the id of the row
+  // names from plugins, by row id
   const declared = new Map<string, string>(findingIndex.all.flatMap((finding) => (finding.names ? [[`findings.${finding.detector}`, detectorName(finding.detector, finding.names)] as const] : [])));
   const series = indexSeries.filter((entry) => GROWTH_IDS.has(entry.metric));
   const overTime = drawsOverTime(series);

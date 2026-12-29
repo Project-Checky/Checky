@@ -20,8 +20,8 @@ var (
 // Features are the names a plugin can use in DescribeResponse.requires.
 var Features []string
 
-// maxDeclared is how many detectors, and how many metrics, one plugin can have. Every detector is an entry in the filter
-// of the findings page, and every metric a row on the page of each module.
+// maxDeclared is the limit for detectors and for metrics of one plugin. Each detector adds an entry to the filter on the
+// findings page, and each metric a row on the module pages.
 const maxDeclared = 10
 
 // Categories are the categories of a finding.
@@ -57,7 +57,7 @@ func (d *DescribeResponse) Check() error {
 		}
 	}
 	if len(detectors) > maxDeclared || len(metrics) > maxDeclared {
-		return fmt.Errorf("the plugin has %d detectors and %d metrics, at most %d of each are possible", len(detectors), len(metrics), maxDeclared)
+		return fmt.Errorf("the plugin has %d detectors and %d metrics, but the limit is %d each", len(detectors), len(metrics), maxDeclared)
 	}
 	return nil
 }

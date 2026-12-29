@@ -5,7 +5,7 @@ import { detectorNoun, type DetectorNames } from "@/lib/detectors";
 import { findingsHref } from "@/lib/links";
 import type { PluginRow } from "@/lib/plugins";
 
-/** Detectors named in a row. The rest is one link, so a plugin stays one line. */
+/** How many detectors a row names. The others share one link. */
 const NAMED = 2;
 
 interface PluginsPanelProps {
@@ -14,7 +14,7 @@ interface PluginsPanelProps {
   names: ReadonlyMap<string, DetectorNames | null>;
 }
 
-/** One line per plugin: whether it works and where its results are. The results themselves stand on the pages they belong to. */
+/** One line per plugin: whether it works, with links to its findings. */
 export function PluginsPanel({ repo, rows, names }: PluginsPanelProps) {
   if (rows.length === 0) return null;
   const columns: Column<PluginRow>[] = [
@@ -62,7 +62,7 @@ export function PluginsPanel({ repo, rows, names }: PluginsPanelProps) {
       id="plugins"
       title="Plugins"
       description="findings at the newest snapshot"
-      info="Metrics of a module are on its page, which the map opens. Metrics of the whole repository are under More metrics on the page Insights."
+      info="Module metrics are on the page of each module, which you can open from the map. All others are under More metrics on the page Insights."
       flush
     >
       <DataTable columns={columns} rows={rows} rowKey={(row) => row.name} />

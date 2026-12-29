@@ -18,7 +18,7 @@ const DETECTOR_NOUN: Record<string, [string, string]> = {
   untested_hotspot: ["untested hotspot", "untested hotspots"],
 };
 
-/** What a plugin calls the findings of its detector. Checky's own detectors are in the table above. */
+/** The names a plugin gives its findings. Built-in detectors are in the table above. */
 export interface DetectorNames {
   singular: string;
   plural: string;
@@ -26,7 +26,7 @@ export interface DetectorNames {
 
 export const capitalize = (text: string): string => text.charAt(0).toUpperCase() + text.slice(1);
 
-/** "12 hotspots": the plural from the count, and a readable fallback for a detector nobody named. */
+/** "12 hotspots": the plural from the count, and a readable fallback for a detector without a name. */
 export function detectorNoun(detector: string, count: number, names?: DetectorNames | null): string {
   const noun = DETECTOR_NOUN[detector];
   if (noun) return count === 1 ? noun[0] : noun[1];
@@ -45,7 +45,7 @@ export function categoryName(category: string): string {
   return capitalize(category.replace(/_/g, " "));
 }
 
-/** The names from a payload, or null when it states none. */
+/** The names from a payload, or null if there are none. */
 export function detectorNames(value: unknown): DetectorNames | null {
   if (typeof value !== "object" || value === null) return null;
   const { singular, plural } = value as Record<string, unknown>;

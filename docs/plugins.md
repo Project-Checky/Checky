@@ -137,8 +137,8 @@ Plugins cannot read comments, questions, answers or personas, because findings a
 `Detectors` and `Metrics` declare what a thinker reports. Checky refuses anything else. A plugin can have up to 10 detectors
 and 10 metrics.
 
-- A detector needs a name in singular and plural. The dashboard shows them. `Severity` suggests a weight between 0 and 1 for
-  the ranking. The `severity` list in `config/ranking.yaml` overrides it, and without either it is 0.3.
+- A detector needs a name in singular and plural. They are shown in the dashboard. `Severity` suggests a weight between 0
+  and 1 for the ranking. The `severity` list in `config/ranking.yaml` overrides it. The default is 0.3.
 - A metric needs a label and a type. Use `sdk.Count` for values that add up over the modules, such as lines, and `sdk.Ratio`
   for shares and averages. `Rising` says whether a higher value is better or worse. `NotCompared` leaves the metric out of
   the drift between snapshots.
@@ -164,14 +164,14 @@ If a run crashes or takes longer than `Timeout`, only that run fails.
 
 ## In the dashboard
 
-Results appear where they belong, next to those of Checky:
+Plugin results are shown together with the built-in ones:
 
 | Result | Where |
 |---|---|
 | Findings | the findings page and the briefing |
 | Metrics of a module | the page of that module |
 | Metrics of the repository or of a pair | "More metrics" at the end of the page "Insights" |
-| The state of each plugin | the panel "Plugins" on the page "Runs and cost" |
+| Whether each plugin works | the panel "Plugins" on the page "Runs and cost" |
 
 ## Tests
 

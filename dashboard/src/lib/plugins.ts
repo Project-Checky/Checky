@@ -1,14 +1,14 @@
 import type { ThinkerState } from "./pipeline";
 import type { Note } from "./types";
 
-/** What a plugin says about its metric. null for a metric of Checky, which has no label of its own. */
+/** The label from the plugin. null for built-in metrics. */
 export function metricLabel(note: Note): string | null {
   const details = note.payload.details;
   const label = typeof details === "object" && details !== null ? (details as Record<string, unknown>).label : null;
   return typeof label === "string" && label ? label : null;
 }
 
-/** The fields of the details that say how to read a metric of a plugin. They are no measured values. */
+/** Fields in the details of a plugin metric that describe it. They are not measured values. */
 export const DECLARED_DETAILS: ReadonlySet<string> = new Set(["label", "rising", "ratio", "not_compared"]);
 
 export interface PluginMetric {
@@ -21,7 +21,7 @@ export interface PluginMetric {
   pair: string;
 }
 
-/** The metrics of plugins that belong to no module, by label. frames holds the frames to read, with the label of a pair or "". */
+/** The plugin metrics that do not belong to a module, by label. frames maps the frames to read to the label of the pair, or "". */
 export function repoMetrics(notes: readonly Note[], frames: ReadonlyMap<string, string>): PluginMetric[] {
   const out: PluginMetric[] = [];
   for (const note of notes) {
@@ -35,17 +35,17 @@ export function repoMetrics(notes: readonly Note[], frames: ReadonlyMap<string, 
 
 export interface PluginRow {
   name: string;
-  /** Runs whose last attempt did not get through. */
+  /** Runs that failed or were not finished. */
   open: number;
-  /** false while none of its thinkers has a run. */
+  /** false if none of its thinkers ran yet. */
   ran: boolean;
-  /** Its detectors with findings, the one with the most first. */
+  /** Its detectors with findings, most findings first. */
   detectors: { id: string; count: number }[];
   /** How many different metrics it reported. */
   metrics: number;
 }
 
-/** One row per plugin that runs. findings are those of the newest snapshot. open tells the states of a run with work left. */
+/** One row per plugin that runs. findings are from the newest snapshot. open holds the states that count as unfinished. */
 export function pluginRows(
   states: readonly ThinkerState[],
   findings: readonly { detector: string }[],
@@ -68,7 +68,7 @@ export function pluginRows(
   });
 }
 
-/** At most three decimals, so a share stays readable. A smaller number keeps three digits, because 0 would be wrong. */
+/** At most three decimals, so a share stays readable. Very small numbers keep three digits, so they are not shown as 0. */
 export function formatMetric(value: number): string {
   return value.toLocaleString("en-US", Math.abs(value) < 0.001 ? { maximumSignificantDigits: 3 } : { maximumFractionDigits: 3 });
 }

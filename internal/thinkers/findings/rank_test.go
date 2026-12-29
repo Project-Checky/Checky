@@ -265,7 +265,7 @@ func TestAFindingThatWasNotAnalysedComesLastWithScoreZero(t *testing.T) {
 	}
 }
 
-// The configuration decides first, then the plugin, then the default.
+// The configuration overrides the plugin, and the plugin overrides the default.
 func TestAPluginSuggestsASeverity(t *testing.T) {
 	t.Parallel()
 	s := &scorer{ranking: config.Ranking{Severity: map[string]float64{"acme.set": 0.9}, DefaultSeverity: 0.3}}

@@ -40,7 +40,7 @@ export interface Finding {
   rejectedJudgment: Note | null;
   title: string;
   detector: string;
-  /** What a plugin calls findings like this one. null for a detector of Checky. */
+  /** The names from the plugin. null for built-in detectors. */
   names: DetectorNames | null;
   category: string;
   rank: number | null;
