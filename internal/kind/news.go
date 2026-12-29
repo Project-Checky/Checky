@@ -250,11 +250,11 @@ type AreaShare struct {
 func newsSpecs() []*Spec {
 	return []*Spec{
 		define[NewsFacts](Spec{
-			Kind: "news.facts", Levels: []int{3}, TimeModel: State, Stage: 5,
+			Kind: "news.facts", Audience: Public, Levels: []int{3}, TimeModel: State, Stage: 5,
 			Description: "The measured facts between a comparison snapshot and the newest one: key figures and candidates.",
 		}),
 		define[InsightsFacts](Spec{
-			Kind: "insights.facts", Levels: []int{3}, TimeModel: State, Stage: 5,
+			Kind: "insights.facts", Audience: Public, Levels: []int{3}, TimeModel: State, Stage: 5,
 			Description: "The measured data of the charts on the page Insights that a view cannot count from the export.",
 		}),
 	}

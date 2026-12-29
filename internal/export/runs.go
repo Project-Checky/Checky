@@ -4,6 +4,7 @@ import (
 	"slices"
 
 	"github.com/Project-Checky/Checky/internal/board"
+	"github.com/Project-Checky/Checky/internal/kind"
 	"github.com/Project-Checky/Checky/internal/note"
 	"github.com/Project-Checky/Checky/internal/textutil"
 )
@@ -82,7 +83,7 @@ func shownRuns(runs []board.Run, current board.IDs, rounds []round) []shownRun {
 		shown := shownRun{
 			Thinker: r.Thinker, Version: r.Version, Type: r.Type, Frame: r.Frame.Label, FrameKey: r.Frame.Key, Status: r.Status,
 			InputTokens: r.InputTokens, OutputTokens: r.OutputTokens, CostUSD: r.CostUSD, Model: orNull(r.Model),
-			Notes: len(r.OutputIDs), Rejected: len(r.Rejected), Rejections: r.Rejected[:min(len(r.Rejected), rejectionsShown)],
+			Notes: len(r.OutputIDs), Rejected: len(r.Rejected), Rejections: shownRejections(r.Rejected),
 			Current: current.Has(r.ID), StartedAt: r.StartedAt, FinishedAt: orNull(r.FinishedAt), Round: place(r),
 		}
 		if r.Error != "" {
@@ -155,4 +156,15 @@ func orNull(text string) *string {
 		return nil
 	}
 	return &text
+}
+
+// shownRejections returns the first refused items, without the summary if the kind is BoardOnly.
+func shownRejections(all []note.Rejection) []note.Rejection {
+	shown := slices.Clone(all[:min(len(all), rejectionsShown)])
+	for i, r := range shown {
+		if _, known := kind.Lookup(r.Kind); known && kind.AudienceOf(r.Kind) == kind.BoardOnly {
+			shown[i].Summary = ""
+		}
+	}
+	return shown
 }

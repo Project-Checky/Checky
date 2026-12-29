@@ -132,18 +132,18 @@ type TileRow struct {
 func briefingSpecs() []*Spec {
 	return []*Spec{
 		define[Answer](Spec{
-			Kind: "answer", Levels: []int{4}, TimeModel: State, Stage: 4,
+			Kind: "answer", Audience: Private, Levels: []int{4}, TimeModel: State, Stage: 4,
 			Description:     "A view built for one question.",
 			TextFields:      []string{"title"},
 			TextTrees:       []string{"blocks"},
 			ReferenceFields: []string{"question"},
 		}),
 		define[Briefing](Spec{
-			Kind: "briefing", Levels: []int{4}, TimeModel: State, Stage: 2,
+			Kind: "briefing", Audience: Public, Levels: []int{4}, TimeModel: State, Stage: 2,
 			Description: "The start view of one persona.",
 		}),
 		define[BriefingToday](Spec{
-			Kind: "briefing.today", Levels: []int{4}, TimeModel: State, Stage: 5,
+			Kind: "briefing.today", Audience: Public, Levels: []int{4}, TimeModel: State, Stage: 5,
 			Description:     "The briefing of one role for one comparison, written by a model from the measured facts.",
 			TextFields:      []string{"headline", "detail"},
 			TextTrees:       []string{"tiles"},

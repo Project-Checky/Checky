@@ -184,19 +184,19 @@ type MetricRows struct {
 func historySpecs() []*Spec {
 	return []*Spec{
 		define[HistoryChurn](Spec{
-			Kind: "history.churn", Levels: []int{1}, TimeModel: State, Stage: 2,
+			Kind: "history.churn", Audience: Public, Levels: []int{1}, TimeModel: State, Stage: 2,
 			Description: "How often each file changed.",
 		}),
 		define[HistoryCochange](Spec{
-			Kind: "history.cochange", Levels: []int{1}, TimeModel: State, Stage: 2,
+			Kind: "history.cochange", Audience: Public, Levels: []int{1}, TimeModel: State, Stage: 2,
 			Description: "Files that change together.",
 		}),
 		define[HistoryOwnership](Spec{
-			Kind: "history.ownership", Levels: []int{1}, TimeModel: State, Stage: 2,
+			Kind: "history.ownership", Audience: Public, Levels: []int{1}, TimeModel: State, Stage: 2,
 			Description: "Who changes which file.",
 		}),
 		define[MetricValue](Spec{
-			Kind: "metric.value", Levels: []int{2}, TimeModel: State, Stage: 2,
+			Kind: "metric.value", Audience: Public, Levels: []int{2}, TimeModel: State, Stage: 2,
 			Description: "One metric of a module, the repo or all files.",
 		}),
 	}

@@ -196,38 +196,38 @@ type ScanFinding struct {
 func findingSpecs() []*Spec {
 	return []*Spec{
 		define[FindingCandidate](Spec{
-			Kind: "finding.candidate", Levels: []int{2}, TimeModel: State, Stage: 2,
+			Kind: "finding.candidate", Audience: Public, Levels: []int{2}, TimeModel: State, Stage: 2,
 			Description: "A candidate finding of one detector.",
 		}),
 		define[FindingRanked](Spec{
-			Kind: "finding.ranked", Levels: []int{2}, TimeModel: State, Stage: 2,
+			Kind: "finding.ranked", Audience: Public, Levels: []int{2}, TimeModel: State, Stage: 2,
 			Description:     "A finding with score and rank.",
 			ReferenceFields: []string{"finding"},
 		}),
 		define[FindingTriage](Spec{
-			Kind: "finding.triage", Levels: []int{2}, TimeModel: State, Stage: 2,
+			Kind: "finding.triage", Audience: Public, Levels: []int{2}, TimeModel: State, Stage: 2,
 			Description:     "Decision-model pre-sorting of one finding.",
 			ReferenceFields: []string{"finding"},
 		}),
 		define[Judgment](Spec{
-			Kind: "judgment", Levels: []int{3}, TimeModel: State, Stage: 2,
+			Kind: "judgment", Audience: Public, Levels: []int{3}, TimeModel: State, Stage: 2,
 			Description:     "A model's judgment of one ranked finding.",
 			TextFields:      []string{"claim", "impact", "action"},
 			CitationFields:  []string{"evidence"},
 			ReferenceFields: []string{"finding"},
 		}),
 		define[Topic](Spec{
-			Kind: "topic", Levels: []int{4}, TimeModel: State, Stage: 5,
+			Kind: "topic", Audience: Public, Levels: []int{4}, TimeModel: State, Stage: 5,
 			Description:    "Several insights under one heading.",
 			TextFields:     []string{"title", "description"},
 			CitationFields: []string{"members"},
 		}),
 		define[RuleCheck](Spec{
-			Kind: "rule.check", Levels: []int{2}, TimeModel: State, Stage: 3,
+			Kind: "rule.check", Audience: Public, Levels: []int{2}, TimeModel: State, Stage: 3,
 			Description: "The true number of violations of one rule at one snapshot.",
 		}),
 		define[ScanFinding](Spec{
-			Kind: "scan.finding", Levels: []int{0}, TimeModel: State, Stage: 4,
+			Kind: "scan.finding", Audience: Public, Levels: []int{0}, TimeModel: State, Stage: 4,
 			Description: "One result of a third-party scanner (SARIF).",
 			OnlyLinked:  true,
 		}),

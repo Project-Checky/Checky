@@ -190,22 +190,22 @@ type ADRStep struct {
 func decisionSpecs() []*Spec {
 	return []*Spec{
 		define[ADR](Spec{
-			Kind: "adr", Levels: []int{0, 3}, TimeModel: Decision, Stage: 3,
+			Kind: "adr", Audience: Public, Levels: []int{0, 3}, TimeModel: Decision, Stage: 3,
 			Description:    "An architecture decision, documented or derived.",
 			TextFields:     []string{"title", "kind_reason", "context", "decision", "reason", "alternatives", "consequences"},
 			CitationFields: []string{"sources", "reason_sources"},
 		}),
 		define[ADRReview](Spec{
-			Kind: "adr.review", Levels: []int{0}, TimeModel: Event, Stage: 3,
+			Kind: "adr.review", Audience: Public, Levels: []int{0}, TimeModel: Event, Stage: 3,
 			Description: "A verdict a human gave on a derived decision.",
 		}),
 		define[ADROccasion](Spec{
-			Kind: "adr.occasion", Levels: []int{3}, TimeModel: State, Stage: 3,
+			Kind: "adr.occasion", Audience: Public, Levels: []int{3}, TimeModel: State, Stage: 3,
 			Description: "An occasion a model was asked about for decisions, with the number it gave.",
 			OnlyLinked:  true,
 		}),
 		define[ADRCoverage](Spec{
-			Kind: "adr.coverage", Levels: []int{3}, TimeModel: State, Stage: 3,
+			Kind: "adr.coverage", Audience: Public, Levels: []int{3}, TimeModel: State, Stage: 3,
 			Description: "How many changes were checked for architecture decisions, and what they were.",
 		}),
 	}

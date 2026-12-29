@@ -154,41 +154,41 @@ const (
 func changeSpecs() []*Spec {
 	return []*Spec{
 		define[Change](Spec{
-			Kind: "change", Levels: []int{1}, TimeModel: Event, Stage: 3,
+			Kind: "change", Audience: Public, Levels: []int{1}, TimeModel: Event, Stage: 3,
 			Description:  "A change with PR, issues, commits, CI and release.",
 			HalfLifeDays: 365, OnlyLinked: true,
 		}),
 		define[ChangeReview](Spec{
-			Kind: "change.review", Levels: []int{1}, TimeModel: Event, Stage: 3,
+			Kind: "change.review", Audience: Public, Levels: []int{1}, TimeModel: Event, Stage: 3,
 			Description:  "How one change from a pull request was reviewed.",
 			HalfLifeDays: 365, OnlyLinked: true,
 		}),
 		define[ChangeTriage](Spec{
-			Kind: "change.triage", Levels: []int{2}, TimeModel: State, Stage: 3,
+			Kind: "change.triage", Audience: Public, Levels: []int{2}, TimeModel: State, Stage: 3,
 			Description: "The sort of decision a change makes, if any.",
 			OnlyLinked:  true, ReferenceFields: []string{"change"},
 		}),
 		define[AISignal](Spec{
-			Kind: "change.ai_signal", Levels: []int{1}, TimeModel: Event, Stage: 5,
+			Kind: "change.ai_signal", Audience: Public, Levels: []int{1}, TimeModel: Event, Stage: 5,
 			Description:  "A visible AI marker on a commit or PR.",
 			HalfLifeDays: 365, OnlyLinked: true,
 		}),
 		define[ChangeHotspots](Spec{
-			Kind: "change.hotspots", Levels: []int{2}, TimeModel: State, Stage: 4,
+			Kind: "change.hotspots", Audience: Public, Levels: []int{2}, TimeModel: State, Stage: 4,
 			Description: "For one merged change, the ranked hotspot files it touched.",
 		}),
 		define[CommentTone](Spec{
-			Kind: "comment.tone", Levels: []int{2}, TimeModel: State, Stage: 5,
+			Kind: "comment.tone", Audience: BoardOnly, Levels: []int{2}, TimeModel: State, Stage: 5,
 			Description: "The tone the decision model reads in one sampled comment.",
 			OnlyLinked:  true, ReferenceFields: []string{"comment"},
 		}),
 		define[CIRun](Spec{
-			Kind: "ci.run", Levels: []int{0}, TimeModel: Event, Stage: 4,
+			Kind: "ci.run", Audience: Public, Levels: []int{0}, TimeModel: Event, Stage: 4,
 			Description:  "One CI run on the default branch.",
 			HalfLifeDays: 30, NeedsLocator: true, OnlyLinked: true,
 		}),
 		define[DeployEvent](Spec{
-			Kind: "deploy.event", Levels: []int{0}, TimeModel: Event, Stage: 4,
+			Kind: "deploy.event", Audience: Public, Levels: []int{0}, TimeModel: Event, Stage: 4,
 			Description:  "A release or an entry of the deployments API.",
 			HalfLifeDays: 90, NeedsLocator: true,
 		}),

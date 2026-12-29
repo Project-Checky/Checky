@@ -103,7 +103,7 @@ func (p *HarmonyTheme) setDefaults() { p.Flag = FlagNone }
 func harmonySpecs() []*Spec {
 	return []*Spec{
 		define[TeamHarmony](Spec{
-			Kind: "team.harmony", Levels: []int{2}, TimeModel: State, Stage: 5,
+			Kind: "team.harmony", Audience: Public, Levels: []int{2}, TimeModel: State, Stage: 5,
 			Description: "How the team reviews and talks in pull requests, per quarter, at team level.",
 		}),
 	}

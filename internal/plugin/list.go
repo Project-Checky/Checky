@@ -40,9 +40,6 @@ type entry struct {
 	Unknown jsontext.Value `json:",embed"`
 }
 
-// privateKinds hold what people wrote or asked. A plugin could put it into a finding, and findings are exported.
-var privateKinds = []string{"github.comment", "github.discussion", "comment.tone", "question", "answer", "persona"}
-
 // Options say where the plugins are.
 type Options struct {
 	List    string       // path of plugins.yaml. No plugins without the file
@@ -150,11 +147,12 @@ func (l *loader) add(all []thinker.Registered, e entry, reserved map[string]bool
 	round := &shared{described: p} // new for every catalogue, because a round ends the process it has started
 	for _, m := range p.thinkers {
 		for _, in := range m.GetConsumes() {
-			if slices.Contains(privateKinds, in.GetKind()) {
-				return nil, fmt.Errorf("%s reads the kind %s, which never leaves Checky", m.GetId(), in.GetKind())
-			}
-			if _, known := kind.Lookup(in.GetKind()); !known {
+			spec, known := kind.Lookup(in.GetKind())
+			if !known {
 				return nil, fmt.Errorf("%s reads the kind %q, which this version of Checky does not have", m.GetId(), in.GetKind())
+			}
+			if spec.Audience != kind.Public { // it could end up in an exported finding
+				return nil, fmt.Errorf("%s reads the kind %s, which plugins may not see", m.GetId(), in.GetKind())
 			}
 		}
 		next = append(next, thinker.Register(newRemote(round, m), p.code))
