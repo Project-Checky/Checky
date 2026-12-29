@@ -13,7 +13,7 @@
 Every statement it makes leads back to the lines of code behind it.
 
 [![CI](https://github.com/Project-Checky/Checky/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Project-Checky/Checky/actions/workflows/ci.yml)
-[![Live demo](https://img.shields.io/badge/live%20demo-checky.rocks-17222c)](https://checky.rocks)
+[![Demo](https://img.shields.io/badge/demo-try%20it-17222c)](https://project-checky.github.io/Checky/)
 
 [Quick start](#quick-start) ·
 [Screenshots](#screenshots) ·
@@ -42,8 +42,8 @@ Checky started at hackaTUM 2026, as an entry to the CHECK24 challenge "Visualise
 
 ## Screenshots
 
-All of them show the analysis of [Artemis](https://github.com/ls1intum/Artemis) on [checky.rocks](https://checky.rocks)
-on 29 Nov 2026. A dashboard started from a checkout shows the analysis in `results/` without a run.
+All of them show the analysis of [Artemis](https://github.com/ls1intum/Artemis) on 29 Nov 2026. You can click through it
+in the [demo](https://project-checky.github.io/Checky/). A dashboard started from a checkout shows the analysis in `results/` without a run.
 
 | | |
 |---|---|
@@ -104,6 +104,7 @@ bin/checky run kafka --llm off
 | [Keep it up to date](#keep-it-up-to-date) | [Results](#results) | [Add a thinker](#add-a-thinker) |
 | [Ask a question](#ask-a-question) | [Bonus comparison](#bonus-comparison) | [Layout](#layout) |
 | [Dashboard](#dashboard) | [Public deployment](#public-deployment) | |
+| [Demo](#demo) | | |
 
 ## Set up
 
@@ -295,6 +296,12 @@ board" ([ADR 0263](docs/adr/0263-checky-speaks-in-character-lines-and-fact-lines
 An answer to a typed question takes about 7 seconds and costs about 0.05 USD, measured on Artemis with Opus
 at effort `low` ([ADR 0260](docs/adr/0260-the-answer-agent-asks-opus-at-low-effort.md)).
 
+## Demo
+
+The [demo](https://project-checky.github.io/Checky/) is this dashboard with the analysis of Artemis, saved as files on GitHub
+Pages. It is read-only: questions show their saved answers and call no model. Every push to `main` publishes it again.
+[`demo/README.md`](demo/README.md) says how to build it on your machine.
+
 ## Public deployment
 
 https://checky.rocks runs the dashboard for the presentation, behind a login with one password per role (`read`,
@@ -371,6 +378,7 @@ write gate, models.
 | `internal/export`, `view`, `retrieve` | The export, view specs and queries, finding notes for a question |
 | `config` | `repos/` (one file per repository), `ranking.yaml`, `personas.yaml`, `models.yaml` |
 | `dashboard`, `results` | The Next.js dashboard, and the export per repository that it reads |
+| `demo` | The scripts that save the dashboard for GitHub Pages |
 | `docs` | `thinkers.md`, `plugins.md`, `features.md`, `views.md`, `models.md`, `decisions.md`, `watch.md`, `results.md`, `bonus.md`, `repositories.md`, and one record per decision in `adr/` |
 | `testdata` | Two example repositories, and what a run on them must give. The tests stand beside the code |
 
