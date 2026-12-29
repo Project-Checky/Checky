@@ -82,8 +82,8 @@ func (s *server) Run(ctx context.Context, request *pluginv1.RunRequest) (*plugin
 	if err != nil {
 		return nil, err
 	}
-	if err := safely(func() error { return t.Run(ctx, rc) }); err != nil {
-		return nil, failure(err)
+	if err := outcome(ctx, safely(func() error { return t.Run(ctx, rc) })); err != nil {
+		return nil, err
 	}
 	return &pluginv1.RunResponse{}, nil
 }
@@ -106,8 +106,8 @@ func (s *server) Fingerprint(ctx context.Context, request *pluginv1.RunRequest) 
 		text, err = json.Marshal(value)
 		return err
 	})
-	if err != nil {
-		return nil, failure(err)
+	if err := outcome(ctx, err); err != nil {
+		return nil, err
 	}
 	return &pluginv1.FingerprintResponse{Json: text}, nil
 }
@@ -134,6 +134,18 @@ func (s *server) start(request *pluginv1.RunRequest) (Thinker, *Run, error) {
 			CommitFrom: f.GetCommitFrom(), DateFrom: f.GetDateFrom(), LabelFrom: f.GetLabelFrom(), LabelTo: f.GetLabelTo(),
 		},
 	}, nil
+}
+
+// outcome is what Checky gets to know about a call that returned err. A thinker that stops at the time limit often returns
+// nil, but its work is not complete.
+func outcome(ctx context.Context, err error) error {
+	switch {
+	case ctx.Err() != nil:
+		return status.FromContextError(ctx.Err()).Err()
+	case err != nil:
+		return failure(err)
+	}
+	return nil
 }
 
 // failure turns an error into a status. Errors that came from the host already have one, so keep its code.
