@@ -169,7 +169,7 @@ type MetricDetails struct {
 	Sizes                   []int `json:"sizes,omitzero"` // repo.cycle_count, repo.file_cycle_count: the largest first
 	UnmappedProductionFiles *int  `json:"unmapped_production_files,omitzero"`
 
-	// What a plugin declares about its metric. Checky knows its own metrics by name.
+	// Set for metrics of plugins only. For its own metrics Checky has this in code.
 	Label       string `json:"label,omitzero"`
 	Rising      string `json:"rising,omitzero"`       // Worse or Better: what a higher value means. "": neither
 	Ratio       bool   `json:"ratio,omitzero"`        // the values of the modules do not add up

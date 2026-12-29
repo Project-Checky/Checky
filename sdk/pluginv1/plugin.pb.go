@@ -274,7 +274,7 @@ type DescribeResponse struct {
 	state    protoimpl.MessageState `protogen:"open.v1"`
 	Name     string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"` // must be the name of the entry in plugins.yaml
 	Thinkers []*Manifest            `protobuf:"bytes,2,rep,name=thinkers,proto3" json:"thinkers,omitempty"`
-	// requires names features of Checky the plugin cannot work without. A Checky that does not know one refuses the plugin.
+	// requires lists the Checky features the plugin needs. A version that does not have one of them refuses the plugin.
 	Requires      []string `protobuf:"bytes,3,rep,name=requires,proto3" json:"requires,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -439,7 +439,7 @@ func (x *Manifest) GetHasFingerprint() bool {
 	return false
 }
 
-// Detector is a sort of finding. A finding of a detector that is not declared is refused.
+// Detector is a type of finding. Findings of undeclared detectors are refused.
 type Detector struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`                     // starts with the name of the plugin and a dot
@@ -508,7 +508,7 @@ func (x *Detector) GetSeverity() float64 {
 	return 0
 }
 
-// MetricInfo describes a metric. One that is not declared is refused.
+// MetricInfo describes a metric. Undeclared metrics are refused.
 type MetricInfo struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Name          string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`   // starts with the name of the plugin and a dot

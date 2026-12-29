@@ -396,7 +396,7 @@ func (h *host) ReportMetrics(_ context.Context, request *pluginv1.ReportMetricsR
 	return &pluginv1.ReportResponse{Refused: refused}, nil
 }
 
-// detailsOf puts what the plugin declared about a metric into the note, so its readers need no list of metrics.
+// detailsOf returns the declaration of a metric for its note, so other thinkers do not need a list of plugin metrics.
 func detailsOf(info *pluginv1.MetricInfo) kind.MetricDetails {
 	d := kind.MetricDetails{Label: info.GetLabel(), Ratio: info.GetType() == pluginv1.MetricType_METRIC_TYPE_RATIO, NotCompared: info.GetNotCompared()}
 	switch info.GetRising() {

@@ -45,7 +45,7 @@ func compared(metric string, details kind.MetricDetails) bool {
 	return !details.NotCompared && !slices.Contains([]string{"repo.modules", "module.in_cycle", "module.files", "module.churn_12m"}, metric)
 }
 
-// isRatio reports whether the values of the modules do not add up, so none has a share of their sum.
+// isRatio reports whether a metric cannot be added up over the modules.
 func isRatio(metric string, details kind.MetricDetails) bool {
 	return details.Ratio || metric == "module.instability"
 }
@@ -166,7 +166,7 @@ func (c delta) item(between string, magnitude float64, more string) item {
 	}
 }
 
-// lowerFirst fits a label into a sentence. A label that starts with an abbreviation, such as API, stays as it is.
+// lowerFirst lowers the first letter for use inside a sentence, except in abbreviations such as API.
 func lowerFirst(label string) string {
 	runes := []rune(label)
 	if len(runes) == 0 || len(runes) > 1 && unicode.IsUpper(runes[1]) {
@@ -248,7 +248,7 @@ func (d comparison) moduleMetrics() []item {
 		case defined != stillDefined:
 			out = append(out, d.definition(change, stillDefined))
 		case !defined || change.before == change.after || !d.movedClearly(relativeChange(change.before, change.after)):
-		case change.details.Ratio: // of a plugin, on any scale, so only the relative change says how much it moved
+		case change.details.Ratio: // from a plugin and on any scale, so use the relative change
 			moved := 1.0
 			if relative := relativeChange(change.before, change.after); relative != nil {
 				moved = min(1, math.Abs(*relative))

@@ -17,7 +17,7 @@ var (
 	partOfName = regexp.MustCompile(`^[a-z0-9_-]+(\.[a-z0-9_-]+)*$`)
 )
 
-// Features are what a plugin can name in DescribeResponse.requires.
+// Features are the names a plugin can use in DescribeResponse.requires.
 var Features []string
 
 // Categories are the categories of a finding.

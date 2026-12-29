@@ -13,19 +13,20 @@ Git and the models.
 
 ## Decision
 - A plugin is a separate program. Checky starts it with `hashicorp/go-plugin` and both sides call each other over gRPC. The
-  protocol is `sdk/pluginv1/plugin.proto`. It is experimental until the first release of the SDK. After that, version 1 can only be
-  extended. The connection back to Checky uses the broker of go-plugin, so for now only Go is supported.
+  protocol is `sdk/pluginv1/plugin.proto`. It is experimental until the first
+  release of the SDK. After that, version 1 can only be extended. Only Go is supported for now, because the connection back
+  to Checky uses a feature of go-plugin.
 - Authors use the Go module `sdk`, which has its own `go.mod` and shares no types with `internal/`.
 - Built-in thinkers stay compiled in. `internal/plugin` wraps plugin thinkers as `thinker.Thinker`, so the runner, the gate
   and the board did not change.
 - Plugins are listed in `plugins.yaml`. If only the working folder leads to that file, it is ignored. It could belong to an
   analysed repository, and Checky would run its programs.
 - A plugin can write `finding.candidate` and `metric.value`. All names start with the name of the plugin.
-- A plugin declares its detectors and metrics, and Checky refuses reports of others. What it says about a metric is stored in
-  the note, so readers such as `drift.diff` need no list of metrics. A metric says whether it is a count or a ratio, because
-  only counts have a share of the total of all modules.
-- Plugins cannot read comments, questions, answers or personas. Their findings are exported, and that text must not be.
-- A plugin can name features of Checky it needs. An older version refuses it instead of ignoring half of its manifest.
+- A plugin declares its detectors and metrics, and Checky refuses everything else. The details of a metric are stored in its
+  note, so `drift.diff` does not need a list of plugin metrics. A metric is a count or a ratio, because only counts can be
+  compared with the total of all modules.
+- Plugins cannot read comments, questions, answers or personas, because their findings are exported.
+- A plugin can list the Checky features it needs. Older versions without them refuse the plugin.
 - Findings need a snapshot frame, because they are ranked per commit. A thinker cannot read a kind it writes, or it would
   trigger itself again and again.
 - The hash of the program and of files in its arguments is the code hash from 0316. The entry in the list, the limit on

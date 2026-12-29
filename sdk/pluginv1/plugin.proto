@@ -42,7 +42,7 @@ message DescribeRequest {
 message DescribeResponse {
   string name = 1; // must be the name of the entry in plugins.yaml
   repeated Manifest thinkers = 2;
-  // requires names features of Checky the plugin cannot work without. A Checky that does not know one refuses the plugin.
+  // requires lists the Checky features the plugin needs. A version that does not have one of them refuses the plugin.
   repeated string requires = 3;
 }
 
@@ -58,7 +58,7 @@ message Manifest {
   bool has_fingerprint = 9;
 }
 
-// Detector is a sort of finding. A finding of a detector that is not declared is refused.
+// Detector is a type of finding. Findings of undeclared detectors are refused.
 message Detector {
   string id = 1;       // starts with the name of the plugin and a dot
   string singular = 2; // "large file"
@@ -66,7 +66,7 @@ message Detector {
   optional double severity = 4; // suggested weight in the ranking, 0 to 1. The installation can override it
 }
 
-// MetricInfo describes a metric. One that is not declared is refused.
+// MetricInfo describes a metric. Undeclared metrics are refused.
 message MetricInfo {
   string name = 1;  // starts with the name of the plugin and a dot
   string label = 2; // "Test coverage"

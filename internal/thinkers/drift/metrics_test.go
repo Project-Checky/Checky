@@ -101,7 +101,7 @@ func TestMetricDeltasRelativeToTheRepository(t *testing.T) {
 
 // The metric keeps its name. The text says functions plus decision points, and a text about the item that names the measure
 // that way is bound to it (docs/adr/0322).
-// A plugin says in the note what its metric is.
+// The note of a plugin metric says how to compare it.
 func TestAMetricOfAPluginIsComparedAsItsNoteSays(t *testing.T) {
 	t.Parallel()
 	coverage := kind.MetricDetails{Label: "Überdeckung", Ratio: true, Rising: kind.Better}
@@ -117,7 +117,7 @@ func TestAMetricOfAPluginIsComparedAsItsNoteSays(t *testing.T) {
 		s.repo["acme.hidden"] = n
 		return s
 	}
-	// every module lost half: as counts, their shares of the total would not have moved
+	// all modules lost half, so their shares of the total would be unchanged
 	d := compare(t, side(map[string]float64{"acme.cover a": 0.8, "acme.cover b": 0.8}, 1), side(map[string]float64{"acme.cover a": 0.4, "acme.cover b": 0.4}, 9))
 	items := append(d.repoMetrics(nil), d.moduleMetrics()...)
 	if len(items) != 2 {
@@ -127,7 +127,7 @@ func TestAMetricOfAPluginIsComparedAsItsNoteSays(t *testing.T) {
 	if first.Title != "Überdeckung of a fell from 0.8 to 0.4" || first.Direction != kind.Worse || !near(first.Magnitude, 0.25) { // half of the value, in half of the code
 		t.Errorf("got %q, %s, %v", first.Title, first.Direction, first.Magnitude)
 	}
-	// an average has no upper end, but a magnitude has
+	// averages can be any size, but the magnitude is at most 1
 	d = compare(t, side(map[string]float64{"acme.cover a": 10}, 1), side(map[string]float64{"acme.cover a": 400}, 1))
 	if long := d.moduleMetrics(); len(long) != 1 || !near(long[0].Magnitude, 0.5) {
 		t.Errorf("got %+v", long)

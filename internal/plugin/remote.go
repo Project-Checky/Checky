@@ -159,7 +159,7 @@ func (r *remote) call(ctx context.Context, rc *thinker.Run, readOnly bool, do fu
 	end := p.host.begin(ctx, &session{id: r.runs, rc: rc, wire: r.wire, manifest: r.manifest, readOnly: readOnly})
 	err = do(ctx, p, request)
 	if code := status.Code(err); code == codes.Canceled || code == codes.DeadlineExceeded {
-		// the plugin knows the deadline too and can be a little faster than our own clock
+		// the plugin has the same deadline and can hit it slightly before we do
 		select {
 		case <-ctx.Done():
 		case <-time.After(grace):

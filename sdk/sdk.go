@@ -69,7 +69,7 @@ type Manifest struct {
 	Timeout time.Duration // of one run, in whole seconds. 0: the default of the installation
 }
 
-// Detector describes one sort of finding.
+// Detector describes one type of finding.
 type Detector struct {
 	ID               string // "<plugin>.<name>"
 	Singular, Plural string // "large file", "large files"
@@ -89,7 +89,7 @@ type MetricInfo struct {
 	NotCompared bool
 }
 
-// MetricType says how the values of the modules relate to each other. It has to be set.
+// MetricType says whether the values of the modules can be added up. It is required.
 type MetricType int
 
 // The types of a metric.
