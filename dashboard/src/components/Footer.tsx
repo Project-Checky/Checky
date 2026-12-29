@@ -1,6 +1,7 @@
 import { formatDate, headSnapshot } from "@/lib/format";
 import { getManifest, listRepos } from "@/lib/board";
 import { navFor } from "@/lib/nav";
+import { navKinds } from "@/lib/plugins";
 import { cn } from "@/lib/utils";
 
 import { AppLink } from "./AppLink";
@@ -17,7 +18,7 @@ const link = "text-foreground no-underline hover:underline";
  */
 export async function Footer({ repo }: { repo?: string }) {
   const [repos, manifest] = await Promise.all([listRepos(), repo ? getManifest(repo) : Promise.resolve(null)]);
-  const links = repo ? navFor(repo, manifest?.kinds ?? {}) : [];
+  const links = repo ? navFor(repo, navKinds(manifest)) : [];
   const snapshot = headSnapshot(manifest);
   const exported = formatDate(snapshot?.date ?? manifest?.generated_at);
 

@@ -305,6 +305,9 @@ func TestAPluginReportsThroughTheGate(t *testing.T) {
 		t.Fatalf("%d findings, log:\n%s", len(findings), strings.Join(got.log, "\n"))
 	}
 	for _, f := range findings {
+		if f.Payload.DetectorNames == nil || f.Payload.DetectorNames.Plural != "long files" || f.Payload.Severity == nil || *f.Payload.Severity != 0.4 {
+			t.Errorf("the declaration is missing: %+v", f.Payload)
+		}
 		if f.Payload.Detector != "acme.long" || len(f.Payload.Modules) != 1 || f.Payload.Commit == "" || f.FindingKey != "acme.long:"+f.Payload.Files[0] {
 			t.Errorf("%+v", f)
 		}

@@ -149,6 +149,8 @@ export interface CatalogThinker {
   /** "all": runs on light snapshots and pairs too. */
   detail: string;
   version: string;
+  /** The plugin it comes from, "" for a thinker of Checky. */
+  plugin: string;
   consumes: { kind: string; optional: boolean }[];
   produces: string[];
 }

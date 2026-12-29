@@ -1,4 +1,4 @@
-import { ActivityIcon, BookOpenTextIcon, CalendarRangeIcon, ChartColumnIcon, GitCompareArrowsIcon, ListChecksIcon, MapIcon, ScrollTextIcon, TriangleAlertIcon, UsersIcon, type LucideIcon } from "lucide-react";
+import { ActivityIcon, BookOpenTextIcon, CalendarRangeIcon, ChartColumnIcon, GitCompareArrowsIcon, ListChecksIcon, MapIcon, PuzzleIcon, ScrollTextIcon, TriangleAlertIcon, UsersIcon, type LucideIcon } from "lucide-react";
 
 import { AppLink } from "@/components/AppLink";
 import { shellContainer } from "@/components/shell";
@@ -18,6 +18,7 @@ const ICONS: Record<string, LucideIcon> = {
   insights: ChartColumnIcon,
   bonus: CalendarRangeIcon,
   team: UsersIcon,
+  plugins: PuzzleIcon,
   runs: ActivityIcon,
 };
 

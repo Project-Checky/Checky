@@ -22,7 +22,7 @@ const BASIS: Record<string, string> = {
 
 function reason(finding: Finding, factor: Factor): string {
   if (finding.missing.includes(factor)) return "not measured, a default value stands in";
-  if (factor === "severity") return finding.detector ? `fixed for every ${detectorNoun(finding.detector, 1)}` : FACTOR_MEANING.severity;
+  if (factor === "severity") return finding.detector ? `fixed for every ${detectorNoun(finding.detector, 1, finding.names)}` : FACTOR_MEANING.severity;
   const basis = finding.ranked?.payload.basis;
   const key = typeof basis === "object" && basis !== null ? text((basis as Record<string, unknown>)[factor]) : "";
   return BASIS[key] ?? FACTOR_MEANING[factor];

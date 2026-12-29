@@ -225,8 +225,9 @@ test("nearestSnap gives the nearest point within reach", () => {
 });
 
 test("the tour goes through the tab bar in its order", () => {
-  // the views of the bar: every item of lib/nav.ts but "ask", which is the field of the top bar
-  assert.deepEqual([...TOUR_ORDER], NAV.filter((item) => !item.search).map((item) => item.id));
+  // the views of the bar: every item of lib/nav.ts but "ask", which is the field of the top bar, and
+  // "plugins", which Checky knows nothing about
+  assert.deepEqual([...TOUR_ORDER], NAV.filter((item) => !item.search && item.id !== "plugins").map((item) => item.id));
   const lines = [
     { nav: "map", line: "14 modules." },
     { nav: "briefing", line: "Start here." },

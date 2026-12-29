@@ -7,6 +7,7 @@ import { LabelChip } from "@/components/ResultCard";
 import { RankNumeral, ScoreBadge } from "@/components/ScoreBadge";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { getManifest } from "@/lib/board";
+import { detectorName } from "@/lib/detectors";
 import { FACTORS, getFindingsById, type Finding } from "@/lib/findings";
 import { findingHref, moduleHref } from "@/lib/links";
 import { num, str } from "@/lib/payload";
@@ -115,7 +116,7 @@ function Row({ repo, finding, showFiles, snapshot, triaged }: { repo: string; fi
           {finding.title}
         </AppLink>
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
-          {finding.detector ? <span title="Detector: deterministic, no model involved">{finding.detector}</span> : null}
+          {finding.detector ? <span title="Detector: deterministic, no model involved">{detectorName(finding.detector, finding.names)}</span> : null}
           {finding.category ? (
             <>
               {finding.detector ? <Dot /> : null}

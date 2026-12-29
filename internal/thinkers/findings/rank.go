@@ -23,7 +23,7 @@ import (
 // The score is severity x reach x activity x confidence. Every number comes from config/ranking.yaml, merged with the
 // ranking part of the repo file.
 //
-//   - severity: per detector, default_severity for a detector the file does not name.
+//   - severity: per detector, else what a plugin suggests, else default_severity.
 //   - reach and activity depend on what the finding is about, which is the type of its first subject: a file finding takes
 //     the highest percentile of file.reach and of file.churn_12m over its files. A module finding takes the highest
 //     percentile of module.fan_in and of module.churn_12m over its modules, because nearly every module holds one file
@@ -194,7 +194,11 @@ func (s *scorer) score(candidate thinker.Note[kind.FindingCandidate]) (scoredFin
 		return f, fmt.Errorf("the confidence of %s: %w", candidate.ID, err)
 	}
 	severity, known := s.ranking.Severity[p.Detector]
-	if !known {
+	switch {
+	case known:
+	case p.Severity != nil: // a plugin suggests it
+		severity = *p.Severity
+	default:
 		severity = s.ranking.DefaultSeverity
 	}
 	f.factors.Severity = textutil.Round(severity, 4)
@@ -280,7 +284,7 @@ func (f scoredFinding) payload(rank int, commit string) kind.FindingRanked {
 	return kind.FindingRanked{
 		Finding: f.candidate.ID, FindingKey: f.candidate.FindingKey, Detector: p.Detector, Title: p.Title, Rank: rank,
 		Score: f.score, Factors: f.factors, Missing: f.missing, Category: p.Category, AnalysisStatus: status, Commit: commit,
-		Basis: f.basis,
+		Basis: f.basis, DetectorNames: p.DetectorNames,
 	}
 }
 

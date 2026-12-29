@@ -9,6 +9,7 @@ import (
 
 	gocmp "github.com/google/go-cmp/cmp"
 
+	"github.com/Project-Checky/Checky/internal/config"
 	"github.com/Project-Checky/Checky/internal/kind"
 	"github.com/Project-Checky/Checky/internal/note"
 	"github.com/Project-Checky/Checky/internal/textutil"
@@ -261,6 +262,25 @@ func TestAFindingThatWasNotAnalysedComesLastWithScoreZero(t *testing.T) {
 	}
 	if want := "(score 0.000, activity and reach not known)."; !strings.HasSuffix(head[len(head)-1].Summary, want) {
 		t.Errorf("got %q", head[len(head)-1].Summary)
+	}
+}
+
+// The configuration decides first, then the plugin, then the default.
+func TestAPluginSuggestsASeverity(t *testing.T) {
+	t.Parallel()
+	s := &scorer{ranking: config.Ranking{Severity: map[string]float64{"acme.set": 0.9}, DefaultSeverity: 0.3}}
+	suggested, zero := 0.6, 0.0
+	for _, c := range []struct {
+		detector string
+		severity *float64
+		want     float64
+	}{{"acme.set", &suggested, 0.9}, {"acme.other", &suggested, 0.6}, {"acme.other", &zero, 0}, {"acme.other", nil, 0.3}} {
+		got, err := s.score(thinker.Note[kind.FindingCandidate]{
+			Note: &note.Note{ID: "n", Subjects: []note.Subject{note.About("module", "a")}}, Payload: kind.FindingCandidate{Detector: c.detector, Severity: c.severity, AnalysisStatus: kind.Analysed},
+		})
+		if err != nil || got.factors.Severity != c.want {
+			t.Errorf("%s: got %v, %v, want %v", c.detector, got.factors.Severity, err, c.want)
+		}
 	}
 }
 

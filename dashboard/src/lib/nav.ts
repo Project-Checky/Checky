@@ -23,7 +23,7 @@ export interface NavItem {
  * Serializable icon id. The component behind it lives in MainNav (a client
  * component), so this file stays importable from server and client code alike.
  */
-export type NavIconId = "briefing" | "insights" | "findings" | "drift" | "map" | "adrs" | "ask" | "bonus" | "team" | "runs";
+export type NavIconId = "briefing" | "insights" | "findings" | "drift" | "map" | "adrs" | "ask" | "bonus" | "team" | "plugins" | "runs";
 
 export const NAV: readonly NavItem[] = [
   { id: "briefing", icon: "briefing", label: "Briefing", path: "", requires: ["briefing"], labelWithoutData: "Overview" },
@@ -37,6 +37,8 @@ export const NAV: readonly NavItem[] = [
   { id: "ask", icon: "ask", label: "Questions", path: "?desk=history", requires: ["answer", "finding.ranked"], search: true },
   { id: "bonus", icon: "bonus", label: "Before/after March 2025", path: "/bonus", requires: ["cohort.report"] },
   { id: "team", icon: "team", label: "Team", path: "/team", requires: ["team.harmony", "flow.facts"], personas: ["cto"] },
+  // Only with a plugin that runs, see navKinds in lib/plugins.ts.
+  { id: "plugins", icon: "plugins", label: "Plugins", path: "/plugins", requires: ["plugin"] },
   { id: "runs", icon: "runs", label: "Runs and cost", path: "/runs", requires: null },
 ];
 
